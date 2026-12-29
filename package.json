@@ -1,0 +1,14 @@
+{
+  "name": "invoice-processing-evals",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=26" },
+  "scripts": {
+    "eval": "node scripts/run-eval.mjs",
+    "sbom": "node scripts/create-sbom.mjs"
+  },
+  "devDependencies": {
+    "@cyclonedx/cyclonedx-npm": "7.0.1",
+    "promptfoo": "0.127.0"
+  }
+}

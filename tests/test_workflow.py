@@ -1,0 +1,695 @@
+"""The review workflow (ADR 0012): every money action goes through the S1 policy gate, a
+pending review survives a restart, and corrections become labels.
+
+Runs where LangGraph loads: the Linux container (ADR 0013). On Windows, Smart App Control
+blocks one of LangGraph's native libraries, so this module is skipped there.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+from datetime import date
+from pathlib import Path
+from typing import Any
+
+import pytest
+
+pytest.importorskip(
+    "langgraph.graph", reason="LangGraph runs in the container (ADR 0013)", exc_type=ImportError
+)
+
+from invoice_processing.autonomy import ActorIdentity, parse_policy_config  # noqa: E402
+from invoice_processing.extraction import OcrLine  # noqa: E402
+from invoice_processing.vision import VisionFields, VisionTax  # noqa: E402
+from invoice_processing.workflow import (  # noqa: E402
+    StaleRequest,
+    Workflow,
+    WorkflowSettings,
+    payment_tool,
+)
+from test_recovery import FakeRegions  # noqa: E402
+from test_verdict import balanced_read, ocr_of  # noqa: E402
+
+REVIEWER = "reviewer"
+POLICY = json.loads(Path("config/autonomy.json").read_text(encoding="utf-8"))
+SETTINGS = WorkflowSettings(known_vendors=frozenset({"Ninefold IT Support"}))
+
+
+class FakeReader:
+    """Returns a prepared reading for each page and counts how often it was asked."""
+
+    def __init__(self) -> None:
+        self.pages: dict[str, tuple[VisionFields, list[OcrLine]]] = {}
+        self.calls = 0
+
+    def add(self, path: Path, read: VisionFields, lines: list[OcrLine] | None = None) -> Path:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(read.model_dump_json().encode())  # distinct bytes per reading
+        self.pages[str(path)] = (read, ocr_of(read) if lines is None else lines)
+        return path
+
+    def read(self, path: Path) -> tuple[VisionFields, list[OcrLine]]:
+        self.calls += 1
+        return self.pages[str(path)]
+
+
+def workflow(
+    tmp_path: Path,
+    reader: FakeReader,
+    reviewers: list[str] | None = None,
+    pages_dir: Path | None = None,
+    regions: FakeRegions | None = None,
+    settings: WorkflowSettings = SETTINGS,
+) -> Workflow:
+    policy = POLICY | {"reviewers": [REVIEWER] if reviewers is None else reviewers}
+    return Workflow(
+        tmp_path / "workbench",
+        reader,
+        parse_policy_config(policy),
+        identity=lambda: ActorIdentity(REVIEWER, True),
+        settings=settings,
+        pages_dir=tmp_path if pages_dir is None else pages_dir,
+        regions=FakeRegions() if regions is None else regions,
+    )
+
+
+RECEIVED = date(2026, 3, 9)
+
+
+def seen(flow: Workflow, invoice_id: str) -> str:
+    """The request the reviewer is looking at."""
+    request_id = flow.status(invoice_id).request_id
+    assert request_id is not None
+    return request_id
+
+
+def test_a_clean_invoice_waits_for_the_reviewer_then_is_approved(tmp_path: Path) -> None:
+    reader = FakeReader()
+    flow = workflow(tmp_path, reader)
+    page = reader.add(tmp_path / "inv-1.png", balanced_read())
+
+    waiting = flow.submit(page, RECEIVED)
+    assert (waiting.status, waiting.verdict, waiting.tool) == (
+        "awaiting_review",
+        "accept",
+        "auto_approve_clean",
+    )
+    assert [item.invoice_id for item in flow.clean()] == ["inv-1"]
+
+    done = flow.decide("inv-1", approve=True, request_id=seen(flow, "inv-1"))
+    assert done.status == "approved_for_payment"
+    assert flow.clean() == []
+    assert flow.gate_metrics("auto_approve_clean").approval_rate == 1.0
+
+
+def test_the_same_file_twice_is_read_once(tmp_path: Path) -> None:
+    reader = FakeReader()
+    flow = workflow(tmp_path, reader)
+    page = reader.add(tmp_path / "inv-1.png", balanced_read())
+    copy = tmp_path / "copy-of-inv-1.png"
+    copy.write_bytes(page.read_bytes())
+    reader.pages[str(copy)] = reader.pages[str(page)]
+
+    flow.submit(page, RECEIVED)
+    again = flow.submit(copy, RECEIVED)
+    assert (again.status, again.invoice_id) == ("already_received", "inv-1")
+    assert reader.calls == 1
+    assert len(flow.clean()) == 1
+
+
+def test_a_rejected_invoice_is_held_and_nothing_is_approved(tmp_path: Path) -> None:
+    reader = FakeReader()
+    flow = workflow(tmp_path, reader)
+    flow.submit(reader.add(tmp_path / "inv-1.png", balanced_read()), RECEIVED)
+    held = flow.decide("inv-1", approve=False, request_id=seen(flow, "inv-1"))
+    assert held.status == "held"
+    assert flow.gate_metrics().approval_rate == 0.0
+
+
+def test_a_double_bill_is_flagged_and_needs_the_duplicate_override(tmp_path: Path) -> None:
+    reader = FakeReader()
+    flow = workflow(tmp_path, reader)
+    flow.submit(reader.add(tmp_path / "inv-1.png", balanced_read()), RECEIVED)
+    flow.decide("inv-1", approve=True, request_id=seen(flow, "inv-1"))
+    rebill = balanced_read(invoice_number="NF01190", issue_date="2026-03-05")
+    second = flow.submit(reader.add(tmp_path / "inv-2.png", rebill), RECEIVED)
+    assert (second.verdict, second.tool) == ("flag", "override_duplicate_flag")
+    assert second.failures == ["double_billing"]
+    assert second.related == {"double_billing": "inv-1"}
+    assert flow.decide("inv-2", approve=False, request_id=seen(flow, "inv-2")).status == "held"
+
+
+def test_a_reviewer_correction_is_a_label_and_a_new_approval(tmp_path: Path) -> None:
+    reader = FakeReader()
+    flow = workflow(tmp_path, reader)
+    read = balanced_read(total=268.0)  # misread; OCR did not print it, so it is unconfirmed
+    lines = [line for line in ocr_of(read) if not line.text.startswith("Total")]
+    first = flow.submit(reader.add(tmp_path / "inv-1.png", read, lines), RECEIVED)
+    assert first.verdict == "flag"  # no total printed where OCR can see it
+
+    corrected = flow.correct("inv-1", {"total_cents": 26_300}, request_id=seen(flow, "inv-1"))
+    assert (corrected.status, corrected.verdict) == ("awaiting_review", "accept")
+    # A corrected page never takes the auto-approval route: saving is not approving.
+    assert corrected.tool == "approve_for_payment"
+    assert corrected.request_id != first.request_id
+    assert flow.labels("inv-1") == [{"field": "total_cents", "read": 26_800, "corrected": 26_300}]
+
+    done = flow.decide("inv-1", approve=True, request_id=seen(flow, "inv-1"))
+    assert done.status == "approved_for_payment"
+
+
+def test_a_correction_to_an_unknown_field_is_refused(tmp_path: Path) -> None:
+    reader = FakeReader()
+    flow = workflow(tmp_path, reader)
+    flow.submit(reader.add(tmp_path / "inv-1.png", balanced_read()), RECEIVED)
+    with pytest.raises(ValueError, match="cannot be corrected"):
+        flow.correct("inv-1", {"line_items": []}, request_id=seen(flow, "inv-1"))
+
+
+def test_a_pending_review_survives_a_restart(tmp_path: Path) -> None:
+    reader = FakeReader()
+    workflow(tmp_path, reader).submit(reader.add(tmp_path / "inv-1.png", balanced_read()), RECEIVED)
+    restarted = workflow(tmp_path, reader)
+    assert [item.invoice_id for item in restarted.clean()] == ["inv-1"]
+    assert (
+        restarted.decide("inv-1", approve=True, request_id=seen(restarted, "inv-1")).status
+        == "approved_for_payment"
+    )
+    assert reader.calls == 1
+
+
+def test_without_a_trusted_reviewer_payment_stays_blocked(tmp_path: Path) -> None:
+    reader = FakeReader()
+    flow = workflow(tmp_path, reader, reviewers=[])
+    blocked = flow.submit(reader.add(tmp_path / "inv-1.png", balanced_read()), RECEIVED)
+    assert (blocked.status, blocked.reason) == ("blocked", "not_enough_trusted_reviewers")
+    assert flow.queue() == []
+
+
+def test_a_decided_invoice_cannot_be_decided_again(tmp_path: Path) -> None:
+    reader = FakeReader()
+    flow = workflow(tmp_path, reader)
+    flow.submit(reader.add(tmp_path / "inv-1.png", balanced_read()), RECEIVED)
+    flow.decide("inv-1", approve=False, request_id=seen(flow, "inv-1"))
+    with pytest.raises(ValueError, match="not awaiting review"):
+        flow.decide("inv-1", approve=True, request_id=seen(flow, "inv-1"))
+
+
+def decision(**changes: Any) -> dict[str, Any]:
+    facts: dict[str, Any] = {
+        "verdict": "accept",
+        "failures": [],
+        "confidence": 0.99,
+        "disagreements": {},
+        "total_cents": 26_300,
+        "vendor_known": True,
+    }
+    return facts | changes
+
+
+@pytest.mark.parametrize(
+    ("changes", "tool"),
+    [
+        ({}, "auto_approve_clean"),
+        ({"verdict": "review"}, "approve_for_payment"),
+        ({"vendor_known": False}, "approve_for_payment"),
+        ({"confidence": 0.9}, "approve_for_payment"),
+        ({"disagreements": {"total_cents": [1, 2]}}, "approve_for_payment"),
+        ({"total_cents": 150_000}, "approve_for_payment"),
+        ({"total_cents": None, "verdict": "review"}, "approve_for_payment"),
+        ({"total_cents": 1_000_000}, "approve_large_payment"),
+        ({"verdict": "flag", "failures": ["recurring_amount_change"]}, "resolve_history_flag"),
+        (
+            {"verdict": "flag", "failures": ["duplicate_copy"], "total_cents": 2_000_000},
+            "override_duplicate_flag",
+        ),
+        ({"verdict": "flag", "failures": ["total_mismatch"]}, "approve_for_payment"),
+    ],
+)
+def test_the_payment_tool_follows_the_riskiest_fact(changes: dict[str, Any], tool: str) -> None:
+    assert payment_tool(decision(**changes), SETTINGS) == tool
+
+
+def test_an_item_shows_each_key_field_with_where_ocr_saw_it(tmp_path: Path) -> None:
+    reader = FakeReader()
+    flow = workflow(tmp_path, reader)
+    page = reader.add(tmp_path / "inv-1.png", balanced_read())
+    flow.submit(page, RECEIVED)
+    item = flow.item("inv-1")
+    total = item["fields"]["total_cents"]
+    assert (total["value"], total["status"]) == (26_300, "confirmed")
+    assert total["bbox"] == [40, 220, 600, 240]  # the "Total" OCR line
+    assert item["page_path"] == str(page)
+    assert item["reading"]["invoice_number"] == "NF01114"
+
+
+def test_an_item_marks_corrected_fields(tmp_path: Path) -> None:
+    reader = FakeReader()
+    flow = workflow(tmp_path, reader)
+    flow.submit(reader.add(tmp_path / "inv-1.png", balanced_read()), RECEIVED)
+    flow.correct("inv-1", {"invoice_number": "NF01115"}, request_id=seen(flow, "inv-1"))
+    field = flow.item("inv-1")["fields"]["invoice_number"]
+    assert (field["value"], field["status"]) == ("NF01115", "corrected")
+
+
+def test_intake_submits_a_folder_in_name_order_with_known_arrival_dates(tmp_path: Path) -> None:
+    from invoice_processing.workflow import intake_folder
+
+    reader = FakeReader()
+    flow = workflow(tmp_path, reader)
+    inbox = tmp_path / "incoming"
+    inbox.mkdir()
+    reader.add(inbox / "inv-2.png", balanced_read(invoice_number="NF02000"))
+    reader.add(inbox / "inv-1.png", balanced_read())
+    (inbox / "inv-1.json").write_text('{"received_date": "2026-03-04"}', encoding="utf-8")
+    (inbox / "notes.txt").write_text("not a page", encoding="utf-8")
+
+    results = intake_folder(flow, inbox, today=RECEIVED)
+    assert [r.invoice_id for r in results] == ["inv-1", "inv-2"]
+    again = intake_folder(flow, inbox, today=RECEIVED)
+    assert {r.status for r in again} == {"already_received"}
+
+
+def test_a_mistyped_correction_is_refused_and_the_invoice_stays_decidable(tmp_path: Path) -> None:
+    reader = FakeReader()
+    flow = workflow(tmp_path, reader)
+    flow.submit(reader.add(tmp_path / "inv-1.png", balanced_read()), RECEIVED)
+    request_id = seen(flow, "inv-1")
+    for bad in ({"total_cents": "263.00"}, {"total_cents": True}, {"vendor_name": 7},
+                {"issue_date": "March 2"}):  # fmt: skip
+        with pytest.raises(ValueError):
+            flow.correct("inv-1", bad, request_id=request_id)
+    assert flow.item("inv-1")["status"]["request_id"] == request_id
+    done = flow.decide("inv-1", approve=True, request_id=request_id)
+    assert done.status == "approved_for_payment"
+
+
+def test_a_decision_on_a_request_the_reviewer_did_not_see_is_refused(tmp_path: Path) -> None:
+    from invoice_processing.workflow import StaleRequest
+
+    reader = FakeReader()
+    flow = workflow(tmp_path, reader)
+    flow.submit(reader.add(tmp_path / "inv-1.png", balanced_read()), RECEIVED)
+    shown = seen(flow, "inv-1")
+    flow.correct("inv-1", {"invoice_number": "NF01115"}, request_id=shown)
+    with pytest.raises(StaleRequest):
+        flow.decide("inv-1", approve=True, request_id=shown)
+    with pytest.raises(StaleRequest):
+        flow.correct("inv-1", {"invoice_number": "NF01116"}, request_id=shown)
+    assert flow.status("inv-1").status == "awaiting_review"
+
+
+def test_two_different_files_with_one_name_both_arrive(tmp_path: Path) -> None:
+    reader = FakeReader()
+    flow = workflow(tmp_path, reader)
+    first = flow.submit(reader.add(tmp_path / "a" / "scan.png", balanced_read()), RECEIVED)
+    other = balanced_read(invoice_number="NF09999")
+    second = flow.submit(reader.add(tmp_path / "b" / "scan.png", other), RECEIVED)
+    assert first.invoice_id == "scan"
+    assert second.invoice_id.startswith("scan-") and second.status == "awaiting_review"
+
+
+def test_a_label_records_the_models_reading_not_an_earlier_correction(tmp_path: Path) -> None:
+    reader = FakeReader()
+    flow = workflow(tmp_path, reader)
+    flow.submit(reader.add(tmp_path / "inv-1.png", balanced_read()), RECEIVED)
+    flow.correct("inv-1", {"invoice_number": "NF01115"},
+                 request_id=seen(flow, "inv-1"))  # fmt: skip
+    flow.correct("inv-1", {"invoice_number": "NF01116"},
+                 request_id=seen(flow, "inv-1"))  # fmt: skip
+    assert [label["read"] for label in flow.labels("inv-1")] == ["NF01114", "NF01114"]
+
+
+def test_a_decision_by_someone_not_on_the_reviewer_list_changes_nothing(tmp_path: Path) -> None:
+    reader = FakeReader()
+    policy = POLICY | {"reviewers": ["someone-else"]}
+    flow = Workflow(
+        tmp_path / "workbench", reader, parse_policy_config(policy),
+        identity=lambda: ActorIdentity(REVIEWER, True), settings=SETTINGS, pages_dir=tmp_path,
+        regions=FakeRegions(),
+    )  # fmt: skip
+    flow.submit(reader.add(tmp_path / "inv-1.png", balanced_read()), RECEIVED)
+    after = flow.decide("inv-1", approve=True, request_id=seen(flow, "inv-1"))
+    assert after.status == "awaiting_review"
+
+
+def test_pages_are_found_after_the_pages_folder_moves(tmp_path: Path) -> None:
+    # Saved runs name a page relative to the pages folder, so the working data does not
+    # depend on where that folder is mounted (in the container or on the host).
+    reader = FakeReader()
+    before = tmp_path / "mounted"
+    flow = workflow(tmp_path, reader, pages_dir=before)
+    flow.submit(reader.add(before / "inv-1.png", balanced_read()), RECEIVED)
+
+    after = tmp_path / "moved"
+    before.rename(after)
+    reader.pages[str(after / "inv-1.png")] = reader.pages.pop(str(before / "inv-1.png"))
+    moved = workflow(tmp_path, reader, pages_dir=after)
+    assert moved.item("inv-1")["page_path"] == str(after / "inv-1.png")
+    corrected = moved.correct(
+        "inv-1", {"invoice_number": "NF01115"}, request_id=seen(moved, "inv-1")
+    )
+    assert corrected.status == "awaiting_review"
+
+
+def test_a_page_outside_the_pages_folder_is_refused(tmp_path: Path) -> None:
+    reader = FakeReader()
+    flow = workflow(tmp_path, reader, pages_dir=tmp_path / "pages")
+    elsewhere = reader.add(tmp_path / "elsewhere" / "inv-1.png", balanced_read())
+    with pytest.raises(ValueError, match="pages folder"):
+        flow.submit(elsewhere, RECEIVED)
+
+
+def test_a_misread_vendor_is_recovered_without_a_person_but_still_waits_for_approval(
+    tmp_path: Path,
+) -> None:
+    reader = FakeReader()
+    page = balanced_read()  # prints the known vendor's name
+    misread = page.model_copy(update={"vendor_name": "Ninefold IT Suport"})
+    flow = workflow(tmp_path, reader)
+    flow.submit(reader.add(tmp_path / "inv-1.png", misread, ocr_of(page)), RECEIVED)
+    status = flow.status("inv-1")
+    assert (status.status, status.verdict) == ("awaiting_review", "accept")
+    # Small, known and confident, but re-read by the machine: never the auto-approval route.
+    assert status.tool == "approve_for_payment"
+    item = flow.item("inv-1")
+    assert item["recovery"]["resolved"]
+    assert [step["tool"] for step in item["recovery"]["steps"]] == ["vendor_lookup"]
+    assert item["reading"]["vendor_name"] == "Ninefold IT Support"
+    # The reviewer sees what the page was before, and what the re-read changed.
+    recovery = item["recovery"]
+    assert recovery["before"] == {"verdict": "review", "failures": []}
+    assert recovery["changes"] == [
+        {"field": "vendor_name", "before": "Ninefold IT Suport", "after": "Ninefold IT Support"}
+    ]
+    # The audit record binds the adopted reading, and the state points at it.
+    adopted = json.dumps(item["reading"], sort_keys=True).encode()
+    assert recovery["reading_sha256"] == hashlib.sha256(adopted).hexdigest()
+    assert flow._gate.status(recovery["request_id"]).status == "executed"  # pyright: ignore[reportPrivateUsage]
+
+
+def test_a_recovery_the_gate_refuses_leaves_the_page_for_the_reviewer(tmp_path: Path) -> None:
+    reader = FakeReader()
+    page = balanced_read()
+    misread = page.model_copy(update={"vendor_name": "Ninefold IT Suport"})
+    tools = {k: v for k, v in POLICY["tools"].items() if k != "recover_reading"}
+    flow = Workflow(
+        tmp_path / "workbench", reader,
+        parse_policy_config(POLICY | {"reviewers": [REVIEWER], "tools": tools}),
+        identity=lambda: ActorIdentity(REVIEWER, True), settings=SETTINGS, pages_dir=tmp_path,
+        regions=FakeRegions(),
+    )  # fmt: skip
+    flow.submit(reader.add(tmp_path / "inv-1.png", misread, ocr_of(page)), RECEIVED)
+    assert flow.status("inv-1").verdict == "review"
+    item = flow.item("inv-1")
+    assert not item["recovery"]["resolved"]
+    assert item["recovery"]["blocked"]
+    assert item["reading"]["vendor_name"] == "Ninefold IT Suport"
+
+
+def test_a_page_recovery_cannot_fix_reaches_the_reviewer_with_what_was_tried(
+    tmp_path: Path,
+) -> None:
+    reader = FakeReader()
+    read = balanced_read(vendor_name="Ninefold Data Systems")  # printed, but not known
+    regions = FakeRegions()
+    flow = workflow(tmp_path, reader, regions=regions)
+    lines = [line for line in ocr_of(read) if not line.text.startswith("Ninefold")]
+    flow.submit(reader.add(tmp_path / "inv-1.png", read, lines), RECEIVED)
+    assert flow.status("inv-1").verdict == "review"
+    recovery = flow.item("inv-1")["recovery"]
+    assert not recovery["resolved"]
+    assert [step["tool"] for step in recovery["steps"]] == ["vendor_lookup", "reread_field"]
+    calls = len(regions.calls)
+    # A reviewer's correction is checked again, but recovery does not run a second time.
+    flow.correct("inv-1", {"vendor_name": "Ninefold Data Systems"}, request_id=seen(flow, "inv-1"))
+    assert len(regions.calls) == calls
+
+
+# ------------------------------------------------------------------ return to vendor (ADR 0015)
+
+WRONG_TAX = {"taxes": [VisionTax(label="Sales tax (6.5%)", rate_percent=6.5, amount=16.25)],
+             "total": 266.25}  # fmt: skip  # 6.5% of the $200.00 taxed is $13.00
+REASON = "Sales tax is $16.25; 6.5% of the $200.00 taxed is $13.00. Please reissue."
+
+
+def returned_invoice(tmp_path: Path) -> tuple[Workflow, FakeReader]:
+    reader = FakeReader()
+    flow = workflow(tmp_path, reader)
+    flow.submit(reader.add(tmp_path / "inv-1.png", balanced_read(**WRONG_TAX)), RECEIVED)
+    assert flow.status("inv-1").failures == ["tax_mismatch"]
+    flow.return_to_vendor("inv-1", reason=REASON, request_id=seen(flow, "inv-1"))
+    return flow, reader
+
+
+def test_an_invoice_with_a_real_error_is_returned_to_the_vendor(tmp_path: Path) -> None:
+    flow, _ = returned_invoice(tmp_path)
+    status = flow.status("inv-1")
+    assert status.status == "returned_to_vendor"
+    assert flow._gate.status(status.request_id or "").status == "rejected"  # pyright: ignore[reportPrivateUsage]  # never paid
+    item = flow.item("inv-1")
+    assert item["returned"]["reason"] == REASON
+    assert flow._gate.status(item["returned"]["request_id"]).status == "executed"  # pyright: ignore[reportPrivateUsage]
+    assert [s.invoice_id for s in flow.returned()] == ["inv-1"]
+    assert flow.queue() == []
+
+
+def test_a_return_needs_a_reason_and_keeps_no_card_number(tmp_path: Path) -> None:
+    reader = FakeReader()
+    flow = workflow(tmp_path, reader)
+    flow.submit(reader.add(tmp_path / "inv-1.png", balanced_read(**WRONG_TAX)), RECEIVED)
+    with pytest.raises(ValueError, match="reason"):
+        flow.return_to_vendor("inv-1", reason="  ", request_id=seen(flow, "inv-1"))
+    assert flow.status("inv-1").status == "awaiting_review"
+    flow.return_to_vendor(
+        "inv-1", reason="Paid by card 4111 1111 1111 1111\x07 twice", request_id=seen(flow, "inv-1")
+    )
+    reason = flow.item("inv-1")["returned"]["reason"]
+    assert "4111 1111 1111 1111" not in reason and "\x07" not in reason
+
+
+def test_a_reissue_under_the_same_number_is_linked_not_flagged(tmp_path: Path) -> None:
+    flow, reader = returned_invoice(tmp_path)
+    fixed = balanced_read(issue_date="2026-03-05")  # same number, tax corrected
+    flow.submit(reader.add(tmp_path / "inv-2.png", fixed), RECEIVED)
+    status = flow.status("inv-2")
+    assert (status.verdict, status.failures) == ("accept", [])
+    item = flow.item("inv-2")
+    assert item["replaces"] == {"invoice_id": "inv-1", "reason": REASON}
+
+
+def test_the_returned_invoice_sent_again_unchanged_is_flagged(tmp_path: Path) -> None:
+    flow, reader = returned_invoice(tmp_path)
+    again = reader.add(tmp_path / "inv-2.png", balanced_read(**WRONG_TAX))
+    again.write_bytes(again.read_bytes() + b" ")  # scanned again: another file, same invoice
+    flow.submit(again, RECEIVED)
+    status = flow.status("inv-2")
+    assert "returned_copy" in status.failures
+    assert status.related["returned_copy"] == "inv-1"
+    assert status.tool == "override_duplicate_flag"
+
+
+def test_a_page_whose_printed_amounts_do_not_add_up_is_called_wrong(tmp_path: Path) -> None:
+    from test_recovery import printed
+
+    reader = FakeReader()
+    wrong = balanced_read(total=273.0)  # 250 + 13 is 263
+    flow = workflow(tmp_path, reader, regions=FakeRegions(vision=wrong))
+    flow.submit(reader.add(tmp_path / "inv-1.png", wrong, printed(wrong)), RECEIVED)
+    recovery = flow.item("inv-1")["recovery"]
+    assert not recovery["resolved"] and recovery["printed_error"]
+
+
+# The clean lane and seeding (ADR 0016).
+
+
+def two_clean(tmp_path: Path) -> tuple[Workflow, FakeReader]:
+    reader = FakeReader()
+    flow = workflow(tmp_path, reader)
+    flow.submit(reader.add(tmp_path / "inv-1.png", balanced_read()), RECEIVED)
+    other = balanced_read(invoice_number="NF01190", subtotal=350.0, total=369.5,
+                          taxes=[VisionTax(label="Sales tax (6.5%)", rate_percent=6.5,
+                                           amount=19.5)])  # fmt: skip
+    other.line_items[0] = other.line_items[0].model_copy(update={"qty": 3, "amount": 300.0})
+    flow.submit(reader.add(tmp_path / "inv-2.png", other), RECEIVED)
+    return flow, reader
+
+
+def shown(flow: Workflow) -> dict[str, str]:
+    """The clean list as the reviewer sees it: each invoice and its request."""
+    return {item.invoice_id: seen(flow, item.invoice_id) for item in flow.clean()}
+
+
+def test_clean_invoices_wait_in_their_own_list_not_the_review_queue(tmp_path: Path) -> None:
+    flow, reader = two_clean(tmp_path)
+    flow.submit(reader.add(tmp_path / "inv-3.png", balanced_read(**WRONG_TAX)), RECEIVED)
+    assert [item.invoice_id for item in flow.clean()] == ["inv-1", "inv-2"]
+    assert [item.invoice_id for item in flow.queue()] == ["inv-3"]
+
+
+def test_approving_the_clean_list_approves_each_invoice_through_the_gate(tmp_path: Path) -> None:
+    flow, _ = two_clean(tmp_path)
+    results = flow.approve_batch(shown(flow))
+    assert [(r.invoice_id, r.status) for r in results] == [
+        ("inv-1", "approved_for_payment"),
+        ("inv-2", "approved_for_payment"),
+    ]
+    assert flow.clean() == []
+    assert flow.gate_metrics("auto_approve_clean").decided == 2
+
+
+def test_an_invoice_taken_out_of_the_clean_list_gets_the_full_review(tmp_path: Path) -> None:
+    flow, _ = two_clean(tmp_path)
+    flow.take_out("inv-2", request_id=seen(flow, "inv-2"))
+    assert [item.invoice_id for item in flow.clean()] == ["inv-1"]
+    assert [item.invoice_id for item in flow.queue()] == ["inv-2"]
+    flow.approve_batch(shown(flow))
+    assert flow.status("inv-2").status == "awaiting_review"
+
+
+def test_a_batch_with_a_stale_or_moved_invoice_approves_nothing(tmp_path: Path) -> None:
+    flow, _ = two_clean(tmp_path)
+    batch = shown(flow)
+    flow.take_out("inv-2", request_id=batch["inv-2"])
+    with pytest.raises(ValueError, match="inv-2"):
+        flow.approve_batch(batch)
+    assert flow.status("inv-1").status == "awaiting_review"
+    with pytest.raises(StaleRequest):
+        flow.approve_batch({"inv-1": "not-the-request-shown"})
+
+
+def test_a_planted_invoice_looks_like_any_other_in_the_clean_list(tmp_path: Path) -> None:
+    flow, reader = two_clean(tmp_path)
+    planted = flow.plant(reader.add(tmp_path / "seed-1.png", balanced_read(**WRONG_TAX)), RECEIVED)
+    assert planted.status == "awaiting_review"
+    assert [item.invoice_id for item in flow.clean()] == ["inv-1", "inv-2", "seed-1"]
+    assert flow.status("seed-1").tool == "auto_approve_clean"
+
+
+def test_a_planted_invoice_approved_in_the_batch_is_a_miss_and_never_approved(
+    tmp_path: Path,
+) -> None:
+    flow, reader = two_clean(tmp_path)
+    flow.plant(reader.add(tmp_path / "seed-1.png", balanced_read(**WRONG_TAX)), RECEIVED)
+    flow.approve_batch(shown(flow))
+    missed = flow.status("seed-1")
+    assert (missed.status, missed.reason) == ("seeded", "missed")
+    metrics = flow.gate_metrics("auto_approve_clean")
+    assert (metrics.seeded_decided, metrics.seeded_catch_rate) == (1, 0.0)
+    assert metrics.decided == 2  # the planted item is not counted as a real decision
+
+
+def test_a_planted_invoice_taken_out_and_held_is_caught(tmp_path: Path) -> None:
+    flow, reader = two_clean(tmp_path)
+    flow.plant(reader.add(tmp_path / "seed-1.png", balanced_read(**WRONG_TAX)), RECEIVED)
+    flow.take_out("seed-1", request_id=seen(flow, "seed-1"))
+    caught = flow.decide("seed-1", approve=False, request_id=seen(flow, "seed-1"))
+    assert (caught.status, caught.reason) == ("seeded", "caught")
+    assert flow.gate_metrics("auto_approve_clean").seeded_catch_rate == 1.0
+
+
+def test_a_planted_invoice_returned_to_the_vendor_is_caught_and_not_recorded(
+    tmp_path: Path,
+) -> None:
+    flow, reader = two_clean(tmp_path)
+    flow.plant(reader.add(tmp_path / "seed-1.png", balanced_read(**WRONG_TAX)), RECEIVED)
+    flow.take_out("seed-1", request_id=seen(flow, "seed-1"))
+    caught = flow.return_to_vendor("seed-1", reason=REASON, request_id=seen(flow, "seed-1"))
+    assert (caught.status, caught.reason) == ("seeded", "caught")
+    assert flow.returned() == []
+
+
+def test_a_planted_invoice_never_enters_the_ledger(tmp_path: Path) -> None:
+    reader = FakeReader()
+    flow = workflow(tmp_path, reader)
+    flow.plant(reader.add(tmp_path / "seed-1.png", balanced_read()), RECEIVED)
+    real = balanced_read(due_date="2026-04-02")  # same number and amounts, another file
+    assert flow.submit(reader.add(tmp_path / "inv-1.png", real), RECEIVED).failures == []
+
+
+def test_a_workbench_from_before_the_clean_list_places_waiting_invoices_by_route(
+    tmp_path: Path,
+) -> None:
+    import sqlite3
+
+    state = tmp_path / "workbench"
+    state.mkdir()
+    old = sqlite3.connect(state / "workflow.sqlite")
+    old.executescript(
+        "CREATE TABLE invoices (seq INTEGER PRIMARY KEY AUTOINCREMENT,"
+        " invoice_id TEXT NOT NULL UNIQUE, file_sha256 TEXT NOT NULL UNIQUE,"
+        " received_date TEXT NOT NULL, status TEXT NOT NULL, verdict TEXT, tool TEXT,"
+        " request_id TEXT, reason TEXT, decision TEXT);"
+        "INSERT INTO invoices (invoice_id, file_sha256, received_date, status, tool) VALUES"
+        " ('inv-1', 'a', '2026-03-09', 'awaiting_review', 'auto_approve_clean'),"
+        " ('inv-2', 'b', '2026-03-09', 'awaiting_review', 'approve_for_payment');"
+    )
+    old.commit()
+    old.close()
+    flow = workflow(tmp_path, FakeReader())
+    assert [item.invoice_id for item in flow.clean()] == ["inv-1"]
+    assert [item.invoice_id for item in flow.queue()] == ["inv-2"]
+
+
+def test_correcting_a_planted_invoice_is_a_catch_and_ends_it(tmp_path: Path) -> None:
+    flow, reader = two_clean(tmp_path)
+    flow.plant(reader.add(tmp_path / "seed-1.png", balanced_read(**WRONG_TAX)), RECEIVED)
+    caught = flow.correct("seed-1", {"total_cents": 26_300}, request_id=seen(flow, "seed-1"))
+    assert (caught.status, caught.reason) == ("seeded", "caught")
+    assert flow.labels("seed-1") == []  # a planted page is no training label
+    assert [item.invoice_id for item in flow.clean()] == ["inv-1", "inv-2"]
+    metrics = flow.gate_metrics("auto_approve_clean")
+    assert (metrics.seeded_decided, metrics.seeded_catch_rate) == (1, 1.0)
+
+
+# Runbook A.7: a run that stopped partway resumes when the intake runs again.
+
+
+class CrashingReader(FakeReader):
+    """Fails on its first read, as a vision server that went away would."""
+
+    def read(self, path: Path) -> tuple[VisionFields, list[OcrLine]]:
+        if self.calls == 0:
+            self.calls += 1
+            raise ConnectionError("vision model unavailable")
+        return super().read(path)
+
+
+def test_a_run_that_stopped_partway_resumes_when_the_page_is_sent_again(
+    tmp_path: Path,
+) -> None:
+    reader = CrashingReader()
+    flow = workflow(tmp_path, reader)
+    page = reader.add(tmp_path / "inv-1.png", balanced_read())
+    with pytest.raises(ConnectionError):
+        flow.submit(page, RECEIVED)
+    assert flow.status("inv-1").status == "received"  # stuck: read but never routed
+    assert [s.invoice_id for s in flow.backlog()["stuck"]] == ["inv-1"]
+
+    resumed = flow.submit(page, RECEIVED)
+    assert (resumed.invoice_id, resumed.status) == ("inv-1", "awaiting_review")
+    assert flow.backlog()["stuck"] == []
+
+
+def test_the_backlog_counts_each_list_and_its_oldest_arrival(tmp_path: Path) -> None:
+    flow, reader = two_clean(tmp_path)
+    flow.submit(reader.add(tmp_path / "inv-3.png", balanced_read(**WRONG_TAX)), date(2026, 3, 2))
+    backlog = flow.backlog()
+    assert [s.invoice_id for s in backlog["clean"]] == ["inv-1", "inv-2"]
+    assert [s.invoice_id for s in backlog["review"]] == ["inv-3"]
+    assert flow.oldest_arrival("review") == "2026-03-02"
+    assert flow.oldest_arrival("stuck") is None
+
+
+def test_a_vendor_name_printed_in_capitals_is_a_known_vendor_for_the_clean_list(
+    tmp_path: Path,
+) -> None:
+    # Some layouts print the name in capitals; the unknown_vendor check already matches
+    # without case, and routing must agree with it (found in the 50-invoice batch).
+    reader = FakeReader()
+    flow = workflow(tmp_path, reader)
+    shouted = balanced_read(vendor_name="NINEFOLD IT SUPPORT")
+    flow.submit(reader.add(tmp_path / "inv-1.png", shouted), RECEIVED)
+    assert flow.status("inv-1").verdict == "accept"
+    assert [item.invoice_id for item in flow.clean()] == ["inv-1"]

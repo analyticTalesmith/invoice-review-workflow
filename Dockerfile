@@ -1,0 +1,40 @@
+FROM python:3.14.7-slim AS base
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    UV_LINK_MODE=copy \
+    UV_PROJECT_ENVIRONMENT=/opt/venv \
+    PATH="/opt/venv/bin:$PATH"
+
+WORKDIR /app
+RUN pip install --no-cache-dir uv==0.12.5
+
+# Development and tests (ADR 0013): the workflow runs on Linux, where LangGraph's native
+# dependencies load. Source, tests and config are mounted, so code changes need no rebuild.
+FROM base AS dev
+COPY pyproject.toml uv.lock README.md ./
+COPY src ./src
+RUN uv sync --frozen --all-groups
+USER 10001:10001
+
+FROM base AS runtime
+COPY pyproject.toml uv.lock README.md ./
+COPY src ./src
+COPY config ./config
+RUN uv sync --frozen --no-dev
+USER 10001:10001
+# The review API (ADR 0013); on k3d the Helm chart in deploy/helm runs it (milestone 8).
+CMD ["invoice-review", "serve"]
+
+# The review screen, built once and served by nginx, which forwards /api to the review API.
+FROM node:26-alpine AS ui-build
+WORKDIR /ui
+COPY ui/package.json ui/package-lock.json ./
+RUN npm ci
+COPY ui/index.html ui/tsconfig.json ui/vite.config.ts ./
+COPY ui/src ./src
+RUN npm run build
+
+FROM nginxinc/nginx-unprivileged:1.29-alpine AS ui
+COPY deploy/nginx.conf /etc/nginx/conf.d/default.conf
+COPY --from=ui-build /ui/dist /usr/share/nginx/html

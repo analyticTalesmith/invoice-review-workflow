@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 614 460" role="img" aria-label="Calibration: predicted against observed accuracy">
+<style>
+  .surface { fill: #ffffff; } .ink { fill: #191919; } .ink2 { fill: #666666; }
+  .rule { stroke: #d9d9d9; } .s1 { fill: #257de0; } .s2 { fill: #f47230; }
+  .on-dark { fill: #ffffff; } text { font-family: system-ui, -apple-system, sans-serif; }
+  @media (prefers-color-scheme: dark) {
+    .surface { fill: #191919; } .ink { fill: #efefef; } .ink2 { fill: #9c9c9c; }
+    .rule { stroke: #383838; } .s1 { fill: #338ced; } .s2 { fill: #e76624; }
+  }
+</style>
+<rect class="surface" width="614" height="460"/>
+<text class="ink" x="64" y="24" font-size="15" font-weight="600">Predicted confidence against observed accuracy</text>
+<line class="rule" x1="64" x2="424" y1="400" y2="400" stroke-width="1"/>
+<text class="ink2" x="56" y="404" font-size="11" text-anchor="end">0%</text>
+<text class="ink2" x="64" y="418" font-size="11" text-anchor="middle">0%</text>
+<line class="rule" x1="64" x2="424" y1="310.0" y2="310.0" stroke-width="1"/>
+<text class="ink2" x="56" y="314.0" font-size="11" text-anchor="end">25%</text>
+<text class="ink2" x="154.0" y="418" font-size="11" text-anchor="middle">25%</text>
+<line class="rule" x1="64" x2="424" y1="220.0" y2="220.0" stroke-width="1"/>
+<text class="ink2" x="56" y="224.0" font-size="11" text-anchor="end">50%</text>
+<text class="ink2" x="244.0" y="418" font-size="11" text-anchor="middle">50%</text>
+<line class="rule" x1="64" x2="424" y1="130.0" y2="130.0" stroke-width="1"/>
+<text class="ink2" x="56" y="134.0" font-size="11" text-anchor="end">75%</text>
+<text class="ink2" x="334.0" y="418" font-size="11" text-anchor="middle">75%</text>
+<line class="rule" x1="64" x2="424" y1="40.0" y2="40.0" stroke-width="1"/>
+<text class="ink2" x="56" y="44.0" font-size="11" text-anchor="end">100%</text>
+<text class="ink2" x="424.0" y="418" font-size="11" text-anchor="middle">100%</text>
+<line class="rule" x1="64" y1="400" x2="424" y2="40" stroke-width="2" stroke-dasharray="4 4"/>
+<text class="ink2" x="288.0" y="202.0" font-size="11">perfect calibration</text>
+<text class="ink2" x="244.0" y="440" font-size="12" text-anchor="middle">predicted confidence</text>
+<text class="ink2" x="16" y="220.0" font-size="12" text-anchor="middle" transform="rotate(-90 16 220.0)">observed accuracy</text>
+<g><title>per key field: predicted 25.0%, observed 36.1% (61 fields)</title><circle class="s1" cx="154.0" cy="270.148" r="6" stroke="#ffffff" stroke-width="2"/></g>
+<g><title>per key field: predicted 88.9%, observed 100.0% (12 fields)</title><circle class="s1" cx="384.004" cy="40.0" r="6" stroke="#ffffff" stroke-width="2"/></g>
+<g><title>per key field: predicted 99.8%, observed 99.7% (3119 fields)</title><circle class="s1" cx="423.208" cy="40.936000000000014" r="6" stroke="#ffffff" stroke-width="2"/></g>
+<g><title>per invoice: predicted 5.3%, observed 20.0% (5 invoices)</title><rect class="s2" x="76.936" y="322.0" width="12" height="12" rx="2" stroke="#ffffff" stroke-width="2"/></g>
+<g><title>per invoice: predicted 24.7%, observed 40.0% (50 invoices)</title><rect class="s2" x="146.812" y="250.0" width="12" height="12" rx="2" stroke="#ffffff" stroke-width="2"/></g>
+<g><title>per invoice: predicted 87.7%, observed 100.0% (12 invoices)</title><rect class="s2" x="373.792" y="34.0" width="12" height="12" rx="2" stroke="#ffffff" stroke-width="2"/></g>
+<g><title>per invoice: predicted 98.5%, observed 97.9% (389 invoices)</title><rect class="s2" x="412.492" y="41.41599999999998" width="12" height="12" rx="2" stroke="#ffffff" stroke-width="2"/></g>
+<circle class="s1" cx="454" cy="56" r="6"/>
+<text class="ink" x="466" y="60" font-size="12">per key field</text>
+<text class="ink2" x="466" y="76" font-size="11">ECE 0.003</text>
+<rect class="s2" x="448" y="94" width="12" height="12" rx="2"/>
+<text class="ink" x="466" y="104" font-size="12">per invoice</text>
+<text class="ink2" x="466" y="120" font-size="11">ECE 0.026</text>
+<text class="ink2" x="448" y="152" font-size="11">Fitted on 134 dev pages;</text>
+<text class="ink2" x="448" y="168" font-size="11">measured on 456 report pages.</text>
+</svg>

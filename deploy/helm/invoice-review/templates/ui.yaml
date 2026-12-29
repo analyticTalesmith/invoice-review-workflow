@@ -1,0 +1,40 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: review-ui
+  labels: { app.kubernetes.io/name: review-ui, app.kubernetes.io/part-of: invoice-review }
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app.kubernetes.io/name: review-ui }
+  template:
+    metadata:
+      labels: { app.kubernetes.io/name: review-ui, app.kubernetes.io/part-of: invoice-review }
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile: { type: RuntimeDefault }
+      containers:
+        - name: review-ui
+          image: {{ .Values.ui.image }}
+          imagePullPolicy: Never
+          ports:
+            - { name: http, containerPort: 8080 }
+          readinessProbe:
+            httpGet: { path: /, port: http }
+          resources:
+            requests: { cpu: 50m, memory: 32Mi }
+            limits: { memory: 128Mi }
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities: { drop: [ALL] }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: review-ui
+  labels: { app.kubernetes.io/part-of: invoice-review }
+spec:
+  selector: { app.kubernetes.io/name: review-ui }
+  ports:
+    - { name: http, port: 80, targetPort: http }

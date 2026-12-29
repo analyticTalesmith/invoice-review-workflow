@@ -1,0 +1,37 @@
+{% import "_macros.jinja" as m %}<!doctype html><html><head><meta charset="utf-8"><style>{% include "_base.css.jinja" %}
+body{font-size:13.5px}
+.lh{text-align:center;padding-bottom:12px;border-bottom:1px solid {{ t.accent }}}
+.vendor{font-size:23px;color:{{ t.accent }};margin-top:6px}
+.lh .contact{font-size:12px;color:#4b5563}.slogan{font-style:italic;font-size:12px;color:#6b7280;margin-top:3px}
+.mid{display:flex;justify-content:space-between;margin:24px 0}
+.inv h1{margin:0 0 8px;font-size:34px;font-weight:normal;color:{{ t.accent }}}
+.inv div{line-height:1.7}.inv span.k{display:inline-block;width:120px;color:#6b7280}
+.parties{width:320px}.parties h3{margin:10px 0 3px;font-size:12px;color:{{ t.accent }}}
+.items th{border-top:2px solid {{ t.accent }};border-bottom:1px solid {{ t.accent }};padding:7px 6px;text-align:left;font-size:12.5px}
+.items td{padding:7px 6px;border-bottom:1px dotted #9ca3af}
+.totals{width:300px;margin:14px 0 0 auto}.totals td{padding:4px 6px}
+.grand td{border-top:2px solid {{ t.accent }};border-bottom:2px solid {{ t.accent }};font-size:17px;font-weight:bold;padding:8px 6px}
+.notes{margin-top:28px;font-size:12px;color:#4b5563;line-height:1.6}
+</style></head><body>
+<div class="lh">{{ m.logo(supplier, t.accent, 44) }}<div class="vendor" data-field="vendor_name">{{ inv.vendor_name }}</div>
+<div class="contact"><span data-field="supplier_address">{{ supplier.address.split("\n")|join(", ") }}</span> · {{ supplier.phone }} · {{ L.tax_id }} <span data-field="vendor_tax_id">{{ inv.vendor_tax_id }}</span> · {{ supplier.email }}</div>{% if opt.slogan %}<div class="slogan">{{ opt.slogan }}</div>{% endif %}</div>
+<div class="mid"><div class="inv"><h1>{{ doc }}</h1>
+<div><span class="k">{{ L.number }}</span><span data-field="invoice_number">{{ inv.invoice_number }}</span></div>
+<div><span class="k">{{ L.issue }}</span><span data-field="issue_date">{{ inv.issue_date|datefmt(t.date_format) }}</span></div>
+<div><span class="k">{{ L.due }}</span><span data-field="due_date">{{ inv.due_date|datefmt(t.date_format) }}</span></div>
+{% if opt.ship_date %}<div><span class="k">{{ L.ship_date }}</span>{{ opt.ship_date|datefmt(t.date_format) }}</div>{% endif %}
+{% if opt.po_number %}<div><span class="k">{{ L.po }}</span>{{ opt.po_number }}</div>{% endif %}</div>
+<div class="parties"><h3>{{ L.bill_to }}</h3>{{ m.address(bill_to, "bill_to_address") }}
+{% if ship_to %}<h3>{{ L.ship_to }}</h3>{{ m.address(ship_to, "ship_to_address") }}{% endif %}</div></div>
+<table class="items"><tr><th>#</th><th>{{ L.description }}</th><th class="num">{{ L.qty }}</th><th class="num">{{ L.price }}</th><th class="num">{{ L.amount }}</th></tr>
+{% for line in inv.line_items %}<tr data-field="line_items"><td>{{ loop.index }}</td><td>{{ line.description }}{% if line.tax_category == "exempt" %} <b>E</b>{% elif line.tax_category == "reduced" %} <b>R</b>{% endif %}</td><td class="num">{{ line.qty }}</td><td class="num">{{ line.unit_price_cents|money(t.money_format) }}</td><td class="num">{{ line.amount_cents|money(t.money_format) }}</td></tr>
+{% endfor %}</table>
+<table class="totals">
+<tr><td>{{ L.subtotal }}</td><td class="num" data-field="subtotal_cents">{{ inv.subtotal_cents|money(t.money_format) }}</td></tr>
+{% if inv.shipping_cents %}<tr><td>{{ L.shipping }}</td><td class="num" data-field="shipping_cents">{{ inv.shipping_cents|money(t.money_format) }}</td></tr>{% endif %}
+{% for tax in inv.taxes %}<tr><td>{{ m.tax_label(tax) }}</td><td class="num" data-field="taxes">{{ tax.amount_cents|money(t.money_format) }}</td></tr>{% endfor %}
+{% if inv.discount_cents %}<tr><td>{{ L.discount }}</td><td class="num" data-field="discount_cents">({{ inv.discount_cents|money(t.money_format) }})</td></tr>{% endif %}
+<tr class="grand"><td>{{ L.total }}</td><td class="num" data-field="total_cents">{{ inv.total_cents|money(t.money_format) }}</td></tr>
+</table>
+<div class="notes">{% if inv.line_items|selectattr("tax_category", "equalto", "exempt")|list %}<div>E = tax exempt item</div>{% endif %}{% if inv.line_items|selectattr("tax_category", "equalto", "reduced")|list %}<div>R = reduced tax rate</div>{% endif %}{% if opt.payment_terms %}<div>{{ L.terms }}: {{ opt.payment_terms }}</div>{% endif %}{{ m.footer(opt) }}</div>
+</body></html>

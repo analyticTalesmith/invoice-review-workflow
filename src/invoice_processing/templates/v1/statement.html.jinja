@@ -1,0 +1,39 @@
+{% import "_macros.jinja" as m %}<!doctype html><html><head><meta charset="utf-8"><style>{% include "_base.css.jinja" %}
+body{font-size:11.5px;padding:36px 42px;position:relative}
+.top{display:flex;justify-content:space-between;border-bottom:2px solid {{ t.accent }};padding-bottom:8px}
+.vendor{font-size:16px;font-weight:bold;color:{{ t.accent }}}
+.kind{font-size:13px;letter-spacing:2px;text-align:right}
+.intro{margin:10px 0;font-size:12px}
+.wrap{display:flex;gap:16px}
+.acct{width:250px;border:1px solid #9ca3af;font-size:11px}.acct td{padding:3px 6px}.acct tr:last-child td{font-weight:bold;border-top:1px solid #9ca3af}
+.parties{flex:1;display:flex;gap:18px}.parties h3{margin:0 0 2px;font-size:10.5px;text-transform:uppercase;color:#4b5563}
+.items{margin-top:12px}.items th{background:#e5e7eb;font-size:10.5px;text-align:left;padding:4px}
+.items td{padding:4px;border-bottom:1px solid #e5e7eb}
+.sums{width:280px;margin:6px 0 0 auto}.sums td{padding:2px 4px}
+.stub{margin-top:26px;border-top:2px dashed #6b7280;padding-top:10px;display:flex;justify-content:space-between;font-size:11px}
+.stub b{font-size:13px}
+.foot{font-size:10px;color:#4b5563;margin-top:10px}
+</style></head><body>
+<div class="top"><div><div class="vendor" data-field="vendor_name">{{ inv.vendor_name }}</div><span data-field="supplier_address">{{ supplier.address.split("\n")|join(" | ") }}</span> | {{ supplier.phone }} · {{ L.tax_id }} <span data-field="vendor_tax_id">{{ inv.vendor_tax_id }}</span></div>
+<div class="kind">STATEMENT / {{ doc }}<br><span style="letter-spacing:0">Ref. <span data-field="invoice_number">{{ inv.invoice_number }}</span></span></div></div>
+<div class="intro">This invoice was issued on <span data-field="issue_date">{{ inv.issue_date|datefmt(t.date_format) }}</span> and is due on <span data-field="due_date">{{ inv.due_date|datefmt(t.date_format) }}</span>.{% if opt.slogan %} {{ opt.slogan }}.{% endif %}{% if opt.ship_date %} Order dispatched {{ opt.ship_date|datefmt(t.date_format) }}.{% endif %}</div>
+<div class="wrap"><div class="parties"><div><h3>{{ L.bill_to }}</h3>{{ m.address(bill_to, "bill_to_address") }}</div>
+{% if ship_to %}<div><h3>{{ L.ship_to }}</h3>{{ m.address(ship_to, "ship_to_address") }}</div>{% endif %}</div>
+<table class="acct"><tr><td>Previous balance</td><td class="num">{{ 0|money(t.money_format) }}</td></tr><tr><td>Payments received</td><td class="num">{{ 0|money(t.money_format) }}</td></tr>
+<tr><td>This invoice</td><td class="num" data-field="total_cents">{{ inv.total_cents|money(t.money_format) }}</td></tr>
+<tr><td>{{ L.total }}</td><td class="num">{{ inv.total_cents|money(t.money_format) }}</td></tr></table></div>
+<table class="items"><tr><th>{{ L.description }}</th><th class="num">{{ L.qty }}</th><th class="num">{{ L.price }}</th><th class="num">{{ L.amount }}</th></tr>
+{% for line in inv.line_items %}<tr data-field="line_items"><td>{{ line.description }}{% if line.tax_category == "exempt" %} †{% elif line.tax_category == "reduced" %} ‡{% endif %}</td><td class="num">{{ line.qty }}</td><td class="num">{{ line.unit_price_cents|money(t.money_format) }}</td><td class="num">{{ line.amount_cents|money(t.money_format) }}</td></tr>
+{% endfor %}</table>
+<table class="sums">
+<tr><td>{{ L.subtotal }}</td><td class="num" data-field="subtotal_cents">{{ inv.subtotal_cents|money(t.money_format) }}</td></tr>
+{% if inv.discount_cents %}<tr><td>{{ L.discount }}</td><td class="num" data-field="discount_cents">-{{ inv.discount_cents|money(t.money_format) }}</td></tr>{% endif %}
+{% if inv.shipping_cents %}<tr><td>{{ L.shipping }}</td><td class="num" data-field="shipping_cents">{{ inv.shipping_cents|money(t.money_format) }}</td></tr>{% endif %}
+{% for tax in inv.taxes %}<tr><td>{{ m.tax_label(tax) }}</td><td class="num" data-field="taxes">{{ tax.amount_cents|money(t.money_format) }}</td></tr>{% endfor %}
+</table>
+<div class="foot">{% if inv.line_items|selectattr("tax_category", "equalto", "exempt")|list %}† exempt from sales tax. {% endif %}{% if inv.line_items|selectattr("tax_category", "equalto", "reduced")|list %}‡ taxed at the reduced rate. {% endif %}{{ m.extras(opt, L) }}{{ m.footer(opt) }}</div>
+<div class="stub"><div>Please detach and return with your payment.<br>{{ inv.vendor_name }}<br>Ref. {{ inv.invoice_number }} · {{ bill_to.name }}</div>
+<div style="text-align:right">Amount due <b>{{ inv.total_cents|money(t.money_format) }}</b><br>Amount enclosed ____________</div></div>
+{% if opt.stamp %}<div class="stamp" style="{% if decor.stamp_slot == 0 %}top:210px;left:120px{% else %}position:static;display:inline-block;margin:24px 0 0 {{ 380 - decor.note_indent }}px{% endif %}">{{ opt.stamp }}</div>{% endif %}
+{% if opt.handwritten_note %}<div class="hand" style="position:static;display:inline-block;margin:6px 0 0 {{ decor.note_indent }}px">{{ opt.handwritten_note }}</div>{% endif %}
+</body></html>

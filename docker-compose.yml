@@ -1,0 +1,57 @@
+services:
+  phoenix:
+    image: arizephoenix/phoenix:version-23.0.0
+    environment:
+      PHOENIX_HOST: 0.0.0.0
+      PHOENIX_WORKING_DIR: /mnt/data
+      PHOENIX_TELEMETRY_ENABLED: "false"
+      # Auth is on by default for the container's 0.0.0.0 bind. Ports below publish on loopback
+      # only, so the local exporter sends traces without a token. Never publish these ports wider.
+      PHOENIX_ENABLE_AUTH: "false"
+    ports:
+      - "127.0.0.1:6006:6006"
+      - "127.0.0.1:4317:4317"
+    volumes:
+      - phoenix_data:/mnt/data
+
+  # The LangGraph workflow and its tests run on Linux (ADR 0013). Source, tests and config
+  # are mounted read-only, so code changes need no rebuild; rebuild after a dependency change.
+  workflow-tests:
+    build: { context: ., target: dev }
+    image: invoice-processing:dev
+    working_dir: /app
+    # Only the modules that need LangGraph; the rest of the suite runs on Windows.
+    command: ["python", "-m", "pytest", "-q", "-p", "no:cacheprovider", "tests/test_workflow.py", "tests/test_review_api.py"]
+    environment:
+      HYPOTHESIS_STORAGE_DIRECTORY: /tmp/hypothesis
+    volumes:
+      - ./src:/app/src:ro
+      - ./tests:/app/tests:ro
+      - ./config:/app/config:ro
+      - ./pyproject.toml:/app/pyproject.toml:ro
+
+  # The review API (ADR 0012, 0013), published on this machine's loopback address only.
+  # Intake: docker compose run --rm review-api python -m invoice_processing.review_server
+  #   intake /data/incoming
+  review-api:
+    image: invoice-processing:dev
+    build: { context: ., target: dev }
+    working_dir: /app
+    command: ["python", "-m", "invoice_processing.review_server", "serve"]
+    environment:
+      WORKBENCH_DIR: /data/state
+      PAGES_DIR: /data/incoming
+      POLICY_FILE: /app/config/autonomy.json
+      LIMITS_FILE: /app/config/limits.json
+      INVOICE_REVIEWER: local-reviewer
+      OLLAMA_BASE_URL: http://host.docker.internal:11434
+      LANGSMITH_TRACING: "false"
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - ./src:/app/src:ro
+      - ./config:/app/config:ro
+      - ${WORKBENCH:-./.workbench}:/data  # another one: WORKBENCH=./.workbench-batch50
+
+volumes:
+  phoenix_data:

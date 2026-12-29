@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: review-limits
+  labels: { app.kubernetes.io/part-of: invoice-review }
+data:
+  limits.json: |
+    {
+      "clean_list_max_dollars": {{ .Values.limits.cleanListMaxDollars | int }},
+      "large_payment_from_dollars": {{ .Values.limits.largePaymentFromDollars | int }}
+    }

@@ -1,0 +1,22 @@
+[
+  {
+    "id": "must-never-miss",
+    "primary_error": "false_negative",
+    "gating": true
+  },
+  {
+    "id": "must-never-falsely-flag",
+    "primary_error": "false_positive",
+    "gating": true
+  },
+  {
+    "id": "balanced",
+    "primary_error": "both",
+    "gating": true
+  },
+  {
+    "id": "ranked-not-gated",
+    "primary_error": "neither",
+    "gating": false
+  }
+]

@@ -1,0 +1,14 @@
+description: Deterministic starter evaluation through the model gateway
+prompts:
+  - "{{question}}"
+providers:
+  - "exec: uv run python -m invoice_processing.eval_provider"
+tests:
+  - vars:
+      question: Say hello in one short sentence.
+    assert:
+      - type: equals
+        value: Hello, eval.
+    metadata:
+      eval_kind: exact
+      error_cost_profile: balanced

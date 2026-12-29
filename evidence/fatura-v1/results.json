@@ -1,0 +1,3173 @@
+{
+  "summary": {
+    "pages": 100,
+    "templates": 50,
+    "fields_scored": 460,
+    "fields_correct": 446,
+    "accuracy": 0.9696,
+    "interval": [
+      0.9496,
+      0.9818
+    ],
+    "failed_replies": 0,
+    "median_seconds": 3.2,
+    "per_field": {
+      "vendor_name": {
+        "correct": 64,
+        "scored": 68,
+        "accuracy": 0.9412,
+        "interval": [
+          0.8583,
+          0.9769
+        ]
+      },
+      "invoice_number": {
+        "correct": 87,
+        "scored": 88,
+        "accuracy": 0.9886,
+        "interval": [
+          0.9384,
+          0.998
+        ]
+      },
+      "issue_date": {
+        "correct": 96,
+        "scored": 98,
+        "accuracy": 0.9796,
+        "interval": [
+          0.9286,
+          0.9944
+        ]
+      },
+      "due_date": {
+        "correct": 57,
+        "scored": 58,
+        "accuracy": 0.9828,
+        "interval": [
+          0.9086,
+          0.997
+        ]
+      },
+      "subtotal": {
+        "correct": 68,
+        "scored": 68,
+        "accuracy": 1.0,
+        "interval": [
+          0.9465,
+          1.0
+        ]
+      },
+      "total": {
+        "correct": 74,
+        "scored": 80,
+        "accuracy": 0.925,
+        "interval": [
+          0.8459,
+          0.9652
+        ]
+      }
+    }
+  },
+  "records": [
+    {
+      "page": "Template1_Instance150",
+      "template": 1,
+      "seconds": 5.4,
+      "failed": null,
+      "scores": {
+        "issue_date": {
+          "truth": "2018-04-22",
+          "read": "2018-04-22",
+          "correct": true
+        },
+        "due_date": {
+          "truth": "2012-05-23",
+          "read": "2012-05-23",
+          "correct": true
+        },
+        "subtotal": {
+          "truth": 23918,
+          "read": 23918,
+          "correct": true
+        },
+        "total": {
+          "truth": 23881,
+          "read": 23881,
+          "correct": true
+        }
+      }
+    },
+    {
+      "page": "Template1_Instance183",
+      "template": 1,
+      "seconds": 4.06,
+      "failed": null,
+      "scores": {
+        "issue_date": {
+          "truth": "2008-05-09",
+          "read": "2008-05-09",
+          "correct": true
+        },
+        "due_date": {
+          "truth": "2007-08-01",
+          "read": "2007-08-01",
+          "correct": true
+        },
+        "subtotal": {
+          "truth": 194243,
+          "read": 194243,
+          "correct": true
+        },
+        "total": {
+          "truth": 194054,
+          "read": 194054,
+          "correct": true
+        }
+      }
+    },
+    {
+      "page": "Template2_Instance185",
+      "template": 2,
+      "seconds": 3.21,
+      "failed": null,
+      "scores": {
+        "vendor_name": {
+          "truth": "barnes, garcia and martin",
+          "read": "barnes, garcia and martin",
+          "correct": true
+        },
+        "invoice_number": {
+          "truth": "inv64628703",
+          "read": "inv64628703",
+          "correct": true
+        },
+        "issue_date": {
+          "truth": "2022-12-20",
+          "read": "2022-12-20",
+          "correct": true
+        },
+        "subtotal": {
+          "truth": 59954,
+          "read": 59954,
+          "correct": true
+        },
+        "total": {
+          "truth": 61962,
+          "read": 61962,
+          "correct": true
+        }
+      }
+    },
+    {
+      "page": "Template2_Instance127",
+      "template": 2,
+      "seconds": 3.51,
+      "failed": null,
+      "scores": {
+        "vendor_name": {
+          "truth": "barnes, garcia and martin",
+          "read": "barnes, garcia and martin",
+          "correct": true
+        },
+        "invoice_number": {
+          "truth": "inv67831993",
+          "read": "inv67831993",
+          "correct": true
+        },
+        "issue_date": {
+          "truth": "2017-04-16",
+          "read": "2017-04-16",
+          "correct": true
+        },
+        "subtotal": {
+          "truth": 44346,
+          "read": 44346,
+          "correct": true
+        },
+        "total": {
+          "truth": 45508,
+          "read": 45508,
+          "correct": true
+        }
+      }
+    },
+    {
+      "page": "Template3_Instance142",
+      "template": 3,
+      "seconds": 3.18,
+      "failed": null,
+      "scores": {
+        "vendor_name": {
+          "truth": "kirk, murphy and daniels",
+          "read": "kirk, murphy and daniels",
+          "correct": true
+        },
+        "invoice_number": {
+          "truth": "6835-194",
+          "read": "6835-194",
+          "correct": true
+        },
+        "issue_date": {
+          "truth": "2013-10-10",
+          "read": "2013-10-10",
+          "correct": true
+        },
+        "due_date": {
+          "truth": "2003-03-18",
+          "read": "2003-03-18",
+          "correct": true
+        },
+        "total": {
+          "truth": 25517,
+          "read": 25517,
+          "correct": true
+        }
+      }
+    },
+    {
+      "page": "Template3_Instance81",
+      "template": 3,
+      "seconds": 3.56,
+      "failed": null,
+      "scores": {
+        "vendor_name": {
+          "truth": "kirk, murphy and daniels",
+          "read": "kirk, murphy and daniels",
+          "correct": true
+        },
+        "invoice_number": {
+          "truth": "1y2m6d-212",
+          "read": "1y2m6d-212",
+          "correct": true
+        },
+        "issue_date": {
+          "truth": "2008-11-24",
+          "read": "2008-11-24",
+          "correct": true
+        },
+        "due_date": {
+          "truth": "2021-01-07",
+          "read": "2021-01-07",
+          "correct": true
+        },
+        "total": {
+          "truth": 22104,
+          "read": 23169,
+          "correct": false
+        }
+      }
+    },
+    {
+      "page": "Template4_Instance108",
+      "template": 4,
+      "seconds": 3.17,
+      "failed": null,
+      "scores": {
+        "vendor_name": {
+          "truth": "huff-bryan",
+          "read": "huff-bryan",
+          "correct": true
+        },
+        "issue_date": {
+          "truth": "2010-10-10",
+          "read": "2010-10-10",
+          "correct": true
+        },
+        "due_date": {
+          "truth": "2014-09-28",
+          "read": "2014-09-28",
+          "correct": true
+        },
+        "subtotal": {
+          "truth": 46165,
+          "read": 46165,
+          "correct": true
+        },
+        "total": {
+          "truth": 46182,
+          "read": 46182,
+          "correct": true
+        }
+      }
+    },
+    {
+      "page": "Template4_Instance117",
+      "template": 4,
+      "seconds": 2.31,
+      "failed": null,
+      "scores": {
+        "vendor_name": {
+          "truth": "huff-bryan",
+          "read": "huff-bryan",
+          "correct": true
+        },
+        "issue_date": {
+          "truth": "2005-02-02",
+          "read": "2005-02-02",
+          "correct": true
+        },
+        "due_date": {
+          "truth": "2020-01-22",
+          "read": "2020-01-22",
+          "correct": true
+        },
+        "subtotal": {
+          "truth": 9401,
+          "read": 9401,
+          "correct": true
+        },
+        "total": {
+          "truth": 9548,
+          "read": 9548,
+          "correct": true
+        }
+      }
+    },
+    {
+      "page": "Template5_Instance13",
+      "template": 5,
+      "seconds": 3.49,
+      "failed": null,
+      "scores": {
+        "vendor_name": {
+          "truth": "bailey group",
+          "read": "bailey group",
+          "correct": true
+        },
+        "invoice_number": {
+          "truth": "6y3m5d-522",
+          "read": "6y3m5d-522",
+          "correct": true
+        },
+        "issue_date": {
+          "truth": "2016-10-25",
+          "read": "2016-10-25",
+          "correct": true
+        },
+        "subtotal": {
+          "truth": 105783,
+          "read": 105783,
+          "correct": true
+        },
+        "total": {
+          "truth": 109704,
+          "read": 109704,
+          "correct": true
+        }
+      }
+    },
+    {
+      "page": "Template5_Instance155",
+      "template": 5,
+      "seconds": 3.52,
+      "failed": null,
+      "scores": {
+        "vendor_name": {
+          "truth": "bailey group",
+          "read": "bailey group",
+          "correct": true
+        },
+        "invoice_number": {
+          "truth": "9y1m1d-438",
+          "read": "9y1m1d-438",
+          "correct": true
+        },
+        "issue_date": {
+          "truth": "1994-02-21",
+          "read": "1994-02-21",
+          "correct": true
+        },
+        "subtotal": {
+          "truth": 58221,
+          "read": 58221,
+          "correct": true
+        },
+        "total": {
+          "truth": 60673,
+          "read": 60673,
+          "correct": true
+        }
+      }
+    },
+    {
+      "page": "Template6_Instance35",
+      "template": 6,
+      "seconds": 3.48,
+      "failed": null,
+      "scores": {
+        "vendor_name": {
+          "truth": "phillips, thomas and malone",
+          "read": "phillips, thomas and malone",
+          "correct": true
+        },
+        "invoice_number": {
+          "truth": "4418-922",
+          "read": "4418-922",
+          "correct": true
+        },
+        "issue_date": {
+          "truth": "2017-06-04",
+          "read": "2017-06-04",
+          "correct": true
+        },
+        "subtotal": {
+          "truth": 88117,
+          "read": 88117,
+          "correct": true
+        },
+        "total": {
+          "truth": 91353,
+          "read": 91353,
+          "correct": true
+        }
+      }
+    },
+    {
+      "page": "Template6_Instance146",
+      "template": 6,
+      "seconds": 3.91,
+      "failed": null,
+      "scores": {
+        "vendor_name": {
+          "truth": "phillips, thomas and malone",
+          "read": "phillips, thomas and malone",
+          "correct": true
+        },
+        "invoice_number": {
+          "truth": "inv/88-33/637",
+          "read": "inv/88-33/637",
+          "correct": true
+        },
+        "issue_date": {
+          "truth": "2003-11-29",
+          "read": "2003-11-29",
+          "correct": true
+        },
+        "subtotal": {
+          "truth": 99757,
+          "read": 99757,
+          "correct": true
+        },
+        "total": {
+          "truth": 104380,
+          "read": 104380,
+          "correct": true
+        }
+      }
+    },
+    {
+      "page": "Template7_Instance190",
+      "template": 7,
+      "seconds": 3.86,
+      "failed": null,
+      "scores": {
+        "vendor_name": {
+          "truth": "white and sons",
+          "read": "white and sons",
+          "correct": true
+        },
+        "invoice_number": {
+          "truth": "2214-647",
+          "read": "2214-647",
+          "correct": true
+        },
+        "issue_date": {
+          "truth": "2011-03-31",
+          "read": "2011-03-31",
+          "correct": true
+        },
+        "due_date": {
+          "truth": "2005-03-22",
+          "read": "2005-03-22",
+          "correct": true
+        },
+        "subtotal": {
+          "truth": 33015,
+          "read": 33015,
+          "correct": true
+        },
+        "total": {
+          "truth": 33619,
+          "read": 33619,
+          "correct": true
+        }
+      }
+    },
+    {
+      "page": "Template7_Instance67",
+      "template": 7,
+      "seconds": 3.06,
+      "failed": null,
+      "scores": {
+        "vendor_name": {
+          "truth": "white and sons",
+          "read": "white and sons",
+          "correct": true
+        },
+        "invoice_number": {
+          "truth": "inv39982306",
+          "read": "inv39982306",
+          "correct": true
+        },
+        "issue_date": {
+          "truth": "1999-08-07",
+          "read": "1999-08-07",
+          "correct": true
+        },
+        "due_date": {
+          "truth": "1994-01-04",
+          "read": "1994-01-04",
+          "correct": true
+        },
+        "subtotal": {
+          "truth": 42597,
+          "read": 42597,
+          "correct": true
+        },
+        "total": {
+          "truth": 43868,
+          "read": 43868,
+          "correct": true
+        }
+      }
+    },
+    {
+      "page": "Template8_Instance104",
+      "template": 8,
+      "seconds": 2.51,
+      "failed": null,
+      "scores": {
+        "vendor_name": {
+          "truth": "graham, carrillo and stark",
+          "read": "graham, carrillo and stark",
+          "correct": true
+        },
+        "invoice_number": {
+          "truth": "2104-697",
+          "read": "2104-697",
+          "correct": true
+        },
+        "issue_date": {
+          "truth": "2018-03-10",
+          "read": "2018-03-10",
+          "correct": true
+        },
+        "due_date": {
+          "truth": "2019-06-22",
+          "read": "2019-06-22",
+          "correct": true
+        },
+        "subtotal": {
+          "truth": 9302,
+          "read": 9302,
+          "correct": true
+        },
+        "total": {
+          "truth": 9293,
+          "read": 9293,
+          "correct": true
+        }
+      }
+    },
+    {
+      "page": "Template8_Instance24",
+      "template": 8,
+      "seconds": 2.91,
+      "failed": null,
+      "scores": {
+        "vendor_name": {
+          "truth": "graham, carrillo and stark",
+          "read": "graham, carrillo and stark",
+          "correct": true
+        },
+        "invoice_number": {
+          "truth": "3712-107",
+          "read": "3712-107",
+          "correct": true
+        },
+        "issue_date": {
+          "truth": "2002-03-06",
+          "read": "2002-03-06",
+          "correct": true
+        },
+        "due_date": {
+          "truth": "1997-05-06",
+          "read": "1997-05-06",
+          "correct": true
+        },
+        "subtotal": {
+          "truth": 48858,
+          "read": 48858,
+          "correct": true
+        },
+        "total": {
+          "truth": 50048,
+          "read": 50048,
+          "correct": true
+        }
+      }
+    },
+    {
+      "page": "Template9_Instance30",
+      "template": 9,
+      "seconds": 2.84,
+      "failed": null,
+      "scores": {
+        "vendor_name": {
+          "truth": "navarro, ford and bryan",
+          "read": "navarro, ford and bryan",
+          "correct": true
+        },
+        "invoice_number": {
+          "truth": "inv/94-53/084",
+          "read": "inv/94-53/084",
+          "correct": true
+        },
+        "issue_date": {
+          "truth": "2012-08-20",
+          "read": "2026-08-20",
+          "correct": false
+        },
+        "total": {
+          "truth": 46527,
+          "read": 46527,
+          "correct": true
+        }
+      }
+    },
+    {
+      "page": "Template9_Instance23",
+      "template": 9,
+      "seconds": 3.71,
+      "failed": null,
+      "scores": {
+        "vendor_name": {
+          "truth": "navarro, ford and bryan",
+          "read": "navarro, ford and bryan",
+          "correct": true
+        },
+        "invoice_number": {
+          "truth": "inv/95-18/047",
+          "read": "inv/95-18/047",
+          "correct": true
+        },
+        "issue_date": {
+          "truth": "2008-08-10",
+          "read": "2008-08-10",
+          "correct": true
+        },
+        "total": {
+          "truth": 89401,
+          "read": 89401,
+          "correct": true
+        }
+      }
+    },
+    {
+      "page": "Template10_Instance188",
+      "template": 10,
+      "seconds": 3.73,
+      "failed": null,
+      "scores": {
+        "vendor_name": {
+          "truth": "mclean-cochran",
+          "read": "mclean-cochran",
+          "correct": true
+        },
+        "invoice_number": {
+          "truth": "2y1m3d-091",
+          "read": "2y1m3d-091",
+          "correct": true
+        },
+        "issue_date": {
+          "truth": "2019-07-25",
+          "read": "2019-07-25",
+          "correct": true
+        },
+        "due_date": {
+          "truth": "2016-08-19",
+          "read": "2016-08-19",
+          "correct": true
+        },
+        "total": {
+          "truth": 134817,
+          "read": 134817,
+          "correct": true
+        }
+      }
+    },
+    {
+      "page": "Template10_Instance32",
+      "template": 10,
+      "seconds": 2.41,
+      "failed": null,
+      "scores": {
+        "vendor_name": {
+          "truth": "mclean-cochran",
+          "read": "mclean-cochran",
+          "correct": true
+        },
+        "invoice_number": {
+          "truth": "5y2m7d-996",
+          "read": "5y2m7d-996",
+          "correct": true
+        },
+        "issue_date": {
+          "truth": "2020-05-11",
+          "read": "2020-05-11",
+          "correct": true
+        },
+        "due_date": {
+          "truth": "2001-02-13",
+          "read": "2001-02-13",
+          "correct": true
+        },
+        "total": {
+          "truth": 5219,
+          "read": 5219,
+          "correct": true
+        }
+      }
+    },
+    {
+      "page": "Template11_Instance50",
+      "template": 11,
+      "seconds": 3.13,
+      "failed": null,
+      "scores": {
+        "invoice_number": {
+          "truth": "inv/62-40/219",
+          "read": "inv/62-40/219",
+          "correct": true
+        },
+        "issue_date": {
+          "truth": "2021-11-25",
+          "read": "2021-11-25",
+          "correct": true
+        },
+        "due_date": {
+          "truth": "1993-04-05",
+          "read": "1993-04-05",
+          "correct": true
+        },
+        "subtotal": {
+          "truth": 78359,
+          "read": 78359,
+          "correct": true
+        },
+        "total": {
+          "truth": 80501,
+          "read": 80501,
+          "correct": true
+        }
+      }
+    },
+    {
+      "page": "Template11_Instance142",
+      "template": 11,
+      "seconds": 3.5,
+      "failed": null,
+      "scores": {
+        "invoice_number": {
+          "truth": "4131-633",
+          "read": "4131-633",
+          "correct": true
+        },
+        "issue_date": {
+          "truth": "2007-06-04",
+          "read": "2007-06-04",
+          "correct": true
+        },
+        "due_date": {
+          "truth": "2020-06-02",
+          "read": "2020-06-02",
+          "correct": true
+        },
+        "subtotal": {
+          "truth": 74039,
+          "read": 74039,
+          "correct": true
+        },
+        "total": {
+          "truth": 73774,
+          "read": 73774,
+          "correct": true
+        }
+      }
+    },
+    {
+      "page": "Template12_Instance191",
+      "template": 12,
+      "seconds": 2.71,
+      "failed": null,
+      "scores": {
+        "vendor_name": {
+          "truth": "richardson-davis",
+          "read": "richardson-davis",
+          "correct": true
+        },
+        "invoice_number": {
+          "truth": "inv/81-06/119",
+          "read": "inv/81-06/119",
+          "correct": true
+        },
+        "issue_date": {
+          "truth": "1993-12-07",
+          "read": "1993-12-07",
+          "correct": true
+        },
+        "due_date": {
+          "truth": "2009-02-26",
+          "read": "2009-02-26",
+          "correct": true
+        },
+        "subtotal": {
+          "truth": 16792,
+          "read": 16792,
+          "correct": true
+        },
+        "total": {
+          "truth": 17122,
+          "read": 17122,
+          "correct": true
+        }
+      }
+    },
+    {
+      "page": "Template12_Instance118",
+      "template": 12,
+      "seconds": 3.11,
+      "failed": null,
+      "scores": {
+        "vendor_name": {
+          "truth": "richardson-davis",
+          "read": "richardson-davis",
+          "correct": true
+        },
+        "invoice_number": {
+          "truth": "inv/50-98/437",
+          "read": "inv/50-98/437",
+          "correct": true
+        },
+        "issue_date": {
+          "truth": "2009-04-09",
+          "read": "2009-04-09",
+          "correct": true
+        },
+        "due_date": {
+          "truth": "2007-11-04",
+          "read": "2007-11-04",
+          "correct": true
+        },
+        "subtotal": {
+          "truth": 32640,
+          "read": 32640,
+          "correct": true
+        },
+        "total": {
+          "truth": 33587,
+          "read": 33587,
+          "correct": true
+        }
+      }
+    },
+    {
+      "page": "Template13_Instance30",
+      "template": 13,
+      "seconds": 3.59,
+      "failed": null,
+      "scores": {
+        "vendor_name": {
+          "truth": "fernandez plc",
+          "read": "fernandez plc",
+          "correct": true
+        },
+        "issue_date": {
+          "truth": "1993-07-05",
+          "read": "1993-07-05",
+          "correct": true
+        },
+        "due_date": {
+          "truth": "2020-06-14",
+          "read": "2020-06-14",
+          "correct": true
+        },
+        "total": {
+          "truth": 83342,
+          "read": 83342,
+          "correct": true
+        }
+      }
+    },
+    {
+      "page": "Template13_Instance151",
+      "template": 13,
+      "seconds": 2.28,
+      "failed": null,
+      "scores": {
+        "vendor_name": {
+          "truth": "fernandez plc",
+          "read": "fernandez plc",
+          "correct": true
+        },
+        "issue_date": {
+          "truth": "2008-07-11",
+          "read": "2008-07-11",
+          "correct": true
+        },
+        "due_date": {
+          "truth": "1998-02-15",
+          "read": "1998-02-15",
+          "correct": true
+        },
+        "total": {
+          "truth": 54445,
+          "read": 54445,
+          "correct": true
+        }
+      }
+    },
+    {
+      "page": "Template14_Instance94",
+      "template": 14,
+      "seconds": 3.31,
+      "failed": null,
+      "scores": {
+        "vendor_name": {
+          "truth": "faulkner llc",
+          "read": "faulkner llc",
+          "correct": true
+        },
+        "invoice_number": {
+          "truth": "9y5m1d-031",
+          "read": "9y5m1d-031",
+          "correct": true
+        },
+        "issue_date": {
+          "truth": "2014-12-20",
+          "read": "2024-12-20",
+          "correct": false
+        },
+        "due_date": {
+          "truth": "1996-11-28",
+          "read": "1996-11-28",
+          "correct": true
+        },
+        "total": {
+          "truth": 37171,
+          "read": 37171,
+          "correct": true
+        }
+      }
+    },
+    {
+      "page": "Template14_Instance102",
+      "template": 14,
+      "seconds": 3.2,
+      "failed": null,
+      "scores": {
+        "vendor_name": {
+          "truth": "faulkner llc",
+          "read": "faulkner llc",
+          "correct": true
+        },
+        "invoice_number": {
+          "truth": "8y9m3d-554",
+          "read": "8y9m3d-554",
+          "correct": true
+        },
+        "issue_date": {
+          "truth": "2014-10-23",
+          "read": "2014-10-23",
+          "correct": true
+        },
+        "due_date": {
+          "truth": "2012-10-04",
+          "read": "2014-10-04",
+          "correct": false
+        },
+        "total": {
+          "truth": 69327,
+          "read": 69380,
+          "correct": false
+        }
+      }
+    },
+    {
+      "page": "Template15_Instance80",
+      "template": 15,
+      "seconds": 2.4,
+      "failed": null,
+      "scores": {
+        "invoice_number": {
+          "truth": "2217-052",
+          "read": "2217-052",
+          "correct": true
+        },
+        "issue_date": {
+          "truth": "2001-09-23",
+          "read": "2001-09-23",
+          "correct": true
+        },
+        "due_date": {
+          "truth": "1999-01-07",
+          "read": "1999-01-07",
+          "correct": true
+        },
+        "subtotal": {
+          "truth": 41720,
+          "read": 41720,
+          "correct": true
+        }
+      }
+    },
+    {
+      "page": "Template15_Instance16",
+      "template": 15,
+      "seconds": 2.78,
+      "failed": null,
+      "scores": {
+        "invoice_number": {
+          "truth": "3789-599",
+          "read": "3789-599",
+          "correct": true
+        },
+        "issue_date": {
+          "truth": "2023-01-18",
+          "read": "2023-01-18",
+          "correct": true
+        },
+        "due_date": {
+          "truth": "2004-12-01",
+          "read": "2004-12-01",
+          "correct": true
+        },
+        "subtotal": {
+          "truth": 34198,
+          "read": 34198,
+          "correct": true
+        }
+      }
+    },
+    {
+      "page": "Template16_Instance39",
+      "template": 16,
+      "seconds": 3.07,
+      "failed": null,
+      "scores": {
+        "vendor_name": {
+          "truth": "woods-gibbs",
+          "read": "woods-gibbs",
+          "correct": true
+        },
+        "invoice_number": {
+          "truth": "5y9m3d-705",
+          "read": "5y9m3d-705",
+          "correct": true
+        },
+        "issue_date": {
+          "truth": "2003-09-15",
+          "read": "2003-09-15",
+          "correct": true
+        },
+        "subtotal": {
+          "truth": 20613,
+          "read": 20613,
+          "correct": true
+        },
+        "total": {
+          "truth": 21570,
+          "read": 21570,
+          "correct": true
+        }
+      }
+    },
+    {
+      "page": "Template16_Instance192",
+      "template": 16,
+      "seconds": 3.15,
+      "failed": null,
+      "scores": {
+        "vendor_name": {
+          "truth": "woods-gibbs",
+          "read": "woods-gibbs",
+          "correct": true
+        },
+        "invoice_number": {
+          "truth": "inv71692502",
+          "read": "inv71692502",
+          "correct": true
+        },
+        "issue_date": {
+          "truth": "2003-12-13",
+          "read": "2003-12-13",
+          "correct": true
+        },
+        "subtotal": {
+          "truth": 43353,
+          "read": 43353,
+          "correct": true
+        },
+        "total": {
+          "truth": 43716,
+          "read": 43716,
+          "correct": true
+        }
+      }
+    },
+    {
+      "page": "Template17_Instance28",
+      "template": 17,
+      "seconds": 3.26,
+      "failed": null,
+      "scores": {
+        "vendor_name": {
+          "truth": "berg, ward and wright",
+          "read": "berg, ward and wright",
+          "correct": true
+        },
+        "invoice_number": {
+          "truth": "inv00220141",
+          "read": "inv00220141",
+          "correct": true
+        },
+        "issue_date": {
+          "truth": "2007-01-02",
+          "read": "2007-01-02",
+          "correct": true
+        },
+        "due_date": {
+          "truth": "2009-12-23",
+          "read": "2009-12-23",
+          "correct": true
+        },
+        "subtotal": {
+          "truth": 61181,
+          "read": 61181,
+          "correct": true
+        },
+        "total": {
+          "truth": 61564,
+          "read": 61564,
+          "correct": true
+        }
+      }
+    },
+    {
+      "page": "Template17_Instance186",
+      "template": 17,
+      "seconds": 4.04,
+      "failed": null,
+      "scores": {
+        "vendor_name": {
+          "truth": "berg, ward and wright",
+          "read": "berg, ward and wright",
+          "correct": true
+        },
+        "invoice_number": {
+          "truth": "inv/16-67/364",
+          "read": "inv/16-67/364",
+          "correct": true
+        },
+        "issue_date": {
+          "truth": "2006-01-14",
+          "read": "2006-01-14",
+          "correct": true
+        },
+        "due_date": {
+          "truth": "2013-07-04",
+          "read": "2013-07-04",
+          "correct": true
+        },
+        "subtotal": {
+          "truth": 55877,
+          "read": 55877,
+          "correct": true
+        },
+        "total": {
+          "truth": 55394,
+          "read": 55394,
+          "correct": true
+        }
+      }
+    },
+    {
+      "page": "Template18_Instance86",
+      "template": 18,
+      "seconds": 3.2,
+      "failed": null,
+      "scores": {
+        "vendor_name": {
+          "truth": "montgomery, harrison and vaughan",
+          "read": "montgomery, harrison and vaughan",
+          "correct": true
+        },
+        "invoice_number": {
+          "truth": "inv38358410",
+          "read": "inv38358410",
+          "correct": true
+        },
+        "issue_date": {
+          "truth": "2009-10-15",
+          "read": "2009-10-15",
+          "correct": true
+        },
+        "due_date": {
+          "truth": "2013-01-06",
+          "read": "2013-01-06",
+          "correct": true
+        },
+        "subtotal": {
+          "truth": 60850,
+          "read": 60850,
+          "correct": true
+        },
+        "total": {
+          "truth": 60634,
+          "read": 60634,
+          "correct": true
+        }
+      }
+    },
+    {
+      "page": "Template18_Instance124",
+      "template": 18,
+      "seconds": 4.06,
+      "failed": null,
+      "scores": {
+        "vendor_name": {
+          "truth": "montgomery, harrison and vaughan",
+          "read": "montgomery, harrison and vaughan",
+          "correct": true
+        },
+        "invoice_number": {
+          "truth": "inv35646688",
+          "read": "inv35646688",
+          "correct": true
+        },
+        "issue_date": {
+          "truth": "2014-10-15",
+          "read": "2014-10-15",
+          "correct": true
+        },
+        "due_date": {
+          "truth": "2000-06-26",
+          "read": "2000-06-26",
+          "correct": true
+        },
+        "subtotal": {
+          "truth": 98200,
+          "read": 98200,
+          "correct": true
+        },
+        "total": {
+          "truth": 99800,
+          "read": 99800,
+          "correct": true
+        }
+      }
+    },
+    {
+      "page": "Template19_Instance71",
+      "template": 19,
+      "seconds": 2.86,
+      "failed": null,
+      "scores": {
+        "vendor_name": {
+          "truth": "yoder llc",
+          "read": "yoder llc",
+          "correct": true
+        },
+        "invoice_number": {
+          "truth": "inv92859077",
+          "read": "inv92859077",
+          "correct": true
+        },
+        "issue_date": {
+          "truth": "2018-12-21",
+          "read": "2018-12-21",
+          "correct": true
+        },
+        "due_date": {
+          "truth": "2020-08-04",
+          "read": "2020-08-04",
+          "correct": true
+        }
+      }
+    },
+    {
+      "page": "Template19_Instance158",
+      "template": 19,
+      "seconds": 3.64,
+      "failed": null,
+      "scores": {
+        "vendor_name": {
+          "truth": "yoder llc",
+          "read": "yoder llc",
+          "correct": true
+        },
+        "invoice_number": {
+          "truth": "inv44727073",
+          "read": "inv44727073",
+          "correct": true
+        },
+        "issue_date": {
+          "truth": "2005-05-07",
+          "read": "2005-05-07",
+          "correct": true
+        },
+        "due_date": {
+          "truth": "2008-11-19",
+          "read": "2008-11-19",
+          "correct": true
+        }
+      }
+    },
+    {
+      "page": "Template20_Instance12",
+      "template": 20,
+      "seconds": 2.6,
+      "failed": null,
+      "scores": {
+        "vendor_name": {
+          "truth": "foster, wells and martin",
+          "read": "foster, wells and martin",
+          "correct": true
+        },
+        "invoice_number": {
+          "truth": "2y9m9d-950",
+          "read": "2y9m9d-950",
+          "correct": true
+        },
+        "subtotal": {
+          "truth": 62674,
+          "read": 62674,
+          "correct": true
+        },
+        "total": {
+          "truth": 62476,
+          "read": 62476,
+          "correct": true
+        }
+      }
+    },
+    {
+      "page": "Template20_Instance112",
+      "template": 20,
+      "seconds": 3.45,
+      "failed": null,
+      "scores": {
+        "vendor_name": {
+          "truth": "foster, wells and martin",
+          "read": "foster, wells and martin",
+          "correct": true
+        },
+        "invoice_number": {
+          "truth": "8136-748",
+          "read": "8136-748",
+          "correct": true
+        },
+        "subtotal": {
+          "truth": 63634,
+          "read": 63634,
+          "correct": true
+        },
+        "total": {
+          "truth": 64614,
+          "read": 64614,
+          "correct": true
+        }
+      }
+    },
+    {
+      "page": "Template21_Instance187",
+      "template": 21,
+      "seconds": 3.16,
+      "failed": null,
+      "scores": {
+        "vendor_name": {
+          "truth": "murphy-gallegos",
+          "read": "murphy-gallegos",
+          "correct": true
+        },
+        "invoice_number": {
+          "truth": "9220-271",
+          "read": "9220-271",
+          "correct": true
+        },
+        "issue_date": {
+          "truth": "1997-02-19",
+          "read": "1997-02-19",
+          "correct": true
+        },
+        "due_date": {
+          "truth": "2001-07-15",
+          "read": "2001-07-15",
+          "correct": true
+        },
+        "total": {
+          "truth": 52271,
+          "read": 54837,
+          "correct": false
+        }
+      }
+    },
+    {
+      "page": "Template21_Instance61",
+      "template": 21,
+      "seconds": 3.49,
+      "failed": null,
+      "scores": {
+        "vendor_name": {
+          "truth": "murphy-gallegos",
+          "read": "murphy-gallegos",
+          "correct": true
+        },
+        "invoice_number": {
+          "truth": "5y4m4d-645",
+          "read": null,
+          "correct": false
+        },
+        "issue_date": {
+          "truth": "2013-02-09",
+          "read": "2013-02-09",
+          "correct": true
+        },
+        "due_date": {
+          "truth": "2016-10-07",
+          "read": "2016-10-07",
+          "correct": true
+        },
+        "total": {
+          "truth": 58179,
+          "read": 25957,
+          "correct": false
+        }
+      }
+    },
+    {
+      "page": "Template22_Instance185",
+      "template": 22,
+      "seconds": 3.09,
+      "failed": null,
+      "scores": {
+        "invoice_number": {
+          "truth": "5y9m8d-394",
+          "read": "5y9m8d-394",
+          "correct": true
+        },
+        "issue_date": {
+          "truth": "2002-06-14",
+          "read": "2002-06-14",
+          "correct": true
+        },
+        "due_date": {
+          "truth": "2011-10-20",
+          "read": "2011-10-20",
+          "correct": true
+        },
+        "total": {
+          "truth": 32450,
+          "read": 32450,
+          "correct": true
+        }
+      }
+    },
+    {
+      "page": "Template22_Instance122",
+      "template": 22,
+      "seconds": 3.05,
+      "failed": null,
+      "scores": {
+        "invoice_number": {
+          "truth": "7288-959",
+          "read": "7288-959",
+          "correct": true
+        },
+        "issue_date": {
+          "truth": "2012-12-04",
+          "read": "2012-12-04",
+          "correct": true
+        },
+        "due_date": {
+          "truth": "2015-12-27",
+          "read": "2015-12-27",
+          "correct": true
+        },
+        "total": {
+          "truth": 85186,
+          "read": 85186,
+          "correct": true
+        }
+      }
+    },
+    {
+      "page": "Template23_Instance71",
+      "template": 23,
+      "seconds": 2.39,
+      "failed": null,
+      "scores": {
+        "vendor_name": {
+          "truth": "king, richards and roy",
+          "read": "king, richards and roy",
+          "correct": true
+        },
+        "invoice_number": {
+          "truth": "2y9m6d-790",
+          "read": "2y9m6d-790",
+          "correct": true
+        },
+        "issue_date": {
+          "truth": "2007-01-15",
+          "read": "2007-01-15",
+          "correct": true
+        },
+        "total": {
+          "truth": 18925,
+          "read": 18288,
+          "correct": false
+        }
+      }
+    },
+    {
+      "page": "Template23_Instance110",
+      "template": 23,
+      "seconds": 3.18,
+      "failed": null,
+      "scores": {
+        "vendor_name": {
+          "truth": "king, richards and roy",
+          "read": "king, richards and roy",
+          "correct": true
+        },
+        "invoice_number": {
+          "truth": "5221-357",
+          "read": "5221-357",
+          "correct": true
+        },
+        "issue_date": {
+          "truth": "2001-04-26",
+          "read": "2001-04-26",
+          "correct": true
+        },
+        "total": {
+          "truth": 113103,
+          "read": 111303,
+          "correct": false
+        }
+      }
+    },
+    {
+      "page": "Template24_Instance176",
+      "template": 24,
+      "seconds": 3.07,
+      "failed": null,
+      "scores": {
+        "vendor_name": {
+          "truth": "patel-reid",
+          "read": "patel-reid",
+          "correct": true
+        },
+        "invoice_number": {
+          "truth": "inv62222351",
+          "read": "inv62222351",
+          "correct": true
+        },
+        "issue_date": {
+          "truth": "2019-09-12",
+          "read": "2019-09-12",
+          "correct": true
+        },
+        "subtotal": {
+          "truth": 65039,
+          "read": 65039,
+          "correct": true
+        }
+      }
+    },
+    {
+      "page": "Template24_Instance152",
+      "template": 24,
+      "seconds": 3.04,
+      "failed": null,
+      "scores": {
+        "vendor_name": {
+          "truth": "patel-reid",
+          "read": "patel-reid",
+          "correct": true
+        },
+        "invoice_number": {
+          "truth": "inv57547323",
+          "read": "inv57547323",
+          "correct": true
+        },
+        "issue_date": {
+          "truth": "1999-06-10",
+          "read": "1999-06-10",
+          "correct": true
+        },
+        "subtotal": {
+          "truth": 62762,
+          "read": 62762,
+          "correct": true
+        }
+      }
+    },
+    {
+      "page": "Template25_Instance78",
+      "template": 25,
+      "seconds": 4.64,
+      "failed": null,
+      "scores": {
+        "vendor_name": {
+          "truth": "kelly-moss",
+          "read": "kelly-moss",
+          "correct": true
+        },
+        "invoice_number": {
+          "truth": "inv/35-53/660",
+          "read": "inv/35-53/660",
+          "correct": true
+        },
+        "issue_date": {
+          "truth": "2013-07-14",
+          "read": "2013-07-14",
+          "correct": true
+        },
+        "due_date": {
+          "truth": "2018-09-23",
+          "read": "2018-09-23",
+          "correct": true
+        },
+        "subtotal": {
+          "truth": 104556,
+          "read": 104556,
+          "correct": true
+        },
+        "total": {
+          "truth": 106396,
+          "read": 106396,
+          "correct": true
+        }
+      }
+    },
+    {
+      "page": "Template25_Instance118",
+      "template": 25,
+      "seconds": 5.01,
+      "failed": null,
+      "scores": {
+        "vendor_name": {
+          "truth": "kelly-moss",
+          "read": "kelly-moss",
+          "correct": true
+        },
+        "invoice_number": {
+          "truth": "inv18565645",
+          "read": "inv18565645",
+          "correct": true
+        },
+        "issue_date": {
+          "truth": "1994-06-03",
+          "read": "1994-06-03",
+          "correct": true
+        },
+        "due_date": {
+          "truth": "2001-12-17",
+          "read": "2001-12-17",
+          "correct": true
+        },
+        "subtotal": {
+          "truth": 97981,
+          "read": 97981,
+          "correct": true
+        },
+        "total": {
+          "truth": 98564,
+          "read": 98564,
+          "correct": true
+        }
+      }
+    },
+    {
+      "page": "Template26_Instance33",
+      "template": 26,
+      "seconds": 3.64,
+      "failed": null,
+      "scores": {
+        "vendor_name": {
+          "truth": "jensen group",
+          "read": "jensen group",
+          "correct": true
+        },
+        "invoice_number": {
+          "truth": "inv/63-76/662",
+          "read": "inv/63-76/662",
+          "correct": true
+        },
+        "issue_date": {
+          "truth": "2008-05-04",
+          "read": "2008-05-04",
+          "correct": true
+        },
+        "due_date": {
+          "truth": "2001-07-24",
+          "read": "2001-07-24",
+          "correct": true
+        }
+      }
+    },
+    {
+      "page": "Template26_Instance69",
+      "template": 26,
+      "seconds": 2.77,
+      "failed": null,
+      "scores": {
+        "vendor_name": {
+          "truth": "jensen group",
+          "read": "jensen group",
+          "correct": true
+        },
+        "invoice_number": {
+          "truth": "inv/65-50/425",
+          "read": "inv/65-50/425",
+          "correct": true
+        },
+        "issue_date": {
+          "truth": "2000-08-22",
+          "read": "2000-08-22",
+          "correct": true
+        },
+        "due_date": {
+          "truth": "2003-05-31",
+          "read": "2003-05-31",
+          "correct": true
+        }
+      }
+    },
+    {
+      "page": "Template27_Instance38",
+      "template": 27,
+      "seconds": 2.62,
+      "failed": null,
+      "scores": {
+        "invoice_number": {
+          "truth": "inv25680684",
+          "read": "inv25680684",
+          "correct": true
+        },
+        "issue_date": {
+          "truth": "2018-10-19",
+          "read": "2018-10-19",
+          "correct": true
+        }
+      }
+    },
+    {
+      "page": "Template27_Instance146",
+      "template": 27,
+      "seconds": 3.45,
+      "failed": null,
+      "scores": {
+        "invoice_number": {
+          "truth": "inv24451258",
+          "read": "inv24451258",
+          "correct": true
+        },
+        "issue_date": {
+          "truth": "1996-05-06",
+          "read": "1996-05-06",
+          "correct": true
+        }
+      }
+    },
+    {
+      "page": "Template28_Instance52",
+      "template": 28,
+      "seconds": 2.92,
+      "failed": null,
+      "scores": {
+        "issue_date": {
+          "truth": "2017-05-31",
+          "read": "2017-05-31",
+          "correct": true
+        },
+        "subtotal": {
+          "truth": 78386,
+          "read": 78386,
+          "correct": true
+        },
+        "total": {
+          "truth": 82191,
+          "read": 82191,
+          "correct": true
+        }
+      }
+    },
+    {
+      "page": "Template28_Instance130",
+      "template": 28,
+      "seconds": 2.49,
+      "failed": null,
+      "scores": {
+        "issue_date": {
+          "truth": "2014-01-18",
+          "read": "2014-01-18",
+          "correct": true
+        },
+        "subtotal": {
+          "truth": 28146,
+          "read": 28146,
+          "correct": true
+        },
+        "total": {
+          "truth": 27887,
+          "read": 27887,
+          "correct": true
+        }
+      }
+    },
+    {
+      "page": "Template29_Instance59",
+      "template": 29,
+      "seconds": 4.19,
+      "failed": null,
+      "scores": {
+        "invoice_number": {
+          "truth": "inv06189481",
+          "read": "inv06189481",
+          "correct": true
+        },
+        "issue_date": {
+          "truth": "1995-09-25",
+          "read": "1995-09-25",
+          "correct": true
+        },
+        "subtotal": {
+          "truth": 71306,
+          "read": 71306,
+          "correct": true
+        },
+        "total": {
+          "truth": 71466,
+          "read": 71466,
+          "correct": true
+        }
+      }
+    },
+    {
+      "page": "Template29_Instance112",
+      "template": 29,
+      "seconds": 4.04,
+      "failed": null,
+      "scores": {
+        "invoice_number": {
+          "truth": "2y5m5d-354",
+          "read": "2y5m5d-354",
+          "correct": true
+        },
+        "issue_date": {
+          "truth": "2006-06-26",
+          "read": "2006-06-26",
+          "correct": true
+        },
+        "subtotal": {
+          "truth": 81196,
+          "read": 81196,
+          "correct": true
+        },
+        "total": {
+          "truth": 81911,
+          "read": 81911,
+          "correct": true
+        }
+      }
+    },
+    {
+      "page": "Template30_Instance43",
+      "template": 30,
+      "seconds": 3.13,
+      "failed": null,
+      "scores": {
+        "invoice_number": {
+          "truth": "7y5m1d-100",
+          "read": "7y5m1d-100",
+          "correct": true
+        },
+        "issue_date": {
+          "truth": "2015-03-06",
+          "read": "2015-03-06",
+          "correct": true
+        },
+        "subtotal": {
+          "truth": 129456,
+          "read": 129456,
+          "correct": true
+        }
+      }
+    },
+    {
+      "page": "Template30_Instance106",
+      "template": 30,
+      "seconds": 3.49,
+      "failed": null,
+      "scores": {
+        "invoice_number": {
+          "truth": "4080-417",
+          "read": "4080-417",
+          "correct": true
+        },
+        "issue_date": {
+          "truth": "2019-04-28",
+          "read": "2019-04-28",
+          "correct": true
+        },
+        "subtotal": {
+          "truth": 62333,
+          "read": 62333,
+          "correct": true
+        }
+      }
+    },
+    {
+      "page": "Template31_Instance31",
+      "template": 31,
+      "seconds": 3.75,
+      "failed": null,
+      "scores": {
+        "invoice_number": {
+          "truth": "8142-447",
+          "read": "8142-447",
+          "correct": true
+        },
+        "issue_date": {
+          "truth": "1994-01-20",
+          "read": "1994-01-20",
+          "correct": true
+        },
+        "subtotal": {
+          "truth": 92451,
+          "read": 92451,
+          "correct": true
+        },
+        "total": {
+          "truth": 94742,
+          "read": 94742,
+          "correct": true
+        }
+      }
+    },
+    {
+      "page": "Template31_Instance80",
+      "template": 31,
+      "seconds": 3.37,
+      "failed": null,
+      "scores": {
+        "invoice_number": {
+          "truth": "inv/73-22/474",
+          "read": "inv/73-22/474",
+          "correct": true
+        },
+        "issue_date": {
+          "truth": "2005-03-31",
+          "read": "2005-03-31",
+          "correct": true
+        },
+        "subtotal": {
+          "truth": 47560,
+          "read": 47560,
+          "correct": true
+        },
+        "total": {
+          "truth": 47766,
+          "read": 47766,
+          "correct": true
+        }
+      }
+    },
+    {
+      "page": "Template32_Instance142",
+      "template": 32,
+      "seconds": 2.31,
+      "failed": null,
+      "scores": {
+        "vendor_name": {
+          "truth": "miller inc",
+          "read": "miller inc",
+          "correct": true
+        },
+        "invoice_number": {
+          "truth": "inv/79-11/188",
+          "read": "inv/79-11/188",
+          "correct": true
+        },
+        "issue_date": {
+          "truth": "1999-11-01",
+          "read": "1999-11-01",
+          "correct": true
+        },
+        "subtotal": {
+          "truth": 42928,
+          "read": 42928,
+          "correct": true
+        },
+        "total": {
+          "truth": 43366,
+          "read": 43366,
+          "correct": true
+        }
+      }
+    },
+    {
+      "page": "Template32_Instance131",
+      "template": 32,
+      "seconds": 2.31,
+      "failed": null,
+      "scores": {
+        "vendor_name": {
+          "truth": "miller inc",
+          "read": "miller inc",
+          "correct": true
+        },
+        "invoice_number": {
+          "truth": "inv/12-02/869",
+          "read": "inv/12-02/869",
+          "correct": true
+        },
+        "issue_date": {
+          "truth": "2017-09-20",
+          "read": "2017-09-20",
+          "correct": true
+        },
+        "subtotal": {
+          "truth": 12239,
+          "read": 12239,
+          "correct": true
+        },
+        "total": {
+          "truth": 12404,
+          "read": 12404,
+          "correct": true
+        }
+      }
+    },
+    {
+      "page": "Template33_Instance52",
+      "template": 33,
+      "seconds": 4.04,
+      "failed": null,
+      "scores": {
+        "vendor_name": {
+          "truth": "duran, morgan and lopez",
+          "read": "duran, morgan and lopez",
+          "correct": true
+        },
+        "invoice_number": {
+          "truth": "4y5m9d-541",
+          "read": "4y5m9d-541",
+          "correct": true
+        },
+        "issue_date": {
+          "truth": "1999-12-17",
+          "read": "1999-12-17",
+          "correct": true
+        },
+        "due_date": {
+          "truth": "1997-07-18",
+          "read": "1997-07-18",
+          "correct": true
+        },
+        "subtotal": {
+          "truth": 50215,
+          "read": 50215,
+          "correct": true
+        },
+        "total": {
+          "truth": 52904,
+          "read": 52904,
+          "correct": true
+        }
+      }
+    },
+    {
+      "page": "Template33_Instance23",
+      "template": 33,
+      "seconds": 2.84,
+      "failed": null,
+      "scores": {
+        "vendor_name": {
+          "truth": "duran, morgan and lopez",
+          "read": "duran, morgan and lopez",
+          "correct": true
+        },
+        "invoice_number": {
+          "truth": "inv/52-75/371",
+          "read": "inv/52-75/371",
+          "correct": true
+        },
+        "issue_date": {
+          "truth": "1994-12-21",
+          "read": "1994-12-21",
+          "correct": true
+        },
+        "due_date": {
+          "truth": "2017-09-19",
+          "read": "2017-09-19",
+          "correct": true
+        },
+        "subtotal": {
+          "truth": 55368,
+          "read": 55368,
+          "correct": true
+        },
+        "total": {
+          "truth": 58212,
+          "read": 58212,
+          "correct": true
+        }
+      }
+    },
+    {
+      "page": "Template34_Instance87",
+      "template": 34,
+      "seconds": 3.32,
+      "failed": null,
+      "scores": {
+        "invoice_number": {
+          "truth": "6534-130",
+          "read": "6534-130",
+          "correct": true
+        },
+        "issue_date": {
+          "truth": "2006-07-13",
+          "read": "2006-07-13",
+          "correct": true
+        },
+        "total": {
+          "truth": 27618,
+          "read": 27618,
+          "correct": true
+        }
+      }
+    },
+    {
+      "page": "Template34_Instance53",
+      "template": 34,
+      "seconds": 2.64,
+      "failed": null,
+      "scores": {
+        "invoice_number": {
+          "truth": "inv/45-20/377",
+          "read": "inv/45-20/377",
+          "correct": true
+        },
+        "issue_date": {
+          "truth": "2020-09-09",
+          "read": "2020-09-09",
+          "correct": true
+        },
+        "total": {
+          "truth": 21841,
+          "read": 21841,
+          "correct": true
+        }
+      }
+    },
+    {
+      "page": "Template35_Instance20",
+      "template": 35,
+      "seconds": 2.4,
+      "failed": null,
+      "scores": {
+        "invoice_number": {
+          "truth": "inv/03-93/783",
+          "read": "inv/03-93/783",
+          "correct": true
+        },
+        "issue_date": {
+          "truth": "2009-09-07",
+          "read": "2009-09-07",
+          "correct": true
+        },
+        "total": {
+          "truth": 77220,
+          "read": 77220,
+          "correct": true
+        }
+      }
+    },
+    {
+      "page": "Template35_Instance164",
+      "template": 35,
+      "seconds": 3.64,
+      "failed": null,
+      "scores": {
+        "invoice_number": {
+          "truth": "3571-161",
+          "read": "3571-161",
+          "correct": true
+        },
+        "issue_date": {
+          "truth": "2003-10-10",
+          "read": "2003-10-10",
+          "correct": true
+        },
+        "total": {
+          "truth": 61361,
+          "read": 61361,
+          "correct": true
+        }
+      }
+    },
+    {
+      "page": "Template36_Instance47",
+      "template": 36,
+      "seconds": 3.19,
+      "failed": null,
+      "scores": {
+        "invoice_number": {
+          "truth": "2462-398",
+          "read": "2462-398",
+          "correct": true
+        },
+        "issue_date": {
+          "truth": "2019-03-10",
+          "read": "2019-03-10",
+          "correct": true
+        },
+        "subtotal": {
+          "truth": 90393,
+          "read": 90393,
+          "correct": true
+        }
+      }
+    },
+    {
+      "page": "Template36_Instance180",
+      "template": 36,
+      "seconds": 3.04,
+      "failed": null,
+      "scores": {
+        "invoice_number": {
+          "truth": "inv/97-40/255",
+          "read": "inv/97-40/255",
+          "correct": true
+        },
+        "issue_date": {
+          "truth": "2014-09-16",
+          "read": "2014-09-16",
+          "correct": true
+        },
+        "subtotal": {
+          "truth": 47954,
+          "read": 47954,
+          "correct": true
+        }
+      }
+    },
+    {
+      "page": "Template37_Instance197",
+      "template": 37,
+      "seconds": 3.82,
+      "failed": null,
+      "scores": {
+        "issue_date": {
+          "truth": "1993-11-20",
+          "read": "1993-11-20",
+          "correct": true
+        },
+        "due_date": {
+          "truth": "2020-05-01",
+          "read": "2020-05-01",
+          "correct": true
+        },
+        "subtotal": {
+          "truth": 64052,
+          "read": 64052,
+          "correct": true
+        }
+      }
+    },
+    {
+      "page": "Template37_Instance129",
+      "template": 37,
+      "seconds": 3.39,
+      "failed": null,
+      "scores": {
+        "issue_date": {
+          "truth": "1995-03-12",
+          "read": "1995-03-12",
+          "correct": true
+        },
+        "due_date": {
+          "truth": "2020-01-24",
+          "read": "2020-01-24",
+          "correct": true
+        },
+        "subtotal": {
+          "truth": 65737,
+          "read": 65737,
+          "correct": true
+        }
+      }
+    },
+    {
+      "page": "Template38_Instance134",
+      "template": 38,
+      "seconds": 3.17,
+      "failed": null,
+      "scores": {
+        "invoice_number": {
+          "truth": "8y9m1d-524",
+          "read": "8y9m1d-524",
+          "correct": true
+        },
+        "issue_date": {
+          "truth": "1997-12-16",
+          "read": "1997-12-16",
+          "correct": true
+        },
+        "due_date": {
+          "truth": "2004-06-04",
+          "read": "2004-06-04",
+          "correct": true
+        },
+        "subtotal": {
+          "truth": 50290,
+          "read": 50290,
+          "correct": true
+        },
+        "total": {
+          "truth": 50982,
+          "read": 50982,
+          "correct": true
+        }
+      }
+    },
+    {
+      "page": "Template38_Instance95",
+      "template": 38,
+      "seconds": 2.34,
+      "failed": null,
+      "scores": {
+        "invoice_number": {
+          "truth": "8y5m3d-758",
+          "read": "8y5m3d-758",
+          "correct": true
+        },
+        "issue_date": {
+          "truth": "2021-07-16",
+          "read": "2021-07-16",
+          "correct": true
+        },
+        "due_date": {
+          "truth": "2012-07-09",
+          "read": "2012-07-09",
+          "correct": true
+        },
+        "subtotal": {
+          "truth": 59182,
+          "read": 59182,
+          "correct": true
+        },
+        "total": {
+          "truth": 62508,
+          "read": 62508,
+          "correct": true
+        }
+      }
+    },
+    {
+      "page": "Template39_Instance57",
+      "template": 39,
+      "seconds": 4.02,
+      "failed": null,
+      "scores": {
+        "invoice_number": {
+          "truth": "6y1m8d-878",
+          "read": "6y1m8d-878",
+          "correct": true
+        },
+        "issue_date": {
+          "truth": "1993-09-18",
+          "read": "1993-09-18",
+          "correct": true
+        },
+        "due_date": {
+          "truth": "1995-07-07",
+          "read": "1995-07-07",
+          "correct": true
+        },
+        "subtotal": {
+          "truth": 114794,
+          "read": 114794,
+          "correct": true
+        }
+      }
+    },
+    {
+      "page": "Template39_Instance12",
+      "template": 39,
+      "seconds": 2.63,
+      "failed": null,
+      "scores": {
+        "invoice_number": {
+          "truth": "6y3m4d-360",
+          "read": "6y3m4d-360",
+          "correct": true
+        },
+        "issue_date": {
+          "truth": "2009-03-26",
+          "read": "2009-03-26",
+          "correct": true
+        },
+        "due_date": {
+          "truth": "2004-03-12",
+          "read": "2004-03-12",
+          "correct": true
+        },
+        "subtotal": {
+          "truth": 50150,
+          "read": 50150,
+          "correct": true
+        }
+      }
+    },
+    {
+      "page": "Template40_Instance41",
+      "template": 40,
+      "seconds": 3.63,
+      "failed": null,
+      "scores": {
+        "vendor_name": {
+          "truth": "parker, phillips and thomas",
+          "read": "parker, phillips and thomas",
+          "correct": true
+        },
+        "invoice_number": {
+          "truth": "inv/85-43/965",
+          "read": "inv/85-43/965",
+          "correct": true
+        },
+        "issue_date": {
+          "truth": "2019-01-08",
+          "read": "2019-01-08",
+          "correct": true
+        },
+        "due_date": {
+          "truth": "2014-04-03",
+          "read": "2014-04-03",
+          "correct": true
+        },
+        "subtotal": {
+          "truth": 121830,
+          "read": 121830,
+          "correct": true
+        },
+        "total": {
+          "truth": 125627,
+          "read": 125627,
+          "correct": true
+        }
+      }
+    },
+    {
+      "page": "Template40_Instance78",
+      "template": 40,
+      "seconds": 3.6,
+      "failed": null,
+      "scores": {
+        "vendor_name": {
+          "truth": "parker, phillips and thomas",
+          "read": "parker, phillips and thomas",
+          "correct": true
+        },
+        "invoice_number": {
+          "truth": "7y6m5d-529",
+          "read": "7y6m5d-529",
+          "correct": true
+        },
+        "issue_date": {
+          "truth": "2018-01-23",
+          "read": "2018-01-23",
+          "correct": true
+        },
+        "due_date": {
+          "truth": "2013-08-17",
+          "read": "2013-08-17",
+          "correct": true
+        },
+        "subtotal": {
+          "truth": 63073,
+          "read": 63073,
+          "correct": true
+        },
+        "total": {
+          "truth": 65418,
+          "read": 65418,
+          "correct": true
+        }
+      }
+    },
+    {
+      "page": "Template41_Instance170",
+      "template": 41,
+      "seconds": 2.41,
+      "failed": null,
+      "scores": {
+        "vendor_name": {
+          "truth": "buchanan and sons",
+          "read": "buchanan and sons",
+          "correct": true
+        },
+        "invoice_number": {
+          "truth": "9y5m8d-266",
+          "read": "9y5m8d-266",
+          "correct": true
+        },
+        "issue_date": {
+          "truth": "1994-07-26",
+          "read": "1994-07-26",
+          "correct": true
+        },
+        "subtotal": {
+          "truth": 17767,
+          "read": 17767,
+          "correct": true
+        },
+        "total": {
+          "truth": 18167,
+          "read": 18167,
+          "correct": true
+        }
+      }
+    },
+    {
+      "page": "Template41_Instance80",
+      "template": 41,
+      "seconds": 3.21,
+      "failed": null,
+      "scores": {
+        "vendor_name": {
+          "truth": "buchanan and sons",
+          "read": "buchanan and sons",
+          "correct": true
+        },
+        "invoice_number": {
+          "truth": "6749-933",
+          "read": "6749-933",
+          "correct": true
+        },
+        "issue_date": {
+          "truth": "2018-07-31",
+          "read": "2018-07-31",
+          "correct": true
+        },
+        "subtotal": {
+          "truth": 50713,
+          "read": 50713,
+          "correct": true
+        },
+        "total": {
+          "truth": 51664,
+          "read": 51664,
+          "correct": true
+        }
+      }
+    },
+    {
+      "page": "Template42_Instance180",
+      "template": 42,
+      "seconds": 3.68,
+      "failed": null,
+      "scores": {
+        "vendor_name": {
+          "truth": "white-owens",
+          "read": "white-owens",
+          "correct": true
+        },
+        "invoice_number": {
+          "truth": "inv/78-81/668",
+          "read": "inv/78-81/668",
+          "correct": true
+        },
+        "issue_date": {
+          "truth": "1994-07-26",
+          "read": "1994-07-26",
+          "correct": true
+        },
+        "due_date": {
+          "truth": "2000-12-21",
+          "read": "2000-12-21",
+          "correct": true
+        }
+      }
+    },
+    {
+      "page": "Template42_Instance67",
+      "template": 42,
+      "seconds": 2.76,
+      "failed": null,
+      "scores": {
+        "vendor_name": {
+          "truth": "white-owens",
+          "read": "white-owens",
+          "correct": true
+        },
+        "invoice_number": {
+          "truth": "inv76005733",
+          "read": "inv76005733",
+          "correct": true
+        },
+        "issue_date": {
+          "truth": "1996-06-09",
+          "read": "1996-06-09",
+          "correct": true
+        },
+        "due_date": {
+          "truth": "2005-10-06",
+          "read": "2005-10-06",
+          "correct": true
+        }
+      }
+    },
+    {
+      "page": "Template43_Instance32",
+      "template": 43,
+      "seconds": 3.9,
+      "failed": null,
+      "scores": {
+        "invoice_number": {
+          "truth": "9y1m5d-148",
+          "read": "9y1m5d-148",
+          "correct": true
+        },
+        "issue_date": {
+          "truth": "2010-09-07",
+          "read": "2010-09-07",
+          "correct": true
+        },
+        "due_date": {
+          "truth": "2011-08-21",
+          "read": "2011-08-21",
+          "correct": true
+        },
+        "subtotal": {
+          "truth": 71153,
+          "read": 71153,
+          "correct": true
+        },
+        "total": {
+          "truth": 71670,
+          "read": 71670,
+          "correct": true
+        }
+      }
+    },
+    {
+      "page": "Template43_Instance34",
+      "template": 43,
+      "seconds": 3.97,
+      "failed": null,
+      "scores": {
+        "invoice_number": {
+          "truth": "2y7m3d-011",
+          "read": "2y7m3d-011",
+          "correct": true
+        },
+        "issue_date": {
+          "truth": "1993-03-11",
+          "read": "1993-03-11",
+          "correct": true
+        },
+        "due_date": {
+          "truth": "2005-10-02",
+          "read": "2005-10-02",
+          "correct": true
+        },
+        "subtotal": {
+          "truth": 77257,
+          "read": 77257,
+          "correct": true
+        },
+        "total": {
+          "truth": 77283,
+          "read": 77283,
+          "correct": true
+        }
+      }
+    },
+    {
+      "page": "Template44_Instance62",
+      "template": 44,
+      "seconds": 3.11,
+      "failed": null,
+      "scores": {
+        "vendor_name": {
+          "truth": "knight, huffman and moore",
+          "read": "knight, huffman and moore",
+          "correct": true
+        },
+        "invoice_number": {
+          "truth": "1y8m1d-435",
+          "read": "1y8m1d-435",
+          "correct": true
+        },
+        "issue_date": {
+          "truth": "1998-04-06",
+          "read": "1998-04-06",
+          "correct": true
+        },
+        "subtotal": {
+          "truth": 61733,
+          "read": 61733,
+          "correct": true
+        },
+        "total": {
+          "truth": 61550,
+          "read": 61550,
+          "correct": true
+        }
+      }
+    },
+    {
+      "page": "Template44_Instance143",
+      "template": 44,
+      "seconds": 3.83,
+      "failed": null,
+      "scores": {
+        "vendor_name": {
+          "truth": "knight, huffman and moore",
+          "read": "knight, huffman and moore",
+          "correct": true
+        },
+        "invoice_number": {
+          "truth": "inv/38-07/590",
+          "read": "inv/38-07/590",
+          "correct": true
+        },
+        "issue_date": {
+          "truth": "2016-01-05",
+          "read": "2016-01-05",
+          "correct": true
+        },
+        "subtotal": {
+          "truth": 46869,
+          "read": 46869,
+          "correct": true
+        },
+        "total": {
+          "truth": 48840,
+          "read": 48840,
+          "correct": true
+        }
+      }
+    },
+    {
+      "page": "Template45_Instance17",
+      "template": 45,
+      "seconds": 2.7,
+      "failed": null,
+      "scores": {
+        "vendor_name": {
+          "truth": "patton, ortiz and moore",
+          "read": "patton, ortiz and moore",
+          "correct": true
+        },
+        "invoice_number": {
+          "truth": "9304-984",
+          "read": "9304-984",
+          "correct": true
+        },
+        "issue_date": {
+          "truth": "2008-12-24",
+          "read": "2008-12-24",
+          "correct": true
+        },
+        "total": {
+          "truth": 43185,
+          "read": 43185,
+          "correct": true
+        }
+      }
+    },
+    {
+      "page": "Template45_Instance132",
+      "template": 45,
+      "seconds": 3.24,
+      "failed": null,
+      "scores": {
+        "vendor_name": {
+          "truth": "patton, ortiz and moore",
+          "read": "patton, ortiz and moore",
+          "correct": true
+        },
+        "invoice_number": {
+          "truth": "inv/72-38/328",
+          "read": "inv/72-38/328",
+          "correct": true
+        },
+        "issue_date": {
+          "truth": "1993-05-25",
+          "read": "1993-05-25",
+          "correct": true
+        },
+        "total": {
+          "truth": 87544,
+          "read": 87544,
+          "correct": true
+        }
+      }
+    },
+    {
+      "page": "Template46_Instance180",
+      "template": 46,
+      "seconds": 3.14,
+      "failed": null,
+      "scores": {
+        "vendor_name": {
+          "truth": "morton-leach",
+          "read": null,
+          "correct": false
+        },
+        "invoice_number": {
+          "truth": "3y5m6d-750",
+          "read": "3y5m6d-750",
+          "correct": true
+        },
+        "issue_date": {
+          "truth": "2020-10-17",
+          "read": "2020-10-17",
+          "correct": true
+        },
+        "due_date": {
+          "truth": "2014-02-12",
+          "read": "2014-02-12",
+          "correct": true
+        },
+        "subtotal": {
+          "truth": 81976,
+          "read": 81976,
+          "correct": true
+        },
+        "total": {
+          "truth": 81614,
+          "read": 81614,
+          "correct": true
+        }
+      }
+    },
+    {
+      "page": "Template46_Instance40",
+      "template": 46,
+      "seconds": 3.96,
+      "failed": null,
+      "scores": {
+        "vendor_name": {
+          "truth": "morton-leach",
+          "read": null,
+          "correct": false
+        },
+        "invoice_number": {
+          "truth": "3519-066",
+          "read": "3519-066",
+          "correct": true
+        },
+        "issue_date": {
+          "truth": "2006-06-13",
+          "read": "2006-06-13",
+          "correct": true
+        },
+        "due_date": {
+          "truth": "2004-03-04",
+          "read": "2004-03-04",
+          "correct": true
+        },
+        "subtotal": {
+          "truth": 140480,
+          "read": 140480,
+          "correct": true
+        },
+        "total": {
+          "truth": 143809,
+          "read": 143809,
+          "correct": true
+        }
+      }
+    },
+    {
+      "page": "Template47_Instance163",
+      "template": 47,
+      "seconds": 2.82,
+      "failed": null,
+      "scores": {
+        "vendor_name": {
+          "truth": "rogers, olson and sanders",
+          "read": "rogers, olson and sanders",
+          "correct": true
+        },
+        "invoice_number": {
+          "truth": "inv47572785",
+          "read": "inv47572785",
+          "correct": true
+        },
+        "issue_date": {
+          "truth": "2017-03-27",
+          "read": "2017-03-27",
+          "correct": true
+        },
+        "due_date": {
+          "truth": "2005-11-16",
+          "read": "2005-11-16",
+          "correct": true
+        },
+        "total": {
+          "truth": 25842,
+          "read": 25842,
+          "correct": true
+        }
+      }
+    },
+    {
+      "page": "Template47_Instance36",
+      "template": 47,
+      "seconds": 3.25,
+      "failed": null,
+      "scores": {
+        "vendor_name": {
+          "truth": "rogers, olson and sanders",
+          "read": "rogers, olson and sanders",
+          "correct": true
+        },
+        "invoice_number": {
+          "truth": "4y5m6d-844",
+          "read": "4y5m6d-844",
+          "correct": true
+        },
+        "issue_date": {
+          "truth": "1995-07-21",
+          "read": "1995-07-21",
+          "correct": true
+        },
+        "due_date": {
+          "truth": "2001-10-10",
+          "read": "2001-10-10",
+          "correct": true
+        },
+        "total": {
+          "truth": 100147,
+          "read": 100147,
+          "correct": true
+        }
+      }
+    },
+    {
+      "page": "Template48_Instance70",
+      "template": 48,
+      "seconds": 3.09,
+      "failed": null,
+      "scores": {
+        "vendor_name": {
+          "truth": "brooks llc",
+          "read": "calllenty",
+          "correct": false
+        },
+        "invoice_number": {
+          "truth": "9208-021",
+          "read": "9208-021",
+          "correct": true
+        },
+        "issue_date": {
+          "truth": "2016-05-28",
+          "read": "2016-05-28",
+          "correct": true
+        },
+        "due_date": {
+          "truth": "1995-11-12",
+          "read": "1995-11-12",
+          "correct": true
+        },
+        "subtotal": {
+          "truth": 49351,
+          "read": 49351,
+          "correct": true
+        },
+        "total": {
+          "truth": 51077,
+          "read": 51077,
+          "correct": true
+        }
+      }
+    },
+    {
+      "page": "Template48_Instance114",
+      "template": 48,
+      "seconds": 3.9,
+      "failed": null,
+      "scores": {
+        "vendor_name": {
+          "truth": "brooks llc",
+          "read": "calllenty",
+          "correct": false
+        },
+        "invoice_number": {
+          "truth": "1y7m6d-216",
+          "read": "1y7m6d-216",
+          "correct": true
+        },
+        "issue_date": {
+          "truth": "1997-04-02",
+          "read": "1997-04-02",
+          "correct": true
+        },
+        "due_date": {
+          "truth": "2002-01-02",
+          "read": "2002-01-02",
+          "correct": true
+        },
+        "subtotal": {
+          "truth": 74695,
+          "read": 74695,
+          "correct": true
+        },
+        "total": {
+          "truth": 76092,
+          "read": 76092,
+          "correct": true
+        }
+      }
+    },
+    {
+      "page": "Template49_Instance35",
+      "template": 49,
+      "seconds": 3.27,
+      "failed": null,
+      "scores": {
+        "vendor_name": {
+          "truth": "robinson-carson",
+          "read": "robinson-carson",
+          "correct": true
+        },
+        "invoice_number": {
+          "truth": "inv06085506",
+          "read": "inv06085506",
+          "correct": true
+        },
+        "issue_date": {
+          "truth": "2012-01-05",
+          "read": "2012-01-05",
+          "correct": true
+        },
+        "subtotal": {
+          "truth": 91926,
+          "read": 91926,
+          "correct": true
+        },
+        "total": {
+          "truth": 93909,
+          "read": 93909,
+          "correct": true
+        }
+      }
+    },
+    {
+      "page": "Template49_Instance80",
+      "template": 49,
+      "seconds": 3.6,
+      "failed": null,
+      "scores": {
+        "vendor_name": {
+          "truth": "robinson-carson",
+          "read": "robinson-carson",
+          "correct": true
+        },
+        "invoice_number": {
+          "truth": "inv/98-60/902",
+          "read": "inv/98-60/902",
+          "correct": true
+        },
+        "issue_date": {
+          "truth": "1999-05-31",
+          "read": "1999-05-31",
+          "correct": true
+        },
+        "subtotal": {
+          "truth": 94925,
+          "read": 94925,
+          "correct": true
+        },
+        "total": {
+          "truth": 99779,
+          "read": 99779,
+          "correct": true
+        }
+      }
+    },
+    {
+      "page": "Template50_Instance44",
+      "template": 50,
+      "seconds": 2.71,
+      "failed": null,
+      "scores": {
+        "vendor_name": {
+          "truth": "stein-fernandez",
+          "read": "stein-fernandez",
+          "correct": true
+        },
+        "issue_date": {
+          "truth": "2014-04-10",
+          "read": "2014-04-10",
+          "correct": true
+        },
+        "due_date": {
+          "truth": "2006-12-02",
+          "read": "2006-12-02",
+          "correct": true
+        },
+        "subtotal": {
+          "truth": 51444,
+          "read": 51444,
+          "correct": true
+        },
+        "total": {
+          "truth": 52316,
+          "read": 52316,
+          "correct": true
+        }
+      }
+    },
+    {
+      "page": "Template50_Instance149",
+      "template": 50,
+      "seconds": 2.62,
+      "failed": null,
+      "scores": {
+        "vendor_name": {
+          "truth": "stein-fernandez",
+          "read": "stein-fernandez",
+          "correct": true
+        },
+        "issue_date": {
+          "truth": "1999-11-29",
+          "read": "1999-11-29",
+          "correct": true
+        },
+        "due_date": {
+          "truth": "1994-05-01",
+          "read": "1994-05-01",
+          "correct": true
+        },
+        "subtotal": {
+          "truth": 32720,
+          "read": 32720,
+          "correct": true
+        },
+        "total": {
+          "truth": 33020,
+          "read": 33020,
+          "correct": true
+        }
+      }
+    }
+  ]
+}

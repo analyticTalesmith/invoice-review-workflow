@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Invoice {{ invoice.invoice_number }}</title>
+    <style>
+      body { font-family: Arial, sans-serif; margin: 48px; color: #18212b; }
+      header, .total-row { display: flex; justify-content: space-between; }
+      table { width: 100%; border-collapse: collapse; margin-top: 28px; }
+      th, td { border-bottom: 1px solid #ccd3da; padding: 10px; text-align: left; }
+      .amount { text-align: right; }
+      .total-row { margin-top: 8px; }
+      .total-row.grand { margin-top: 20px; font-weight: bold; }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div>
+        <h1>INVOICE</h1>
+        <p data-field="vendor_name">{{ invoice.vendor_name }}</p>
+      </div>
+      <div>
+        <p data-field="invoice_number">Invoice #: {{ invoice.invoice_number }}</p>
+        <p data-field="issue_date">Issue date: {{ invoice.issue_date }}</p>
+        <p data-field="due_date">Due date: {{ invoice.due_date }}</p>
+      </div>
+    </header>
+    <table>
+      <thead><tr><th>Description</th><th>Qty</th><th>Unit price</th><th class="amount">Amount</th></tr></thead>
+      <tbody>
+        {% for item in invoice.line_items %}
+        <tr>
+          <td>{{ item.description }}</td><td>{{ item.qty }}</td>
+          <td>{{ "%.2f"|format(item.unit_price_cents / 100) }}</td>
+          <td class="amount" data-field="line_item_amount">{{ "%.2f"|format(item.amount_cents / 100) }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    <section aria-label="Totals">
+      <div class="total-row"><span>Subtotal</span><span data-field="subtotal_cents">{{ "%.2f"|format(invoice.subtotal_cents / 100) }}</span></div>
+      {% for tax in invoice.taxes %}
+      <div class="total-row"><span>{{ tax.label }} ({{ "%.0f"|format(tax.rate * 100) }}%)</span><span data-field="tax_amount_cents">{{ "%.2f"|format(tax.amount_cents / 100) }}</span></div>
+      {% endfor %}
+      <div class="total-row"><span>Shipping</span><span data-field="shipping_cents">{{ "%.2f"|format(invoice.shipping_cents / 100) }}</span></div>
+      <div class="total-row"><span>Discount</span><span data-field="discount_cents">{{ "%.2f"|format(invoice.discount_cents / 100) }}</span></div>
+      <div class="total-row grand"><span>Total ({{ invoice.currency }})</span><span data-field="total_cents">{{ "%.2f"|format(invoice.total_cents / 100) }}</span></div>
+    </section>
+  </body>
+</html>

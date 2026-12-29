@@ -1,0 +1,945 @@
+"""The review workflow (ADR 0012): one LangGraph run per page, durable across restarts.
+
+read → check ─┬─────────────→ route ─┬─ allowed ─────────────→ apply
+              └→ recover → check ┘    ├─ pending → await_review ┬→ apply
+                                      │                         ├→ correct → check → route …
+                                      │                         └→ return_to_vendor → end
+                                      └─ blocked → end
+
+- **read** asks the page reader (OCR + vision) once per file; the file's SHA-256 is the
+  run's thread id, so the same file twice is one run.
+- **check** decides accept, flag or review against the ledger (ADR 0010, 0011).
+- **recover** runs once, before any review, on a review verdict or an arithmetic-only flag:
+  up to three read-only re-reads chosen by fixed rules (ADR 0014). A recovery that makes
+  every check pass replaces the reading the checks use; the model's own reading is kept for
+  labels. A recovered page never takes the auto-approval route.
+- **route** picks the payment tool (``payment_tool``) and asks the S1 policy gate. Tiers come
+  from ``config/autonomy.json``, never from the reading. A Tier 2 auto-approval runs without
+  review only after it has earned autonomy and the reviewer has consented; until then it waits
+  like the rest.
+  A clean page (``auto_approve_clean``) waits in its own list, which the reviewer approves
+  as a batch; every other page waits in the review queue (ADR 0016).
+- **await_review** interrupts until the reviewer decides or corrects. A correction becomes a
+  label, the reviewer rejects the uncorrected action, and the page is checked again, so the
+  reviewer approves exactly the action they last saw.
+- **apply** executes the approved action through the gate: it sets a status. No payment is
+  ever made.
+- **return_to_vendor** (ADR 0015): the reviewer found an error in the invoice itself. The
+  payment request is rejected, the return and its reason are recorded through the gate, and
+  the ledger marks the invoice as returned, so a reissue is linked to it, not flagged.
+
+Seeding (ADR 0016): ``plant`` puts a known-bad page in the clean list as a gate-seeded
+request. It never enters the ledger, and the gate never executes it: approving it is a miss,
+rejecting or returning it is a catch.
+
+LangGraph runs in the Linux container (ADR 0013). Text sent to the review inbox is scrubbed
+of card and bank numbers first.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import re
+import sqlite3
+import threading
+import unicodedata
+from collections.abc import Callable, Mapping
+from contextlib import closing
+from dataclasses import asdict, dataclass, field
+from datetime import date
+from pathlib import Path
+from typing import Any, Literal, Protocol, TypedDict
+
+from langgraph.checkpoint.sqlite import SqliteSaver
+from langgraph.graph import END, START, StateGraph  # pyright: ignore[reportMissingTypeStubs]
+from langgraph.types import Command, interrupt
+
+from invoice_processing.autonomy import (
+    ActionBlocked,
+    ActorIdentity,
+    AuditLog,
+    GateMetrics,
+    PolicyConfig,
+    PolicyGate,
+    SqliteInbox,
+    load_or_create_digest_key,
+)
+from invoice_processing.checks import CheckContext, is_known_vendor
+from invoice_processing.extraction import OcrLine
+from invoice_processing.ledger import Ledger
+from invoice_processing.reconcile import reconcile
+from invoice_processing.recovery import RegionReader, changed_values, eligible, recover
+from invoice_processing.redact import scrub
+from invoice_processing.verdict import decide, ledger_entry
+from invoice_processing.vision import VisionFields, dollars_to_cents
+
+Status = Literal[
+    "awaiting_review",
+    "approved_for_payment",
+    "held",
+    "returned_to_vendor",
+    "seeded",  # a planted known-bad page, once decided; its reason is "caught" or "missed"
+    "blocked",
+    "already_received",
+]
+
+DUPLICATE_DETAILS = frozenset(
+    {"duplicate_copy", "returned_copy", "duplicate_invoice_number", "double_billing"}
+)
+RETURN_REASON_LIMIT = 500
+
+# A reviewer can correct the key fields; each maps to the reading's attribute. Amounts are
+# corrected in cents.
+CORRECTABLE = {
+    "vendor_name": "vendor_name",
+    "vendor_tax_id": "vendor_tax_id",
+    "invoice_number": "invoice_number",
+    "issue_date": "issue_date",
+    "due_date": "due_date",
+    "subtotal_cents": "subtotal",
+    "total_cents": "total",
+}
+
+
+class NotAwaitingReview(ValueError):
+    """The invoice was already decided, or never reached review."""
+
+
+class NotInCleanList(ValueError):
+    """The invoice is not in the clean list (it was taken out, or never clean)."""
+
+
+class StaleRequest(ValueError):
+    """The reviewer acted on a request that is no longer the invoice's current one."""
+
+
+class PageReader(Protocol):
+    def read(self, path: Path) -> tuple[VisionFields, list[OcrLine]]: ...
+
+
+@dataclass(frozen=True)
+class WorkflowSettings:
+    """Project thresholds. Tiers and reviewers live in the trusted policy file instead."""
+
+    known_vendors: frozenset[str]
+    cadences: Mapping[str, str] = field(default_factory=dict[str, str])
+    # Defaults for tests; the server reads both from config/limits.json (ADR 0017).
+    large_payment_cents: int = 1_000_000  # $10,000: approve_large_payment
+    auto_approve_limit_cents: int = 100_000  # $1,000: the most auto_approve_clean may cover
+    auto_approve_min_confidence: float = 0.95  # calibrated, ADR 0011
+
+
+@dataclass(frozen=True)
+class InvoiceStatus:
+    invoice_id: str
+    status: Status
+    verdict: str | None = None
+    tool: str | None = None
+    request_id: str | None = None
+    reason: str | None = None
+    failures: list[str] = field(default_factory=list[str])
+    related: dict[str, str] = field(default_factory=dict[str, str])
+    confidence: float | None = None
+    vendor_name: str | None = None
+    invoice_number: str | None = None
+    total_cents: int | None = None
+
+
+def payment_tool(facts: Mapping[str, Any], settings: WorkflowSettings) -> str:
+    """The gated tool for paying this invoice, by its riskiest fact.
+
+    ``facts``: verdict, failures, confidence, disagreements, total_cents, vendor_known.
+    """
+    failures = set(facts["failures"])
+    total = facts["total_cents"]
+    if failures & DUPLICATE_DETAILS:
+        return "override_duplicate_flag"
+    if total is not None and total >= settings.large_payment_cents:
+        return "approve_large_payment"
+    if any(failure.startswith("recurring_") for failure in failures):
+        return "resolve_history_flag"
+    if (
+        facts["verdict"] == "accept"
+        and facts["vendor_known"]
+        and total is not None
+        and total <= settings.auto_approve_limit_cents
+        and facts["confidence"] >= settings.auto_approve_min_confidence
+        and not facts["disagreements"]
+    ):
+        return "auto_approve_clean"
+    return "approve_for_payment"
+
+
+class InvoiceState(TypedDict):
+    """The run's state. Each node returns only the keys it sets; the graph's order
+    guarantees a key exists before a node reads it."""
+
+    invoice_id: str
+    path: str
+    file_sha256: str
+    received_date: str
+    reading: dict[str, Any]
+    lines: list[dict[str, Any]]
+    corrections: dict[str, Any]
+    pending_corrections: dict[str, Any]
+    decision: dict[str, Any]
+    tool: str
+    arguments: dict[str, Any]
+    request_id: str
+    status: str
+    reason: str | None
+    recovery: dict[str, Any]  # what the recovery step tried, and whether it resolved the page
+    recovered: dict[str, Any]  # the recovered reading and OCR lines, when it did
+    returned: dict[str, Any]  # the reason and the gate record, once returned to the vendor
+    seeded: bool  # a planted known-bad page (ADR 0016); set only by ``plant``
+
+
+_SCHEMA = """
+CREATE TABLE IF NOT EXISTS invoices (
+    seq INTEGER PRIMARY KEY AUTOINCREMENT,
+    invoice_id TEXT NOT NULL UNIQUE,
+    file_sha256 TEXT NOT NULL UNIQUE,
+    received_date TEXT NOT NULL,
+    status TEXT NOT NULL,
+    verdict TEXT,
+    tool TEXT,
+    request_id TEXT,
+    reason TEXT,
+    decision TEXT,
+    lane TEXT,
+    seeded INTEGER NOT NULL DEFAULT 0
+);
+CREATE TABLE IF NOT EXISTS labels (
+    seq INTEGER PRIMARY KEY AUTOINCREMENT,
+    invoice_id TEXT NOT NULL REFERENCES invoices (invoice_id),
+    field TEXT NOT NULL,
+    read_value TEXT NOT NULL,
+    corrected_value TEXT NOT NULL
+);
+"""
+
+
+class _Store:
+    """The workbench's own state: each invoice's status, and the reviewer's labels."""
+
+    def __init__(self, path: Path) -> None:
+        self._path = path
+        with closing(self._connect()) as connection, connection:
+            connection.executescript(_SCHEMA)
+            # Two processes may open an old workbench at once (the server and ``plant``):
+            # take the write lock before looking, so only one of them upgrades it.
+            connection.execute("BEGIN IMMEDIATE")
+            columns = {row[1] for row in connection.execute("PRAGMA table_info(invoices)")}
+            if "lane" not in columns:  # a workbench from before ADR 0016
+                connection.execute("ALTER TABLE invoices ADD COLUMN lane TEXT")
+                connection.execute(
+                    "ALTER TABLE invoices ADD COLUMN seeded INTEGER NOT NULL DEFAULT 0"
+                )
+                connection.execute(
+                    "UPDATE invoices SET lane = CASE tool WHEN 'auto_approve_clean'"
+                    " THEN 'clean' ELSE 'review' END"
+                )
+
+    def _connect(self) -> sqlite3.Connection:
+        return sqlite3.connect(self._path, timeout=10)
+
+    def add(self, invoice_id: str, file_sha256: str, received_date: str, seeded: bool) -> None:
+        with closing(self._connect()) as connection, connection:
+            connection.execute(
+                "INSERT INTO invoices (invoice_id, file_sha256, received_date, status, seeded)"
+                " VALUES (?, ?, ?, 'received', ?)",
+                (invoice_id, file_sha256, received_date, int(seeded)),
+            )
+
+    def update(self, invoice_id: str, **columns: Any) -> None:
+        names = ", ".join(f"{name} = ?" for name in columns)
+        with closing(self._connect()) as connection, connection:
+            connection.execute(
+                f"UPDATE invoices SET {names} WHERE invoice_id = ?",  # noqa: S608 - fixed names
+                (*columns.values(), invoice_id),
+            )
+
+    def exists(self, invoice_id: str) -> bool:
+        with closing(self._connect()) as connection:
+            row = connection.execute(
+                "SELECT 1 FROM invoices WHERE invoice_id = ?", (invoice_id,)
+            ).fetchone()
+        return row is not None
+
+    def by_sha(self, file_sha256: str) -> str | None:
+        with closing(self._connect()) as connection:
+            row = connection.execute(
+                "SELECT invoice_id FROM invoices WHERE file_sha256 = ?", (file_sha256,)
+            ).fetchone()
+        return None if row is None else str(row[0])
+
+    def row(self, invoice_id: str) -> dict[str, Any]:
+        with closing(self._connect()) as connection:
+            connection.row_factory = sqlite3.Row
+            row = connection.execute(
+                "SELECT * FROM invoices WHERE invoice_id = ?", (invoice_id,)
+            ).fetchone()
+        if row is None:
+            raise KeyError(f"no invoice {invoice_id}")
+        return dict(row)
+
+    def ids(self, status: str, lane: str | None = None) -> list[str]:
+        """Invoices with this status, oldest first; with ``lane``, only those in it."""
+        query = "SELECT invoice_id FROM invoices WHERE status = ?"
+        if lane is not None:
+            query += " AND coalesce(lane, 'review') = ?"
+        with closing(self._connect()) as connection:
+            rows = connection.execute(
+                query + " ORDER BY seq", (status,) if lane is None else (status, lane)
+            ).fetchall()
+        return [str(row[0]) for row in rows]
+
+    def add_label(self, invoice_id: str, name: str, read: Any, corrected: Any) -> None:
+        with closing(self._connect()) as connection, connection:
+            connection.execute(
+                "INSERT INTO labels (invoice_id, field, read_value, corrected_value)"
+                " VALUES (?, ?, ?, ?)",
+                (invoice_id, name, json.dumps(read), json.dumps(corrected)),
+            )
+
+    def labels(self, invoice_id: str) -> list[dict[str, Any]]:
+        with closing(self._connect()) as connection:
+            rows = connection.execute(
+                "SELECT field, read_value, corrected_value FROM labels"
+                " WHERE invoice_id = ? ORDER BY seq",
+                (invoice_id,),
+            ).fetchall()
+        return [
+            {"field": name, "read": json.loads(read), "corrected": json.loads(corrected)}
+            for name, read, corrected in rows
+        ]
+
+
+_ISO_DATE = re.compile(r"\d{4}-\d{2}-\d{2}")
+
+
+def validate_corrections(corrections: Mapping[str, Any]) -> None:
+    """Refuse a correction the checks could not use: amounts are integer cents, text is a
+    string or empty, dates are YYYY-MM-DD (an impossible date may be what was printed)."""
+    unknown = set(corrections) - CORRECTABLE.keys()
+    if unknown:
+        raise ValueError(f"{sorted(unknown)} cannot be corrected")
+    for name, value in corrections.items():
+        if name.endswith("_cents"):
+            valid = type(value) is int
+        elif name.endswith("_date"):
+            valid = value is None or (isinstance(value, str) and bool(_ISO_DATE.fullmatch(value)))
+        else:
+            valid = value is None or isinstance(value, str)
+        if not valid:
+            raise ValueError(f"{name}: {value!r} is not a valid correction")
+
+
+def _field_value(read: VisionFields, name: str) -> Any:
+    value = getattr(read, CORRECTABLE[name])
+    return dollars_to_cents(value) if name.endswith("_cents") else value
+
+
+def _apply_corrections(read: VisionFields, corrections: Mapping[str, Any]) -> VisionFields:
+    update = {
+        CORRECTABLE[name]: value / 100 if name.endswith("_cents") else value
+        for name, value in corrections.items()
+    }
+    return read.model_copy(update=update)
+
+
+def _ocr_lines(raw: list[dict[str, Any]]) -> list[OcrLine]:
+    return [OcrLine(line["text"], line["page"], tuple(line["bbox"]), line["confidence"])
+            for line in raw]  # fmt: skip
+
+
+def _current(state: Mapping[str, Any]) -> tuple[VisionFields, list[OcrLine]]:
+    """The reading and OCR lines the checks use: the recovered ones, if recovery resolved
+    the page, else the readers' own."""
+    source = state.get("recovered") or state
+    return VisionFields.model_validate(source["reading"]), _ocr_lines(source["lines"])
+
+
+def clean_reason(text: str) -> str:
+    """A return reason fit to keep: control characters removed, whitespace collapsed, capped,
+    and card and bank numbers scrubbed. An empty reason raises ``ValueError``."""
+    printable = "".join(" " if unicodedata.category(c).startswith("C") else c for c in text)
+    reason = " ".join(printable.split())[:RETURN_REASON_LIMIT]
+    if not reason:
+        raise ValueError("a return to the vendor needs a reason")
+    return scrub(reason)
+
+
+def _after_route(state: InvoiceState) -> str:
+    """Allowed actions run; pending ones wait for the reviewer; blocked ones end."""
+    return {"allowed": "apply", "pending": "await_review"}.get(state["status"], END)
+
+
+def _after_check(state: InvoiceState) -> str:
+    """Recovery runs once, and never after a reviewer has corrected the page."""
+    decision = state["decision"]
+    if (
+        "recovery" in state
+        or state.get("seeded")
+        or state.get("corrections")
+        or not eligible(decision["verdict"], decision["failures"])
+    ):
+        return "route"
+    return "recover"
+
+
+def _after_apply(state: InvoiceState) -> str:
+    return "await_review" if state["status"] == "pending" else END
+
+
+def _money(cents: int | None) -> str:
+    return "unread" if cents is None else f"${cents / 100:,.2f}"
+
+
+class Workflow:
+    """The composition root's handle on the workflow; one per working folder.
+
+    ``identity`` reports the reviewer behind a decision, as the host vouches for it (S1 ADR
+    0006). Calls are serialized: one reviewer, one local process.
+    """
+
+    def __init__(
+        self,
+        workdir: Path,
+        reader: PageReader,
+        policy: PolicyConfig,
+        *,
+        identity: Callable[[], ActorIdentity],
+        settings: WorkflowSettings,
+        pages_dir: Path,
+        regions: RegionReader,
+    ) -> None:
+        workdir.mkdir(parents=True, exist_ok=True)
+        self._pages_dir = pages_dir
+        self._reader = reader
+        self._regions = regions
+        self._settings = settings
+        self._store = _Store(workdir / "workflow.sqlite")
+        self._ledger_path = workdir / "ledger.sqlite"
+        self._inbox = SqliteInbox(workdir / "audit" / "inbox.sqlite", identity)
+        self._gate = PolicyGate(
+            policy,
+            AuditLog(workdir / "audit" / "audit.sqlite"),
+            self._inbox,
+            digest_key=load_or_create_digest_key(workdir / "keys" / "digest-key"),
+        )
+        connection = sqlite3.connect(workdir / "checkpoints.sqlite", check_same_thread=False)
+        self._graph: Any = self._build().compile(checkpointer=SqliteSaver(connection))
+        self._lock = threading.Lock()
+
+    @property
+    def settings(self) -> WorkflowSettings:
+        """The thresholds this workflow routes by, fixed at start."""
+        return self._settings
+
+    # The reviewer's and the intake's operations.
+
+    def submit(self, path: Path, received: date) -> InvoiceStatus:
+        """Start the run for one page; the same file again returns the first run's id.
+
+        The page must be inside the pages folder. Its run stores the path relative to that
+        folder, so saved runs survive the folder being mounted somewhere else (ADR 0013).
+        """
+        return self._start(path, received, seeded=False)
+
+    def plant(self, path: Path, received: date) -> InvoiceStatus:
+        """Put a known-bad page in the clean list to measure the reviewer (ADR 0016).
+
+        Trusted operator code only: the review API cannot plant, and nothing it returns says
+        an item was planted until the reviewer has decided it.
+        """
+        return self._start(path, received, seeded=True)
+
+    def _start(self, path: Path, received: date, *, seeded: bool) -> InvoiceStatus:
+        try:
+            relative = path.resolve().relative_to(self._pages_dir.resolve()).as_posix()
+        except ValueError:
+            raise ValueError(f"{path} is not inside the pages folder") from None
+        file_sha256 = hashlib.sha256(path.read_bytes()).hexdigest()
+        with self._lock:
+            existing = self._store.by_sha(file_sha256)
+            if existing is not None and self._store.row(existing)["status"] == "received":
+                # The run stopped partway (runbook A.7): carry on from its last checkpoint.
+                thread = self._thread(file_sha256)
+                if self._graph.get_state(thread).next:
+                    self._graph.invoke(None, thread)
+                    return self.status(existing)
+            if existing is not None:
+                return InvoiceStatus(existing, "already_received")
+            invoice_id = path.stem
+            if self._store.exists(invoice_id):  # another file with the same name
+                invoice_id = f"{path.stem}-{file_sha256[:8]}"
+            self._store.add(invoice_id, file_sha256, received.isoformat(), seeded)
+            start: dict[str, Any] = {
+                "invoice_id": invoice_id,
+                "path": relative,
+                "file_sha256": file_sha256,
+                "received_date": received.isoformat(),
+                "corrections": {},
+                "seeded": seeded,
+            }
+            self._graph.invoke(start, self._thread(file_sha256))
+        return self.status(invoice_id)
+
+    def correct(
+        self, invoice_id: str, corrections: Mapping[str, Any], *, request_id: str
+    ) -> InvoiceStatus:
+        """Record corrections as labels and check the page again; it waits for review anew.
+
+        On a planted page a correction is a catch: the reviewer saw it was wrong. It ends
+        there, with no label from a fake page and no second seeded request."""
+        validate_corrections(corrections)
+        with self._lock:
+            row = self._awaiting(invoice_id, request_id)
+            self._inbox.reject(row["request_id"])  # the uncorrected action is not the one
+            if row["seeded"]:
+                self._graph.invoke(Command(resume={"action": "decided"}),
+                                   self._thread(row["file_sha256"]))  # fmt: skip
+                return self.status(invoice_id)
+            self._gate.status(row["request_id"])
+            self._graph.invoke(
+                Command(resume={"action": "correct", "corrections": dict(corrections)}),
+                self._thread(row["file_sha256"]),
+            )
+        return self.status(invoice_id)
+
+    def decide(self, invoice_id: str, *, approve: bool, request_id: str) -> InvoiceStatus:
+        """Decide the request the reviewer saw; a newer one raises ``StaleRequest``."""
+        with self._lock:
+            row = self._awaiting(invoice_id, request_id)
+            if approve:
+                self._inbox.approve(row["request_id"])
+            else:
+                self._inbox.reject(row["request_id"])
+            self._graph.invoke(Command(resume={"action": "decided"}),
+                               self._thread(row["file_sha256"]))  # fmt: skip
+        return self.status(invoice_id)
+
+    def return_to_vendor(self, invoice_id: str, *, reason: str, request_id: str) -> InvoiceStatus:
+        """The invoice itself is wrong (ADR 0015): reject its payment request and record the
+        return, with the reason, for the vendor to correct."""
+        cleaned = clean_reason(reason)
+        with self._lock:
+            row = self._awaiting(invoice_id, request_id)
+            self._inbox.reject(row["request_id"])
+            self._graph.invoke(Command(resume={"action": "return", "reason": cleaned}),
+                               self._thread(row["file_sha256"]))  # fmt: skip
+        return self.status(invoice_id)
+
+    def take_out(self, invoice_id: str, *, request_id: str) -> InvoiceStatus:
+        """Move an invoice from the clean list to the review queue, for the full review."""
+        with self._lock:
+            self._in_clean_list(invoice_id, request_id)
+            self._store.update(invoice_id, lane="review")
+        return self.status(invoice_id)
+
+    def approve_batch(self, shown: Mapping[str, str]) -> list[InvoiceStatus]:
+        """Approve the clean list as the reviewer saw it: each invoice id with its request.
+
+        If any invoice has left the list or changed, none is approved. Each is then approved
+        through the gate on its own, so the audit trail is per invoice, and each approval is
+        final once given: an error partway leaves the earlier ones approved.
+        """
+        with self._lock:
+            rows = [self._in_clean_list(invoice_id, request_id)
+                    for invoice_id, request_id in shown.items()]  # fmt: skip
+            for row in rows:
+                self._inbox.approve(row["request_id"])
+                self._graph.invoke(Command(resume={"action": "decided"}),
+                                   self._thread(row["file_sha256"]))  # fmt: skip
+        return [self.status(invoice_id) for invoice_id in shown]
+
+    def status(self, invoice_id: str) -> InvoiceStatus:
+        row = self._store.row(invoice_id)
+        decision: dict[str, Any] = json.loads(row["decision"]) if row["decision"] else {}
+        return InvoiceStatus(
+            invoice_id,
+            row["status"],
+            row["verdict"],
+            row["tool"],
+            row["request_id"],
+            row["reason"],
+            decision.get("failures", []),
+            decision.get("related", {}),
+            decision.get("confidence"),
+            decision.get("vendor_name"),
+            decision.get("invoice_number"),
+            decision.get("total_cents"),
+        )
+
+    def item(self, invoice_id: str) -> dict[str, Any]:
+        """What the reviewer sees: the reading, each key field with where OCR saw it, and the
+        decision. A field the reviewer corrected shows as corrected."""
+        row = self._store.row(invoice_id)
+        state: dict[str, Any] = self._graph.get_state(self._thread(row["file_sha256"])).values
+        corrections: dict[str, Any] = state.get("corrections", {})
+        current, lines = _current(state)
+        read = _apply_corrections(current, corrections)
+        fields: dict[str, dict[str, Any]] = {}
+        for name, reading in reconcile(read, lines).items():
+            fields[name] = {
+                "value": reading.value,
+                "status": "corrected" if name in corrections else reading.status,
+                "reason": None if name in corrections else reading.reason,
+                "bbox": list(reading.evidence.bbox) if reading.evidence else None,
+                "ocr_value": reading.ocr_value,
+            }
+        return {
+            "status": asdict(self.status(invoice_id)),
+            "decision": state.get("decision", {}),
+            "reading": read.model_dump(),
+            "fields": fields,
+            "labels": self._store.labels(invoice_id),
+            "recovery": state.get("recovery"),
+            "returned": state.get("returned"),
+            "replaces": self._replaced(state.get("decision", {}).get("replaces")),
+            "page_path": str(self._page(state["path"])),
+        }
+
+    def _replaced(self, invoice_id: str | None) -> dict[str, Any] | None:
+        """The returned invoice a reissue replaces, with why it was returned."""
+        if invoice_id is None:
+            return None
+        row = self._store.row(invoice_id)
+        state = self._graph.get_state(self._thread(row["file_sha256"])).values
+        returned: dict[str, Any] = state.get("returned") or {}
+        return {"invoice_id": invoice_id, "reason": returned.get("reason")}
+
+    def queue(self) -> list[InvoiceStatus]:
+        """Invoices waiting for the full review, oldest first."""
+        return [
+            self.status(invoice_id)
+            for invoice_id in self._store.ids("awaiting_review", lane="review")
+        ]
+
+    def clean(self) -> list[InvoiceStatus]:
+        """Clean invoices waiting to be approved as a batch, oldest first (ADR 0016)."""
+        return [
+            self.status(invoice_id)
+            for invoice_id in self._store.ids("awaiting_review", lane="clean")
+        ]
+
+    def backlog(self) -> dict[str, list[InvoiceStatus]]:
+        """What is waiting, by list (runbooks A.7 and A.14): the clean list, the review
+        queue, and runs that stopped before they were routed."""
+        return {
+            "clean": self.clean(),
+            "review": self.queue(),
+            "stuck": [self.status(i) for i in self._store.ids("received")],
+        }
+
+    def oldest_arrival(self, name: str) -> str | None:
+        """The earliest arrival date in a backlog list, or None when it is empty."""
+        dates = [self._store.row(s.invoice_id)["received_date"] for s in self.backlog()[name]]
+        return min(dates, default=None)
+
+    def returned(self) -> list[InvoiceStatus]:
+        """Invoices returned to their vendors, oldest first: the open disputes."""
+        return [self.status(invoice_id) for invoice_id in self._store.ids("returned_to_vendor")]
+
+    def labels(self, invoice_id: str) -> list[dict[str, Any]]:
+        return self._store.labels(invoice_id)
+
+    def gate_metrics(self, tool: str | None = None) -> GateMetrics:
+        return self._gate.metrics(tool)
+
+    def _awaiting(self, invoice_id: str, request_id: str) -> dict[str, Any]:
+        row = self._store.row(invoice_id)
+        if row["status"] != "awaiting_review":
+            raise NotAwaitingReview(f"{invoice_id} is not awaiting review ({row['status']})")
+        if row["request_id"] != request_id:
+            raise StaleRequest(f"{invoice_id} has changed since it was shown; reload it")
+        return row
+
+    def _in_clean_list(self, invoice_id: str, request_id: str) -> dict[str, Any]:
+        row = self._awaiting(invoice_id, request_id)
+        if row["lane"] != "clean":
+            raise NotInCleanList(f"{invoice_id} is not in the clean list")
+        return row
+
+    def _page(self, stored: str) -> Path:
+        """The page a run names, inside the current pages folder."""
+        return self._pages_dir / stored
+
+    @staticmethod
+    def _thread(file_sha256: str) -> Any:
+        return {"configurable": {"thread_id": file_sha256}}
+
+    # The graph.
+
+    def _build(self) -> Any:
+        # Typed as Any: LangGraph 1.3's own signatures carry unknown type arguments
+        # (CachePolicy[Unknown]), which strict pyright reports at every call.
+        graph: Any = StateGraph(InvoiceState)
+        graph.add_node("read", self._read)
+        graph.add_node("check", self._check)
+        graph.add_node("recover", self._recover)
+        graph.add_node("route", self._route)
+        graph.add_node("await_review", self._await_review)
+        graph.add_node("correct", self._correct)
+        graph.add_node("apply", self._apply)
+        graph.add_node("return_to_vendor", self._return)
+        graph.add_edge(START, "read")
+        graph.add_edge("read", "check")
+        graph.add_conditional_edges("check", _after_check)
+        graph.add_edge("recover", "check")
+        graph.add_conditional_edges("route", _after_route)
+        graph.add_edge("correct", "check")
+        graph.add_conditional_edges("apply", _after_apply)
+        graph.add_edge("return_to_vendor", END)
+        return graph
+
+    def _read(self, state: InvoiceState) -> dict[str, Any]:
+        read, lines = self._reader.read(self._page(state["path"]))
+        return {"reading": read.model_dump(), "lines": [asdict(line) for line in lines]}
+
+    def _check(self, state: InvoiceState) -> dict[str, Any]:
+        invoice_id, file_sha256 = state["invoice_id"], state["file_sha256"]
+        corrections = state.get("corrections", {})
+        current, lines = _current(state)
+        read = _apply_corrections(current, corrections)
+        ledger = Ledger(self._ledger_path)
+        decision = decide(read, lines, self._context(state, ledger), frozenset(corrections))
+        entry = ledger_entry(invoice_id, read, decision, state["received_date"])
+        if state.get("seeded"):
+            pass  # a planted page is not a real invoice: it is never history for the checks
+        elif ledger.seen(file_sha256) is None:
+            ledger.record(entry, file_sha256)
+        else:
+            ledger.revise(entry, file_sha256)
+        return {
+            "decision": {
+                "verdict": decision.verdict,
+                "failures": decision.failures,
+                "unconfirmed": decision.unconfirmed,
+                "related": decision.related,
+                "disagreements": {k: list(v) for k, v in decision.disagreements.items()},
+                "confidence": decision.confidence,
+                "vendor_name": entry.vendor_name,
+                "invoice_number": entry.invoice_number,
+                "total_cents": entry.total_cents,
+                # As the unknown_vendor check matches: without case or spacing.
+                "vendor_known": entry.vendor_name is not None
+                and is_known_vendor(entry.vendor_name, self._settings.known_vendors),
+                "replaces": decision.replaces,
+            }
+        }
+
+    def _context(self, state: InvoiceState, ledger: Ledger) -> CheckContext:
+        return CheckContext(
+            date.fromisoformat(state["received_date"]),
+            self._settings.known_vendors,
+            earlier=tuple(e for e in ledger.entries() if e.invoice_id != state["invoice_id"]),
+            cadences=self._settings.cadences,
+        )
+
+    def _recover(self, state: InvoiceState) -> dict[str, Any]:
+        invoice_id = state["invoice_id"]
+        original = VisionFields.model_validate(state["reading"])
+        result = recover(
+            original,
+            _ocr_lines(state["lines"]),
+            self._context(state, Ledger(self._ledger_path)),
+            page=self._page(state["path"]),
+            regions=self._regions,
+        )
+        recovery: dict[str, Any] = {
+            "resolved": result.resolved,
+            "steps": [asdict(step) for step in result.steps],
+            "printed_error": result.printed_error,
+            # What the reviewer would have seen without recovery.
+            "before": {
+                "verdict": state["decision"]["verdict"],
+                "failures": list(state["decision"]["failures"]),
+            },
+        }
+        if not result.resolved:
+            return {"recovery": recovery}
+        reading = result.read.model_dump()
+        reading_sha256 = hashlib.sha256(json.dumps(reading, sort_keys=True).encode()).hexdigest()
+        arguments = {
+            "invoice_id": invoice_id,
+            "file_sha256": state["file_sha256"],
+            "steps": [step.tool for step in result.steps],
+            "reading_sha256": reading_sha256,  # binds the audit record to the adopted reading
+        }
+        request = self._gate.request("recover_reading", arguments)
+        try:
+            self._gate.execute(request.request_id, arguments, lambda: None)  # Tier 1: audited
+        except ActionBlocked as blocked:
+            # Unrecorded, the recovery does not count: the reviewer gets the original reading.
+            return {"recovery": recovery | {"resolved": False, "blocked": str(blocked)}}
+        return {
+            "recovery": recovery
+            | {
+                "request_id": request.request_id,
+                "reading_sha256": reading_sha256,
+                "changes": [asdict(change) for change in changed_values(original, result.read)],
+            },
+            "recovered": {
+                "reading": reading,
+                "lines": [asdict(line) for line in result.lines],
+            },
+        }
+
+    def _route(self, state: InvoiceState) -> dict[str, Any]:
+        invoice_id, decision = state["invoice_id"], state["decision"]
+        tool = payment_tool(decision, self._settings)
+        recovered = "recovered" in state
+        if (state.get("corrections") or recovered) and tool == "auto_approve_clean":
+            # Saving a correction is not an approval: a corrected page always waits for
+            # the reviewer, even after auto-approval has earned autonomy. Nor does a page
+            # the recovery step re-read (ADR 0014).
+            tool = "approve_for_payment"
+        seeded = bool(state.get("seeded"))
+        if seeded:
+            tool = "auto_approve_clean"  # planted to be measured where clean pages wait
+        arguments = {
+            "invoice_id": invoice_id,
+            "file_sha256": state["file_sha256"],
+            "vendor_name": decision["vendor_name"],
+            "invoice_number": decision["invoice_number"],
+            "total_cents": decision["total_cents"],
+        }
+        verdict = decision["verdict"]
+        # A planted page is summarized as a clean one would be: the test is whether the
+        # reviewer looks at the page, not whether they read the summary.
+        failures = "" if seeded else ", ".join(decision["failures"])
+        summary = scrub(
+            f"{invoice_id}: {decision['vendor_name'] or 'unread vendor'}"
+            f" {decision['invoice_number'] or ''}, total {_money(decision['total_cents'])};"
+            f" {'accept' if seeded else verdict}{f' ({failures})' if failures else ''}"
+            f"{'; recovered by re-reading' if recovered else ''}"
+            f"{f'; reissues returned {replaces}' if (replaces := decision.get('replaces')) else ''}"
+        )
+        recommendation = (
+            "approve" if seeded else {"accept": "approve", "flag": "reject"}.get(verdict)
+        )
+        result = self._gate.request(
+            tool, arguments, summary=summary,
+            recommendation=recommendation,  # pyright: ignore[reportArgumentType]
+            seeded=seeded,
+        )  # fmt: skip
+        status = {"pending": "awaiting_review"}.get(result.status, result.status)
+        # Once taken out of the clean list, an invoice stays in the review queue.
+        taken_out = self._store.row(invoice_id)["lane"] == "review"
+        lane = "clean" if tool == "auto_approve_clean" and not taken_out else "review"
+        self._store.update(
+            invoice_id, status=status, verdict=verdict, tool=tool, lane=lane,
+            request_id=result.request_id, reason=result.reason, decision=json.dumps(decision),
+        )  # fmt: skip
+        return {
+            "tool": tool,
+            "arguments": arguments,
+            "request_id": result.request_id,
+            "status": result.status,
+            "reason": result.reason,
+        }
+
+    def _await_review(
+        self, state: InvoiceState
+    ) -> Command[Literal["correct", "apply", "return_to_vendor"]]:
+        resume = interrupt({"invoice_id": state["invoice_id"], "request_id": state["request_id"]})
+        if resume["action"] == "correct":
+            return Command(goto="correct", update={"pending_corrections": resume["corrections"]})
+        if resume["action"] == "return":
+            return Command(
+                goto="return_to_vendor", update={"returned": {"reason": resume["reason"]}}
+            )
+        return Command(goto="apply")
+
+    def _return(self, state: InvoiceState) -> dict[str, Any]:
+        invoice_id, file_sha256 = state["invoice_id"], state["file_sha256"]
+        reason = state["returned"]["reason"]
+        self._gate.status(state["request_id"])  # collects the reviewer's rejection: never paid
+        if state.get("seeded"):  # caught; a planted page is no dispute with a real vendor
+            self._store.update(invoice_id, status="seeded", reason="caught")
+            return {"status": "seeded", "returned": {}}
+        arguments = {"invoice_id": invoice_id, "file_sha256": file_sha256, "reason": reason}
+        request = self._gate.request("return_to_vendor", arguments)
+
+        def mark_returned() -> None:
+            Ledger(self._ledger_path).mark_returned(file_sha256, reason)
+            self._store.update(invoice_id, status="returned_to_vendor")
+
+        try:
+            self._gate.execute(request.request_id, arguments, mark_returned)  # Tier 1: audited
+        except ActionBlocked as blocked:
+            # Unrecorded, it is not a return; the payment was still rejected, so it is held.
+            self._store.update(invoice_id, status="held", reason=str(blocked))
+            return {"status": "held", "returned": {}}
+        return {
+            "status": "returned_to_vendor",
+            "returned": {"reason": reason, "request_id": request.request_id},
+        }
+
+    def _correct(self, state: InvoiceState) -> dict[str, Any]:
+        invoice_id = state["invoice_id"]
+        corrections = state.get("corrections", {})
+        read = VisionFields.model_validate(state["reading"])  # the model's own reading
+        for name, value in state["pending_corrections"].items():
+            arguments = {"invoice_id": invoice_id, "field": name, "value": value}
+            request = self._gate.request("record_label", arguments)
+            self._gate.execute(
+                request.request_id, arguments,
+                lambda n=name, v=value: self._store.add_label(
+                    invoice_id, n, _field_value(read, n), v
+                ),
+            )  # fmt: skip
+        return {
+            "corrections": corrections | state["pending_corrections"],
+            "pending_corrections": {},
+        }
+
+    def _apply(self, state: InvoiceState) -> dict[str, Any]:
+        invoice_id, request_id = state["invoice_id"], state["request_id"]
+        result = self._gate.status(request_id)
+        if state.get("seeded") and result.status in ("approved", "rejected"):
+            return self._seeded_outcome(state, approved=result.status == "approved")
+        if result.status in ("allowed", "approved"):
+            self._gate.execute(
+                request_id, state["arguments"],
+                lambda: self._store.update(invoice_id, status="approved_for_payment"),
+            )  # fmt: skip
+            return {"status": "approved_for_payment"}
+        if result.status == "rejected":
+            self._store.update(invoice_id, status="held")
+            return {"status": "held"}
+        return {"status": "pending"}  # no trusted decision yet: keep waiting
+
+    def _seeded_outcome(self, state: InvoiceState, *, approved: bool) -> dict[str, Any]:
+        """A planted page was decided: approving it is a miss, rejecting it a catch."""
+        if approved:
+            try:  # the gate refuses it, and records the refusal
+                self._gate.execute(state["request_id"], state["arguments"], lambda: None)
+            except ActionBlocked:
+                pass
+            else:  # never expected: the gate executed a seeded request
+                raise RuntimeError("the gate executed a planted invoice")
+        outcome = "missed" if approved else "caught"
+        self._store.update(state["invoice_id"], status="seeded", reason=outcome)
+        return {"status": "seeded"}
+
+
+def intake_folder(workflow: Workflow, folder: Path, *, today: date) -> list[InvoiceStatus]:
+    """Submit every PNG page in ``folder`` in name order (the watched-folder intake).
+
+    A page's arrival date comes from ``received_date`` in a JSON file beside it, when the
+    mailroom recorded one; otherwise it is ``today``. Nothing else in that file is read.
+    """
+    results: list[InvoiceStatus] = []
+    for page in sorted(folder.glob("*.png")):
+        received = today
+        sidecar = page.with_suffix(".json")
+        if sidecar.exists():
+            recorded = json.loads(sidecar.read_text(encoding="utf-8")).get("received_date")
+            if recorded:
+                received = date.fromisoformat(recorded)
+        results.append(workflow.submit(page, received))
+    return results

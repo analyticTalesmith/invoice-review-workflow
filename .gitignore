@@ -1,0 +1,24 @@
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.venv/
+.cache/
+dist/
+build/
+*.egg-info/
+.env
+.env.*
+!.env.example
+
+# Spike sample outputs are regenerable; the report keeps their hashes
+spikes/*/run-*/
+spikes/*/render-*/
+spikes/*/.venv/
+node_modules/
+*.cdx.json
+.autonomy/
+.autonomy-key
+
+# Workflow working data: ledger, checkpoints, audit, inbox, digest key (ADR 0013)
+.workbench*/

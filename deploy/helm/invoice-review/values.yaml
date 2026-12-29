@@ -1,0 +1,25 @@
+# Images are built locally and imported into k3d (docs/runbooks/k3d.md); nothing is pulled.
+api:
+  image: invoice-processing:runtime
+  # The vision model runs on the host's GPU; k3d names the host host.k3d.internal.
+  ollamaBaseUrl: http://host.k3d.internal:11434
+  visionModel: qwen3-vl:4b-instruct
+  reviewer: local-reviewer
+  resources:
+    requests: { cpu: 500m, memory: 1Gi }
+    limits: { memory: 4Gi }
+ui:
+  image: invoice-processing:ui
+workbench:
+  # One SQLite workbench: one API replica, replaced, never two at once.
+  size: 5Gi
+# Money limits (ADR 0017), whole dollars: invoices up to cleanListMaxDollars may wait in
+# the clean list; from largePaymentFromDollars a payment needs the large-payment approval.
+# The clean-list limit must be below the large-payment one, or the API will not start.
+limits:
+  cleanListMaxDollars: 1000
+  largePaymentFromDollars: 10000
+# Where the browser loads the screen; the API refuses changes from any other origin.
+screenOrigin: http://localhost:8080
+ingress:
+  enabled: true

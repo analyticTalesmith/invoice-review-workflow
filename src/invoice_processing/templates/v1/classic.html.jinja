@@ -1,0 +1,35 @@
+{% import "_macros.jinja" as m %}<!doctype html><html><head><meta charset="utf-8"><style>{% include "_base.css.jinja" %}
+body{font-size:14px}
+.top{display:flex;justify-content:space-between;border-bottom:3px solid {{ t.accent }};padding-bottom:18px}
+.vendor{font-size:22px;font-weight:bold;color:{{ t.accent }};margin-bottom:6px}
+h1{margin:0 0 10px;font-size:30px;letter-spacing:2px;text-align:right;color:{{ t.accent }}}
+.meta td{padding:2px 0 2px 16px}.meta td:first-child{color:#6b7280}
+.parties{display:flex;gap:80px;margin:24px 0}.parties h3{margin:0 0 4px;font-size:12px;text-transform:uppercase;color:#6b7280}
+.items th{text-align:left;border-bottom:2px solid #9ca3af;padding:8px 6px;font-size:13px}
+.items td{border-bottom:1px solid #d1d5db;padding:8px 6px}
+.totals{width:300px;margin:18px 0 0 auto}.totals td{padding:4px 6px}
+.grand td{border-top:2px solid {{ t.accent }};font-weight:bold;font-size:17px;padding-top:8px}
+.foot{margin-top:36px;font-size:12px;color:#4b5563;line-height:1.5}
+</style></head><body>
+<div class="top"><div><div class="vendor" data-field="vendor_name">{{ inv.vendor_name }}</div>{{ m.supplier_block(supplier) }}<div class="muted">{{ supplier.phone }} · {{ L.tax_id }} <span data-field="vendor_tax_id">{{ inv.vendor_tax_id }}</span> · {{ supplier.email }}</div></div>
+<div><h1>{{ doc }}</h1><table class="meta">
+<tr><td>{{ L.number }}</td><td data-field="invoice_number">{{ inv.invoice_number }}</td></tr>
+<tr><td>{{ L.issue }}</td><td data-field="issue_date">{{ inv.issue_date|datefmt(t.date_format) }}</td></tr>
+<tr><td>{{ L.due }}</td><td data-field="due_date">{{ inv.due_date|datefmt(t.date_format) }}</td></tr>
+{% if opt.po_number %}<tr><td>{{ L.po }}</td><td>{{ opt.po_number }}</td></tr>{% endif %}
+{% if opt.payment_terms %}<tr><td>{{ L.terms }}</td><td>{{ opt.payment_terms }}</td></tr>{% endif %}
+</table></div></div>
+<div class="parties"><div><h3>{{ L.bill_to }}</h3>{{ m.address(bill_to, "bill_to_address") }}</div>
+{% if ship_to %}<div><h3>{{ L.ship_to }}</h3>{{ m.address(ship_to, "ship_to_address") }}</div>{% endif %}</div>
+<table class="items"><tr><th>{{ L.description }}</th><th class="num">{{ L.qty }}</th><th class="num">{{ L.price }}</th><th class="num">{{ L.amount }}</th></tr>
+{% for line in inv.line_items %}<tr data-field="line_items"><td>{{ line.description }}{{ m.exempt(line) }}</td><td class="num">{{ line.qty }}</td><td class="num">{{ line.unit_price_cents|money(t.money_format) }}</td><td class="num">{{ line.amount_cents|money(t.money_format) }}</td></tr>
+{% endfor %}</table>
+<table class="totals">
+<tr><td>{{ L.subtotal }}</td><td class="num" data-field="subtotal_cents">{{ inv.subtotal_cents|money(t.money_format) }}</td></tr>
+{% for tax in inv.taxes %}<tr><td>{{ m.tax_label(tax) }}</td><td class="num" data-field="taxes">{{ tax.amount_cents|money(t.money_format) }}</td></tr>{% endfor %}
+<tr><td>{{ L.shipping }}</td><td class="num" data-field="shipping_cents">{{ inv.shipping_cents|money(t.money_format) }}</td></tr>
+<tr><td>{{ L.discount }}</td><td class="num" data-field="discount_cents">{{ inv.discount_cents|money(t.money_format) }}</td></tr>
+<tr class="grand"><td>{{ L.total }} (USD)</td><td class="num" data-field="total_cents">{{ inv.total_cents|money(t.money_format) }}</td></tr>
+</table>
+<div class="foot">{{ m.footer(opt) }}</div>
+</body></html>

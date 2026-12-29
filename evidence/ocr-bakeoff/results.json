@@ -1,0 +1,454 @@
+{
+  "paddleocr": {
+    "versions": {
+      "paddleocr": "3.8.0",
+      "paddlepaddle": "3.3.1"
+    },
+    "load_seconds": 4.206288999994285,
+    "pages": 90,
+    "median_seconds": 14.79348680000112,
+    "p95_seconds": 22.510789499996463,
+    "key_fields": {
+      "fields": 748,
+      "mean_cer": 0.002432412358882947,
+      "exact": 0.9799465240641712
+    },
+    "line_items": {
+      "fields": 551,
+      "mean_cer": 0.006845767654078386,
+      "exact": 0.9673321234119783
+    },
+    "by_cell": {
+      "clean/heavy": {
+        "fields": 79,
+        "mean_cer": 0.0015822784810126582,
+        "exact": 0.9873417721518988
+      },
+      "clean/light": {
+        "fields": 80,
+        "mean_cer": 0.0015625,
+        "exact": 0.9875
+      },
+      "clean/none": {
+        "fields": 79,
+        "mean_cer": 0.0015822784810126582,
+        "exact": 0.9873417721518988
+      },
+      "muddled/heavy": {
+        "fields": 89,
+        "mean_cer": 0.0026529338327091136,
+        "exact": 0.9775280898876404
+      },
+      "muddled/light": {
+        "fields": 90,
+        "mean_cer": 0.002623456790123457,
+        "exact": 0.9777777777777777
+      },
+      "muddled/none": {
+        "fields": 91,
+        "mean_cer": 0.0038156288156288155,
+        "exact": 0.967032967032967
+      },
+      "typical/heavy": {
+        "fields": 81,
+        "mean_cer": 0.0,
+        "exact": 1.0
+      },
+      "typical/light": {
+        "fields": 81,
+        "mean_cer": 0.004629629629629629,
+        "exact": 0.9629629629629629
+      },
+      "typical/none": {
+        "fields": 78,
+        "mean_cer": 0.003205128205128205,
+        "exact": 0.9743589743589743
+      }
+    },
+    "by_field": {
+      "due_date": {
+        "fields": 90,
+        "mean_cer": 0.0012345679012345679,
+        "exact": 0.9888888888888889
+      },
+      "invoice_number": {
+        "fields": 87,
+        "mean_cer": 0.014367816091954023,
+        "exact": 0.8850574712643678
+      },
+      "issue_date": {
+        "fields": 90,
+        "mean_cer": 0.0037037037037037034,
+        "exact": 0.9666666666666667
+      },
+      "line_items": {
+        "fields": 551,
+        "mean_cer": 0.006845767654078386,
+        "exact": 0.9673321234119783
+      },
+      "other": {
+        "fields": 313,
+        "mean_cer": 0.002131817849610558,
+        "exact": 0.9265175718849841
+      },
+      "subtotal_cents": {
+        "fields": 90,
+        "mean_cer": 0.001388888888888889,
+        "exact": 0.9888888888888889
+      },
+      "taxes": {
+        "fields": 123,
+        "mean_cer": 0.0,
+        "exact": 1.0
+      },
+      "total_cents": {
+        "fields": 89,
+        "mean_cer": 0.0,
+        "exact": 1.0
+      },
+      "vendor_name": {
+        "fields": 89,
+        "mean_cer": 0.0,
+        "exact": 1.0
+      },
+      "vendor_tax_id": {
+        "fields": 90,
+        "mean_cer": 0.0,
+        "exact": 1.0
+      }
+    },
+    "worst": [
+      {
+        "page": "inv-000049",
+        "field": "invoice_number",
+        "cer": 0.125,
+        "reference": "CWS08522",
+        "ocr": "CWSo8522"
+      },
+      {
+        "page": "inv-000102",
+        "field": "invoice_number",
+        "cer": 0.125,
+        "reference": "CWS08535",
+        "ocr": "CWSo8535"
+      },
+      {
+        "page": "inv-000142",
+        "field": "invoice_number",
+        "cer": 0.125,
+        "reference": "BWC08265",
+        "ocr": "Invoice number BWCo8265"
+      },
+      {
+        "page": "inv-000314",
+        "field": "invoice_number",
+        "cer": 0.125,
+        "reference": "CWS08587",
+        "ocr": "Invoice number CWSo8587"
+      },
+      {
+        "page": "inv-000324",
+        "field": "invoice_number",
+        "cer": 0.125,
+        "reference": "FPW08245",
+        "ocr": "FPWo8245"
+      },
+      {
+        "page": "inv-000510",
+        "field": "invoice_number",
+        "cer": 0.125,
+        "reference": "SPC03616",
+        "ocr": "Ref. SPCo3616"
+      },
+      {
+        "page": "inv-000597",
+        "field": "invoice_number",
+        "cer": 0.125,
+        "reference": "CWS08665",
+        "ocr": "CWSo8665"
+      },
+      {
+        "page": "inv-000730",
+        "field": "invoice_number",
+        "cer": 0.125,
+        "reference": "SPC03682",
+        "ocr": "Ref. SPCo3682"
+      },
+      {
+        "page": "inv-000734",
+        "field": "invoice_number",
+        "cer": 0.125,
+        "reference": "BWC08494",
+        "ocr": "Invoice number BWCo8494"
+      },
+      {
+        "page": "inv-000776",
+        "field": "invoice_number",
+        "cer": 0.125,
+        "reference": "QBC06856",
+        "ocr": "QBCo6856"
+      },
+      {
+        "page": "inv-000812",
+        "field": "subtotal_cents",
+        "cer": 0.125,
+        "reference": "5,454.46",
+        "ocr": "5.454.46"
+      },
+      {
+        "page": "inv-000510",
+        "field": "issue_date",
+        "cer": 0.1111111111111111,
+        "reference": "09 Jul 2026",
+        "ocr": "This invoice was issued on 09 Jul 2o26 and is due on 06 Jul 2026. Supplies delivered the next business day. Order dispatched o8 Jul"
+      },
+      {
+        "page": "inv-000528",
+        "field": "issue_date",
+        "cer": 0.1111111111111111,
+        "reference": "16 Jul 2026",
+        "ocr": "This invoice was issued on 16 Jul 2o26 and is due on 15 Aug 2026. Supplies delivered the next business day. Order dispatched 13 Jul"
+      },
+      {
+        "page": "inv-000748",
+        "field": "due_date",
+        "cer": 0.1111111111111111,
+        "reference": "03 Nov 2026",
+        "ocr": "This invoice was issued on 04 Oct 2026 and is due on o3 Nov 2026. Serving local businesses since 2004."
+      },
+      {
+        "page": "inv-000812",
+        "field": "issue_date",
+        "cer": 0.1111111111111111,
+        "reference": "27 Oct 2026",
+        "ocr": "This invoice was issued on 27 Oct 2o26 and is due on 11 Nov 2026. Reliable service, on schedule."
+      }
+    ]
+  },
+  "rapidocr": {
+    "versions": {
+      "rapidocr": "3.10.1",
+      "onnxruntime": "1.32.0"
+    },
+    "load_seconds": 0.4283898000139743,
+    "pages": 90,
+    "median_seconds": 0.6928143000113778,
+    "p95_seconds": 1.0239844000025187,
+    "key_fields": {
+      "fields": 748,
+      "mean_cer": 0.0055628863115494125,
+      "exact": 0.9719251336898396
+    },
+    "line_items": {
+      "fields": 551,
+      "mean_cer": 0.007126334594939287,
+      "exact": 0.9038112522686026
+    },
+    "by_cell": {
+      "clean/heavy": {
+        "fields": 79,
+        "mean_cer": 0.015822784810126583,
+        "exact": 0.9620253164556962
+      },
+      "clean/light": {
+        "fields": 80,
+        "mean_cer": 0.0033482142857142855,
+        "exact": 0.975
+      },
+      "clean/none": {
+        "fields": 79,
+        "mean_cer": 0.0031645569620253164,
+        "exact": 0.9746835443037974
+      },
+      "muddled/heavy": {
+        "fields": 89,
+        "mean_cer": 0.0028089887640449437,
+        "exact": 0.9775280898876404
+      },
+      "muddled/light": {
+        "fields": 90,
+        "mean_cer": 0.01186868686868687,
+        "exact": 0.9666666666666667
+      },
+      "muddled/none": {
+        "fields": 91,
+        "mean_cer": 0.0024725274725274724,
+        "exact": 0.978021978021978
+      },
+      "typical/heavy": {
+        "fields": 81,
+        "mean_cer": 0.0015432098765432098,
+        "exact": 0.9876543209876543
+      },
+      "typical/light": {
+        "fields": 81,
+        "mean_cer": 0.005864197530864197,
+        "exact": 0.9506172839506173
+      },
+      "typical/none": {
+        "fields": 78,
+        "mean_cer": 0.003205128205128205,
+        "exact": 0.9743589743589743
+      }
+    },
+    "by_field": {
+      "due_date": {
+        "fields": 90,
+        "mean_cer": 0.0,
+        "exact": 1.0
+      },
+      "invoice_number": {
+        "fields": 87,
+        "mean_cer": 0.021756978653530375,
+        "exact": 0.8275862068965517
+      },
+      "issue_date": {
+        "fields": 90,
+        "mean_cer": 0.0,
+        "exact": 1.0
+      },
+      "line_items": {
+        "fields": 551,
+        "mean_cer": 0.007126334594939287,
+        "exact": 0.9038112522686026
+      },
+      "other": {
+        "fields": 313,
+        "mean_cer": 0.004293600955493652,
+        "exact": 0.9265175718849841
+      },
+      "subtotal_cents": {
+        "fields": 90,
+        "mean_cer": 0.002777777777777778,
+        "exact": 0.9777777777777777
+      },
+      "taxes": {
+        "fields": 123,
+        "mean_cer": 0.0,
+        "exact": 1.0
+      },
+      "total_cents": {
+        "fields": 89,
+        "mean_cer": 0.0,
+        "exact": 1.0
+      },
+      "vendor_name": {
+        "fields": 89,
+        "mean_cer": 0.009193054136874362,
+        "exact": 0.9887640449438202
+      },
+      "vendor_tax_id": {
+        "fields": 90,
+        "mean_cer": 0.013333333333333332,
+        "exact": 0.9666666666666667
+      }
+    },
+    "worst": [
+      {
+        "page": "inv-000734",
+        "field": "vendor_tax_id",
+        "cer": 1.0,
+        "reference": "00-3079670",
+        "ocr": ""
+      },
+      {
+        "page": "inv-000210",
+        "field": "vendor_name",
+        "cer": 0.8181818181818182,
+        "reference": "Marrowfield Supply Group",
+        "ocr": "Ma  dd   0 - un l 03"
+      },
+      {
+        "page": "inv-000932",
+        "field": "invoice_number",
+        "cer": 0.14285714285714285,
+        "reference": "NF01424",
+        "ocr": "Invoice number NFo1424"
+      },
+      {
+        "page": "inv-000002",
+        "field": "invoice_number",
+        "cer": 0.125,
+        "reference": "FPW08109",
+        "ocr": "Invoice number FPWo8109"
+      },
+      {
+        "page": "inv-000023",
+        "field": "invoice_number",
+        "cer": 0.125,
+        "reference": "SPC03502",
+        "ocr": "Ref. SPCo3502"
+      },
+      {
+        "page": "inv-000049",
+        "field": "invoice_number",
+        "cer": 0.125,
+        "reference": "CWS08522",
+        "ocr": "CWSo8522"
+      },
+      {
+        "page": "inv-000102",
+        "field": "invoice_number",
+        "cer": 0.125,
+        "reference": "CWS08535",
+        "ocr": "CWSo8535"
+      },
+      {
+        "page": "inv-000123",
+        "field": "invoice_number",
+        "cer": 0.125,
+        "reference": "LB-07887",
+        "ocr": "Invoice number LB-o7887"
+      },
+      {
+        "page": "inv-000142",
+        "field": "invoice_number",
+        "cer": 0.125,
+        "reference": "BWC08265",
+        "ocr": "Invoice number E BWCo8265"
+      },
+      {
+        "page": "inv-000259",
+        "field": "subtotal_cents",
+        "cer": 0.125,
+        "reference": "1,585.51",
+        "ocr": "1,585-51"
+      },
+      {
+        "page": "inv-000314",
+        "field": "invoice_number",
+        "cer": 0.125,
+        "reference": "CWS08587",
+        "ocr": "Invoice numberCWSo8587"
+      },
+      {
+        "page": "inv-000324",
+        "field": "invoice_number",
+        "cer": 0.125,
+        "reference": "FPW08245",
+        "ocr": "FPWo8245"
+      },
+      {
+        "page": "inv-000510",
+        "field": "invoice_number",
+        "cer": 0.125,
+        "reference": "SPC03616",
+        "ocr": "Ref. SPCo3616"
+      },
+      {
+        "page": "inv-000597",
+        "field": "invoice_number",
+        "cer": 0.125,
+        "reference": "CWS08665",
+        "ocr": "CWSo8665"
+      },
+      {
+        "page": "inv-000730",
+        "field": "invoice_number",
+        "cer": 0.125,
+        "reference": "SPC03682",
+        "ocr": "Ref. SPCo3682"
+      }
+    ]
+  }
+}

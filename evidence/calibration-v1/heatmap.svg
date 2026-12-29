@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 740 420" role="img" aria-label="Accuracy by clarity and scan quality">
+<style>
+  .surface { fill: #ffffff; } .ink { fill: #191919; } .ink2 { fill: #666666; }
+  .rule { stroke: #d9d9d9; } .s1 { fill: #257de0; } .s2 { fill: #f47230; }
+  .on-dark { fill: #ffffff; } text { font-family: system-ui, -apple-system, sans-serif; }
+  @media (prefers-color-scheme: dark) {
+    .surface { fill: #191919; } .ink { fill: #efefef; } .ink2 { fill: #9c9c9c; }
+    .rule { stroke: #383838; } .s1 { fill: #338ced; } .s2 { fill: #e76624; }
+  }
+</style>
+<rect class="surface" width="740" height="420"/>
+<text class="ink" x="96" y="28" font-size="15" font-weight="600">Key fields read right</text>
+<text class="ink2" x="142.0" y="54" font-size="12" text-anchor="middle">scan: none</text>
+<text class="ink2" x="236.0" y="54" font-size="12" text-anchor="middle">scan: light</text>
+<text class="ink2" x="330.0" y="54" font-size="12" text-anchor="middle">scan: heavy</text>
+<text class="ink2" x="86" y="114.0" font-size="12" text-anchor="end">clean</text>
+<g><title>clean / scan none: 98.7% (366 of 371 fields)</title><rect x="96" y="64" width="92" height="92" rx="4" fill="#0f4a96"/><text class="on-dark" x="142.0" y="115.0" font-size="15" text-anchor="middle">98.7%</text></g>
+<g><title>clean / scan light: 98.7% (380 of 385 fields)</title><rect x="190" y="64" width="92" height="92" rx="4" fill="#0f4a96"/><text class="on-dark" x="236.0" y="115.0" font-size="15" text-anchor="middle">98.7%</text></g>
+<g><title>clean / scan heavy: 99.0% (381 of 385 fields)</title><rect x="284" y="64" width="92" height="92" rx="4" fill="#0e3d7e"/><text class="on-dark" x="330.0" y="115.0" font-size="15" text-anchor="middle">99.0%</text></g>
+<text class="ink2" x="86" y="208.0" font-size="12" text-anchor="end">typical</text>
+<g><title>typical / scan none: 99.2% (382 of 385 fields)</title><rect x="96" y="158" width="92" height="92" rx="4" fill="#0e3d7e"/><text class="on-dark" x="142.0" y="209.0" font-size="15" text-anchor="middle">99.2%</text></g>
+<g><title>typical / scan light: 98.6% (345 of 350 fields)</title><rect x="190" y="158" width="92" height="92" rx="4" fill="#0f4a96"/><text class="on-dark" x="236.0" y="209.0" font-size="15" text-anchor="middle">98.6%</text></g>
+<g><title>typical / scan heavy: 98.5% (400 of 406 fields)</title><rect x="284" y="158" width="92" height="92" rx="4" fill="#0f4a96"/><text class="on-dark" x="330.0" y="209.0" font-size="15" text-anchor="middle">98.5%</text></g>
+<text class="ink2" x="86" y="302.0" font-size="12" text-anchor="end">muddled</text>
+<g><title>muddled / scan none: 97.1% (340 of 350 fields)</title><rect x="96" y="252" width="92" height="92" rx="4" fill="#0f4a96"/><text class="on-dark" x="142.0" y="303.0" font-size="15" text-anchor="middle">97.1%</text></g>
+<g><title>muddled / scan light: 99.3% (278 of 280 fields)</title><rect x="190" y="252" width="92" height="92" rx="4" fill="#0e3d7e"/><text class="on-dark" x="236.0" y="303.0" font-size="15" text-anchor="middle">99.3%</text></g>
+<g><title>muddled / scan heavy: 97.5% (273 of 280 fields)</title><rect x="284" y="252" width="92" height="92" rx="4" fill="#0f4a96"/><text class="on-dark" x="330.0" y="303.0" font-size="15" text-anchor="middle">97.5%</text></g>
+<text class="ink" x="442" y="28" font-size="15" font-weight="600">Invoices handled right</text>
+<text class="ink2" x="488.0" y="54" font-size="12" text-anchor="middle">scan: none</text>
+<text class="ink2" x="582.0" y="54" font-size="12" text-anchor="middle">scan: light</text>
+<text class="ink2" x="676.0" y="54" font-size="12" text-anchor="middle">scan: heavy</text>
+<g><title>clean / scan none: 94.3% (50 of 53 invoices)</title><rect x="442" y="64" width="92" height="92" rx="4" fill="#1757ac"/><text class="on-dark" x="488.0" y="115.0" font-size="15" text-anchor="middle">94.3%</text></g>
+<g><title>clean / scan light: 98.2% (54 of 55 invoices)</title><rect x="536" y="64" width="92" height="92" rx="4" fill="#0f4a96"/><text class="on-dark" x="582.0" y="115.0" font-size="15" text-anchor="middle">98.2%</text></g>
+<g><title>clean / scan heavy: 96.4% (53 of 55 invoices)</title><rect x="630" y="64" width="92" height="92" rx="4" fill="#0f4a96"/><text class="on-dark" x="676.0" y="115.0" font-size="15" text-anchor="middle">96.4%</text></g>
+<g><title>typical / scan none: 94.5% (52 of 55 invoices)</title><rect x="442" y="158" width="92" height="92" rx="4" fill="#1757ac"/><text class="on-dark" x="488.0" y="209.0" font-size="15" text-anchor="middle">94.5%</text></g>
+<g><title>typical / scan light: 100.0% (50 of 50 invoices)</title><rect x="536" y="158" width="92" height="92" rx="4" fill="#0e3d7e"/><text class="on-dark" x="582.0" y="209.0" font-size="15" text-anchor="middle">100.0%</text></g>
+<g><title>typical / scan heavy: 94.8% (55 of 58 invoices)</title><rect x="630" y="158" width="92" height="92" rx="4" fill="#1757ac"/><text class="on-dark" x="676.0" y="209.0" font-size="15" text-anchor="middle">94.8%</text></g>
+<g><title>muddled / scan none: 74.0% (37 of 50 invoices)</title><rect x="442" y="252" width="92" height="92" rx="4" fill="#9dc8f7"/><text class="ink" x="488.0" y="303.0" font-size="15" text-anchor="middle">74.0%</text></g>
+<g><title>muddled / scan light: 75.0% (30 of 40 invoices)</title><rect x="536" y="252" width="92" height="92" rx="4" fill="#9dc8f7"/><text class="ink" x="582.0" y="303.0" font-size="15" text-anchor="middle">75.0%</text></g>
+<g><title>muddled / scan heavy: 87.5% (35 of 40 invoices)</title><rect x="630" y="252" width="92" height="92" rx="4" fill="#257de0"/><text class="on-dark" x="676.0" y="303.0" font-size="15" text-anchor="middle">87.5%</text></g>
+<rect x="96.0" y="376" width="20.692307692307693" height="10" fill="#cce3fd"/>
+<rect x="117.6923076923077" y="376" width="20.692307692307693" height="10" fill="#b6d5f8"/>
+<rect x="139.3846153846154" y="376" width="20.692307692307693" height="10" fill="#9dc8f7"/>
+<rect x="161.0769230769231" y="376" width="20.692307692307693" height="10" fill="#84b9f3"/>
+<rect x="182.76923076923077" y="376" width="20.692307692307693" height="10" fill="#6aabf1"/>
+<rect x="204.46153846153845" y="376" width="20.692307692307693" height="10" fill="#519ced"/>
+<rect x="226.15384615384616" y="376" width="20.692307692307693" height="10" fill="#338ced"/>
+<rect x="247.84615384615384" y="376" width="20.692307692307693" height="10" fill="#257de0"/>
+<rect x="269.53846153846155" y="376" width="20.692307692307693" height="10" fill="#2370cd"/>
+<rect x="291.2307692307692" y="376" width="20.692307692307693" height="10" fill="#1b64be"/>
+<rect x="312.9230769230769" y="376" width="20.692307692307693" height="10" fill="#1757ac"/>
+<rect x="334.61538461538464" y="376" width="20.692307692307693" height="10" fill="#0f4a96"/>
+<rect x="356.3076923076923" y="376" width="20.692307692307693" height="10" fill="#0e3d7e"/>
+<text class="ink2" x="96" y="402" font-size="12">70% or less</text>
+<text class="ink2" x="378" y="402" font-size="12" text-anchor="end">100%</text>
+<text class="ink2" x="96" y="424" font-size="12">Test split + held-out templates, 456 pages. Handled right: an erroneous invoice not accepted, a correct one accepted.</text>
+</svg>

@@ -1,0 +1,35 @@
+name: Generated project checks
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
+        with:
+          python-version-file: .python-version
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: 26
+          cache: npm
+      - uses: astral-sh/setup-uv@2ddd2b9cb38ad8efd50337e8ab201519a34c9f24 # v7.1.1
+        with:
+          enable-cache: true
+      - run: uv lock --check
+      - run: uv sync --locked --all-groups
+      - run: npm ci
+      - run: uv run ruff check .
+      - run: uv run pyright
+      - run: uv run pytest
+      - run: npm run eval
+      - run: npm run sbom
+      - run: uv run cyclonedx-py environment --output-format JSON --output-file sbom.cdx.json
+      - run: docker build --tag invoice-processing:ci .
+      - run: docker run --rm --network none invoice-processing:ci

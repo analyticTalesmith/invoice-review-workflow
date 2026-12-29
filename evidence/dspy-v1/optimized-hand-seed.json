@@ -1,0 +1,26 @@
+{
+  "traces": [],
+  "train": [],
+  "demos": [],
+  "signature": {
+    "instructions": "Read this invoice image and return the fields below.\n- Copy text exactly as printed. Do not correct spelling, digits or dates.\n- Dates: convert to YYYY-MM-DD from the printed day, month and year, even if the date\n  cannot exist (for example February 30 becomes 2026-02-30).\n- These are US invoices: a numeric date such as 01/09/2026 is month/day/year\n  (January 9, 2026).\n- Amounts: numbers in dollars (1,234.56 becomes 1234.56), negative when printed with a\n  minus sign or in parentheses.\n- line_items: every row of the item table, in order, with quantity, unit price and line\n  amount as printed.\n- A line's tax_category is \"exempt\" or \"reduced\" only when the page marks that line so\n  (a symbol, note or tax column that the page explains); otherwise \"standard\". A tax\n  column mark such as Y or T means the line is taxed: \"standard\".\n- taxes: only the tax lines that print a rate, each separately, with its label, its rate\n  in percent and its amount.\n- shipping: a shipping, freight or delivery charge. discount: a discount, credit or\n  allowance taken off before the total, as a positive number.\n- Use null for any field that is not printed on the page. Never guess or compute one.",
+    "fields": [
+      {
+        "prefix": "Page:",
+        "description": "One invoice page"
+      },
+      {
+        "prefix": "Invoice:",
+        "description": "The invoice fields; null when not printed"
+      }
+    ]
+  },
+  "lm": null,
+  "metadata": {
+    "dependency_versions": {
+      "python": "3.14",
+      "dspy": "3.5.0",
+      "cloudpickle": "3.1"
+    }
+  }
+}

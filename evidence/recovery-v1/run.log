@@ -1,0 +1,85 @@
+inv-000024 flag   -> flag   err=False steps=['reread_amounts'] 516.05s
+inv-000031 flag   -> flag   err=False steps=['reread_amounts'] 53.25s
+inv-000046 review -> review err=False steps=['vendor_lookup', 'reread_field'] 1.17s
+inv-000047 flag   -> flag   err=True steps=['reread_amounts'] 65.48s
+inv-000052 flag   -> flag   err=True steps=['reread_amounts'] 60.44s
+inv-000056 flag   -> flag   err=True steps=['reread_amounts'] 78.31s
+inv-000062 review -> accept err=False steps=['reread_field'] 1.18s
+inv-000076 flag   -> flag   err=True steps=['reread_amounts'] 72.72s
+inv-000100 flag   -> flag   err=True steps=['reread_amounts'] 72.27s
+inv-000109 flag   -> flag   err=True steps=['reread_amounts'] 66.57s
+inv-000148 review -> review err=False steps=['reread_amounts'] 80.57s
+inv-000149 review -> review err=False steps=['reread_amounts'] 19.8s
+inv-000167 flag   -> flag   err=True steps=['reread_amounts'] 95.5s
+inv-000175 review -> accept err=False steps=['reread_amounts'] 18.87s
+inv-000202 review -> review err=False steps=['reread_amounts'] 51.77s
+inv-000204 flag   -> flag   err=True steps=['reread_amounts'] 15.63s
+inv-000219 flag   -> flag   err=True steps=['reread_amounts'] 4.07s
+inv-000221 flag   -> flag   err=True steps=['reread_amounts'] 51.12s
+inv-000225 flag   -> flag   err=False steps=['reread_amounts'] 28.52s
+inv-000231 flag   -> flag   err=True steps=['reread_amounts'] 77.0s
+inv-000242 flag   -> flag   err=False steps=['reread_amounts'] 25.13s
+inv-000265 review -> review err=True steps=['reread_amounts'] 24.08s
+inv-000267 flag   -> flag   err=False steps=['reread_amounts'] 61.03s
+inv-000269 review -> accept err=False steps=['vendor_lookup', 'reread_field'] 0.87s
+inv-000275 flag   -> flag   err=True steps=['reread_amounts'] 13.98s
+inv-000309 flag   -> accept err=False steps=['reread_amounts'] 64.02s
+inv-000315 flag   -> flag   err=True steps=['reread_amounts'] 28.7s
+inv-000317 flag   -> flag   err=True steps=['reread_amounts'] 9.06s
+inv-000342 review -> accept err=False steps=['reread_amounts'] 62.62s
+inv-000351 flag   -> accept err=False steps=['reread_field', 'reread_amounts'] 20.43s
+inv-000353 flag   -> flag   err=True steps=['reread_amounts'] 51.98s
+inv-000370 review -> accept err=False steps=['vendor_lookup', 'reread_field'] 0.85s
+inv-000383 flag   -> flag   err=True steps=['reread_amounts'] 37.01s
+inv-000388 flag   -> flag   err=True steps=['reread_amounts'] 8.9s
+inv-000394 review -> review err=False steps=['vendor_lookup', 'reread_field'] 0.93s
+inv-000403 flag   -> flag   err=False steps=['reread_amounts'] 87.24s
+inv-000416 flag   -> flag   err=True steps=['reread_amounts'] 31.7s
+inv-000465 flag   -> flag   err=True steps=['reread_amounts'] 40.17s
+inv-000484 review -> accept err=False steps=['reread_field'] 0.3s
+inv-000488 flag   -> flag   err=True steps=['reread_field', 'reread_amounts'] 27.44s
+inv-000493 review -> accept err=False steps=['reread_field'] 0.31s
+inv-000503 flag   -> flag   err=True steps=['reread_field', 'reread_field', 'reread_field'] 1.82s
+inv-000508 flag   -> flag   err=True steps=['reread_amounts'] 24.66s
+inv-000513 flag   -> accept err=False steps=['reread_amounts'] 64.42s
+inv-000524 review -> accept err=False steps=['reread_field', 'reread_field', 'reread_amounts'] 21.64s
+inv-000525 flag   -> flag   err=False steps=['reread_amounts'] 58.02s
+inv-000542 flag   -> flag   err=True steps=['vendor_lookup', 'reread_field', 'reread_amounts'] 18.27s
+inv-000543 flag   -> flag   err=False steps=['reread_field', 'reread_amounts'] 109.99s
+inv-000556 flag   -> flag   err=True steps=['reread_amounts'] 13.87s
+inv-000558 review -> accept err=False steps=['reread_amounts'] 100.43s
+inv-000575 flag   -> flag   err=True steps=['reread_amounts'] 17.55s
+inv-000581 flag   -> flag   err=True steps=['reread_amounts'] 115.07s
+inv-000599 review -> review err=True steps=['vendor_lookup', 'reread_field'] 0.96s
+inv-000619 review -> review err=True steps=['reread_amounts'] 117.18s
+inv-000627 flag   -> flag   err=True steps=['reread_amounts'] 5.18s
+inv-000631 flag   -> flag   err=True steps=['reread_amounts'] 129.87s
+inv-000632 flag   -> flag   err=True steps=['reread_amounts'] 152.84s
+inv-000652 flag   -> flag   err=False steps=['reread_amounts'] 117.1s
+inv-000655 flag   -> flag   err=False steps=['reread_amounts'] 146.37s
+inv-000665 flag   -> flag   err=True steps=['reread_amounts'] 40.06s
+inv-000702 flag   -> flag   err=True steps=['reread_amounts'] 38.91s
+inv-000706 review -> accept err=False steps=['reread_field'] 1.22s
+inv-000723 flag   -> flag   err=True steps=['reread_amounts'] 40.17s
+inv-000755 review -> review err=True steps=['vendor_lookup', 'reread_field'] 0.9s
+inv-000772 flag   -> accept err=False steps=['reread_amounts'] 44.66s
+inv-000773 flag   -> flag   err=True steps=['reread_amounts', 'reread_field'] 39.53s
+inv-000786 flag   -> flag   err=True steps=['reread_amounts'] 47.85s
+inv-000821 flag   -> flag   err=True steps=['reread_amounts'] 38.79s
+inv-000827 flag   -> flag   err=False steps=['reread_amounts'] 43.06s
+inv-000836 review -> review err=False steps=['reread_field'] 0.4s
+inv-000838 flag   -> flag   err=False steps=['reread_amounts'] 87.77s
+inv-000856 review -> accept err=False steps=['vendor_lookup'] 0.0s
+inv-000860 flag   -> flag   err=True steps=['reread_amounts'] 57.73s
+inv-000865 review -> review err=False steps=['reread_field', 'reread_amounts'] 50.58s
+inv-000888 flag   -> flag   err=True steps=['reread_amounts'] 73.05s
+inv-000895 flag   -> flag   err=True steps=['reread_amounts'] 62.94s
+inv-000925 review -> accept err=False steps=['reread_amounts'] 82.73s
+inv-000928 flag   -> flag   err=True steps=['reread_amounts'] 49.33s
+inv-000941 flag   -> flag   err=False steps=['reread_amounts'] 79.82s
+inv-000942 flag   -> flag   err=True steps=['reread_amounts'] 67.19s
+inv-000953 review -> accept err=False steps=['reread_field'] 1.12s
+inv-000963 flag   -> flag   err=True steps=['reread_amounts'] 61.09s
+inv-000967 flag   -> flag   err=True steps=['reread_amounts'] 83.44s
+inv-000980 review -> accept err=False steps=['reread_amounts'] 48.67s
+inv-000981 flag   -> accept err=False steps=['reread_amounts'] 65.06s

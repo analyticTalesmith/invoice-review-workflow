@@ -1,0 +1,16 @@
+.git
+.venv
+.pytest_cache
+.ruff_cache
+.uv-cache
+node_modules
+__pycache__
+*.py[cod]
+*.cdx.json
+.env*
+!.env.example
+.cache
+spikes
+evidence
+docs
+.verification

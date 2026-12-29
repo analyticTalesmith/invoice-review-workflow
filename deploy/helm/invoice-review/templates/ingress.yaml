@@ -1,0 +1,17 @@
+{{- if .Values.ingress.enabled }}
+# k3s's Traefik; k3d maps it to 127.0.0.1:8080 only; the API accepts changes only from that
+# origin (screenOrigin), and nothing listens beyond this machine.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: review
+  labels: { app.kubernetes.io/part-of: invoice-review }
+spec:
+  rules:
+    - http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service: { name: review-ui, port: { number: 80 } }
+{{- end }}

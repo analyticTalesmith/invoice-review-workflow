@@ -1,0 +1,70 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: review-api
+  labels: { app.kubernetes.io/name: review-api, app.kubernetes.io/part-of: invoice-review }
+spec:
+  replicas: 1
+  strategy: { type: Recreate }  # SQLite workbench: never two writers
+  selector:
+    matchLabels: { app.kubernetes.io/name: review-api }
+  template:
+    metadata:
+      labels: { app.kubernetes.io/name: review-api, app.kubernetes.io/part-of: invoice-review }
+      annotations:
+        # A changed limit restarts the API, which reads the file only at start.
+        checksum/limits: {{ include (print $.Template.BasePath "/limits.yaml") . | sha256sum }}
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile: { type: RuntimeDefault }
+      containers:
+        - name: review-api
+          image: {{ .Values.api.image }}
+          imagePullPolicy: Never
+          args: ["serve"]
+          command: ["invoice-review"]
+          env:
+            - { name: WORKBENCH_DIR, value: /data/state }
+            - { name: PAGES_DIR, value: /data/incoming }
+            - { name: POLICY_FILE, value: /app/config/autonomy.json }
+            - { name: LIMITS_FILE, value: /etc/invoice-review/limits.json }
+            - { name: INVOICE_REVIEWER, value: {{ .Values.api.reviewer | quote }} }
+            - { name: OLLAMA_BASE_URL, value: {{ .Values.api.ollamaBaseUrl | quote }} }
+            - { name: VISION_MODEL, value: {{ .Values.api.visionModel | quote }} }
+            - { name: LANGSMITH_TRACING, value: "false" }
+            - { name: REVIEW_ORIGINS, value: {{ .Values.screenOrigin | quote }} }
+          ports:
+            - { name: http, containerPort: 8000 }
+          readinessProbe:
+            httpGet: { path: /api/queue, port: http, httpHeaders: [{ name: Host, value: localhost }] }
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: { path: /api/queue, port: http, httpHeaders: [{ name: Host, value: localhost }] }
+            initialDelaySeconds: 30
+            periodSeconds: 30
+          resources: {{- toYaml .Values.api.resources | nindent 12 }}
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities: { drop: [ALL] }
+          volumeMounts:
+            - { name: workbench, mountPath: /data }
+            - { name: limits, mountPath: /etc/invoice-review, readOnly: true }
+      volumes:
+        - name: workbench
+          persistentVolumeClaim: { claimName: workbench }
+        - name: limits
+          configMap: { name: review-limits }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: review-api
+  labels: { app.kubernetes.io/part-of: invoice-review }
+spec:
+  selector: { app.kubernetes.io/name: review-api }
+  ports:
+    - { name: http, port: 8000, targetPort: http }

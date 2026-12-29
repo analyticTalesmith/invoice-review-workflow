@@ -1,0 +1,2031 @@
+{
+ "summary": {
+  "eligible": 85,
+  "correct_recovered": "19/39",
+  "correct_recovered_by_before": {
+   "review": 14,
+   "flag": 5
+  },
+  "erroneous_cleared": "0/46",
+  "called_wrong_erroneous": "28/46",
+  "called_wrong_correct": "0/39",
+  "steps_used": {
+   "1": 71,
+   "2": 11,
+   "3": 3
+  },
+  "resolving_tool": {
+   "reread_field": 7,
+   "reread_amounts": 11,
+   "vendor_lookup": 1
+  },
+  "median_added_seconds": 44.66
+ },
+ "records": [
+  {
+   "id": "inv-000024",
+   "erroneous": false,
+   "details": [],
+   "clarity": "muddled",
+   "scan": "light",
+   "before": "flag",
+   "before_failures": [
+    "tax_mismatch"
+   ],
+   "after": "flag",
+   "resolved": false,
+   "printed_error": false,
+   "steps": [
+    [
+     "reread_amounts",
+     null,
+     "the second reading changes a line's tax category"
+    ]
+   ],
+   "added_seconds": 516.05
+  },
+  {
+   "id": "inv-000031",
+   "erroneous": false,
+   "details": [],
+   "clarity": "muddled",
+   "scan": "none",
+   "before": "flag",
+   "before_failures": [
+    "line_sum_mismatch",
+    "tax_mismatch"
+   ],
+   "after": "flag",
+   "resolved": false,
+   "printed_error": false,
+   "steps": [
+    [
+     "reread_amounts",
+     null,
+     "OCR does not read every amount the second reading uses"
+    ]
+   ],
+   "added_seconds": 53.25
+  },
+  {
+   "id": "inv-000046",
+   "erroneous": false,
+   "details": [],
+   "clarity": "typical",
+   "scan": "none",
+   "before": "review",
+   "before_failures": [],
+   "after": "review",
+   "resolved": false,
+   "printed_error": false,
+   "steps": [
+    [
+     "vendor_lookup",
+     "vendor_name",
+     "no single known vendor printed on the page matches the reading"
+    ],
+    [
+     "reread_field",
+     "vendor_name",
+     "OCR re-read the whole page, enlarged"
+    ]
+   ],
+   "added_seconds": 1.17
+  },
+  {
+   "id": "inv-000047",
+   "erroneous": true,
+   "details": [
+    "line_sum_mismatch"
+   ],
+   "clarity": "clean",
+   "scan": "heavy",
+   "before": "flag",
+   "before_failures": [
+    "line_sum_mismatch"
+   ],
+   "after": "flag",
+   "resolved": false,
+   "printed_error": true,
+   "steps": [
+    [
+     "reread_amounts",
+     null,
+     "enlarged; OCR reads every value it uses"
+    ]
+   ],
+   "added_seconds": 65.48
+  },
+  {
+   "id": "inv-000052",
+   "erroneous": true,
+   "details": [
+    "line_amount_mismatch"
+   ],
+   "clarity": "typical",
+   "scan": "heavy",
+   "before": "flag",
+   "before_failures": [
+    "line_amount_mismatch"
+   ],
+   "after": "flag",
+   "resolved": false,
+   "printed_error": true,
+   "steps": [
+    [
+     "reread_amounts",
+     null,
+     "enlarged; OCR reads every value it uses"
+    ]
+   ],
+   "added_seconds": 60.44
+  },
+  {
+   "id": "inv-000056",
+   "erroneous": true,
+   "details": [
+    "total_mismatch"
+   ],
+   "clarity": "typical",
+   "scan": "none",
+   "before": "flag",
+   "before_failures": [
+    "total_mismatch"
+   ],
+   "after": "flag",
+   "resolved": false,
+   "printed_error": true,
+   "steps": [
+    [
+     "reread_amounts",
+     null,
+     "enlarged; OCR reads every value it uses"
+    ]
+   ],
+   "added_seconds": 78.31
+  },
+  {
+   "id": "inv-000062",
+   "erroneous": false,
+   "details": [],
+   "clarity": "typical",
+   "scan": "heavy",
+   "before": "review",
+   "before_failures": [],
+   "after": "accept",
+   "resolved": true,
+   "printed_error": false,
+   "steps": [
+    [
+     "reread_field",
+     "subtotal_cents",
+     "OCR re-read the whole page, enlarged"
+    ]
+   ],
+   "added_seconds": 1.18
+  },
+  {
+   "id": "inv-000076",
+   "erroneous": true,
+   "details": [
+    "line_amount_mismatch"
+   ],
+   "clarity": "typical",
+   "scan": "light",
+   "before": "flag",
+   "before_failures": [
+    "line_amount_mismatch"
+   ],
+   "after": "flag",
+   "resolved": false,
+   "printed_error": true,
+   "steps": [
+    [
+     "reread_amounts",
+     null,
+     "enlarged; OCR reads every value it uses"
+    ]
+   ],
+   "added_seconds": 72.72
+  },
+  {
+   "id": "inv-000100",
+   "erroneous": true,
+   "details": [
+    "tax_mismatch"
+   ],
+   "clarity": "typical",
+   "scan": "none",
+   "before": "flag",
+   "before_failures": [
+    "tax_mismatch"
+   ],
+   "after": "flag",
+   "resolved": false,
+   "printed_error": false,
+   "steps": [
+    [
+     "reread_amounts",
+     null,
+     "enlarged; OCR reads every value it uses"
+    ]
+   ],
+   "added_seconds": 72.27
+  },
+  {
+   "id": "inv-000109",
+   "erroneous": true,
+   "details": [
+    "line_amount_mismatch"
+   ],
+   "clarity": "clean",
+   "scan": "heavy",
+   "before": "flag",
+   "before_failures": [
+    "line_amount_mismatch"
+   ],
+   "after": "flag",
+   "resolved": false,
+   "printed_error": true,
+   "steps": [
+    [
+     "reread_amounts",
+     null,
+     "enlarged; OCR reads every value it uses"
+    ]
+   ],
+   "added_seconds": 66.57
+  },
+  {
+   "id": "inv-000148",
+   "erroneous": false,
+   "details": [],
+   "clarity": "muddled",
+   "scan": "none",
+   "before": "review",
+   "before_failures": [],
+   "after": "review",
+   "resolved": false,
+   "printed_error": false,
+   "steps": [
+    [
+     "reread_amounts",
+     null,
+     "enlarged; OCR reads every value it uses"
+    ]
+   ],
+   "added_seconds": 80.57
+  },
+  {
+   "id": "inv-000149",
+   "erroneous": false,
+   "details": [],
+   "clarity": "muddled",
+   "scan": "light",
+   "before": "review",
+   "before_failures": [],
+   "after": "review",
+   "resolved": false,
+   "printed_error": false,
+   "steps": [
+    [
+     "reread_amounts",
+     null,
+     "the second reading changes a quantity OCR does not read"
+    ]
+   ],
+   "added_seconds": 19.8
+  },
+  {
+   "id": "inv-000167",
+   "erroneous": true,
+   "details": [
+    "total_mismatch"
+   ],
+   "clarity": "muddled",
+   "scan": "heavy",
+   "before": "flag",
+   "before_failures": [
+    "total_mismatch"
+   ],
+   "after": "flag",
+   "resolved": false,
+   "printed_error": true,
+   "steps": [
+    [
+     "reread_amounts",
+     null,
+     "enlarged; OCR reads every value it uses"
+    ]
+   ],
+   "added_seconds": 95.5
+  },
+  {
+   "id": "inv-000175",
+   "erroneous": false,
+   "details": [],
+   "clarity": "muddled",
+   "scan": "none",
+   "before": "review",
+   "before_failures": [],
+   "after": "accept",
+   "resolved": true,
+   "printed_error": false,
+   "steps": [
+    [
+     "reread_amounts",
+     null,
+     "enlarged; OCR reads every value it uses"
+    ]
+   ],
+   "added_seconds": 18.87
+  },
+  {
+   "id": "inv-000202",
+   "erroneous": false,
+   "details": [],
+   "clarity": "clean",
+   "scan": "heavy",
+   "before": "review",
+   "before_failures": [],
+   "after": "review",
+   "resolved": false,
+   "printed_error": false,
+   "steps": [
+    [
+     "reread_amounts",
+     null,
+     "enlarged; OCR reads every value it uses"
+    ]
+   ],
+   "added_seconds": 51.77
+  },
+  {
+   "id": "inv-000204",
+   "erroneous": true,
+   "details": [
+    "tax_mismatch"
+   ],
+   "clarity": "clean",
+   "scan": "heavy",
+   "before": "flag",
+   "before_failures": [
+    "tax_mismatch"
+   ],
+   "after": "flag",
+   "resolved": false,
+   "printed_error": false,
+   "steps": [
+    [
+     "reread_amounts",
+     null,
+     "enlarged; OCR reads every value it uses"
+    ]
+   ],
+   "added_seconds": 15.63
+  },
+  {
+   "id": "inv-000219",
+   "erroneous": true,
+   "details": [
+    "tax_mismatch"
+   ],
+   "clarity": "clean",
+   "scan": "none",
+   "before": "flag",
+   "before_failures": [
+    "tax_mismatch"
+   ],
+   "after": "flag",
+   "resolved": false,
+   "printed_error": false,
+   "steps": [
+    [
+     "reread_amounts",
+     null,
+     "enlarged; OCR reads every value it uses"
+    ]
+   ],
+   "added_seconds": 4.07
+  },
+  {
+   "id": "inv-000221",
+   "erroneous": true,
+   "details": [
+    "total_mismatch"
+   ],
+   "clarity": "typical",
+   "scan": "heavy",
+   "before": "flag",
+   "before_failures": [
+    "total_mismatch"
+   ],
+   "after": "flag",
+   "resolved": false,
+   "printed_error": true,
+   "steps": [
+    [
+     "reread_amounts",
+     null,
+     "enlarged; OCR reads every value it uses"
+    ]
+   ],
+   "added_seconds": 51.12
+  },
+  {
+   "id": "inv-000225",
+   "erroneous": false,
+   "details": [],
+   "clarity": "muddled",
+   "scan": "light",
+   "before": "flag",
+   "before_failures": [
+    "total_mismatch"
+   ],
+   "after": "flag",
+   "resolved": false,
+   "printed_error": false,
+   "steps": [
+    [
+     "reread_amounts",
+     null,
+     "OCR reads an amount in the block that the second reading leaves out"
+    ]
+   ],
+   "added_seconds": 28.52
+  },
+  {
+   "id": "inv-000231",
+   "erroneous": true,
+   "details": [
+    "tax_mismatch"
+   ],
+   "clarity": "typical",
+   "scan": "heavy",
+   "before": "flag",
+   "before_failures": [
+    "tax_mismatch"
+   ],
+   "after": "flag",
+   "resolved": false,
+   "printed_error": false,
+   "steps": [
+    [
+     "reread_amounts",
+     null,
+     "enlarged; OCR reads every value it uses"
+    ]
+   ],
+   "added_seconds": 77.0
+  },
+  {
+   "id": "inv-000242",
+   "erroneous": false,
+   "details": [],
+   "clarity": "muddled",
+   "scan": "none",
+   "before": "flag",
+   "before_failures": [
+    "tax_mismatch"
+   ],
+   "after": "flag",
+   "resolved": false,
+   "printed_error": false,
+   "steps": [
+    [
+     "reread_amounts",
+     null,
+     "enlarged; OCR reads every value it uses"
+    ]
+   ],
+   "added_seconds": 25.13
+  },
+  {
+   "id": "inv-000265",
+   "erroneous": true,
+   "details": [
+    "line_amount_mismatch"
+   ],
+   "clarity": "muddled",
+   "scan": "none",
+   "before": "review",
+   "before_failures": [],
+   "after": "review",
+   "resolved": false,
+   "printed_error": true,
+   "steps": [
+    [
+     "reread_amounts",
+     null,
+     "enlarged; OCR reads every value it uses"
+    ]
+   ],
+   "added_seconds": 24.08
+  },
+  {
+   "id": "inv-000267",
+   "erroneous": false,
+   "details": [],
+   "clarity": "muddled",
+   "scan": "none",
+   "before": "flag",
+   "before_failures": [
+    "tax_mismatch"
+   ],
+   "after": "flag",
+   "resolved": false,
+   "printed_error": false,
+   "steps": [
+    [
+     "reread_amounts",
+     null,
+     "enlarged; OCR reads every value it uses"
+    ]
+   ],
+   "added_seconds": 61.03
+  },
+  {
+   "id": "inv-000269",
+   "erroneous": false,
+   "details": [],
+   "clarity": "clean",
+   "scan": "none",
+   "before": "review",
+   "before_failures": [],
+   "after": "accept",
+   "resolved": true,
+   "printed_error": false,
+   "steps": [
+    [
+     "vendor_lookup",
+     "vendor_name",
+     "known vendor printed on the page: Bluewren Courier Co."
+    ],
+    [
+     "reread_field",
+     "vendor_name",
+     "OCR re-read the whole page, enlarged"
+    ]
+   ],
+   "added_seconds": 0.87
+  },
+  {
+   "id": "inv-000275",
+   "erroneous": true,
+   "details": [
+    "tax_mismatch"
+   ],
+   "clarity": "muddled",
+   "scan": "heavy",
+   "before": "flag",
+   "before_failures": [
+    "tax_mismatch"
+   ],
+   "after": "flag",
+   "resolved": false,
+   "printed_error": false,
+   "steps": [
+    [
+     "reread_amounts",
+     null,
+     "enlarged; OCR reads every value it uses"
+    ]
+   ],
+   "added_seconds": 13.98
+  },
+  {
+   "id": "inv-000309",
+   "erroneous": false,
+   "details": [],
+   "clarity": "muddled",
+   "scan": "none",
+   "before": "flag",
+   "before_failures": [
+    "line_sum_mismatch",
+    "tax_mismatch"
+   ],
+   "after": "accept",
+   "resolved": true,
+   "printed_error": false,
+   "steps": [
+    [
+     "reread_amounts",
+     null,
+     "enlarged; OCR reads every value it uses"
+    ]
+   ],
+   "added_seconds": 64.02
+  },
+  {
+   "id": "inv-000315",
+   "erroneous": true,
+   "details": [
+    "tax_mismatch"
+   ],
+   "clarity": "muddled",
+   "scan": "none",
+   "before": "flag",
+   "before_failures": [
+    "tax_mismatch"
+   ],
+   "after": "flag",
+   "resolved": false,
+   "printed_error": false,
+   "steps": [
+    [
+     "reread_amounts",
+     null,
+     "enlarged; OCR reads every value it uses"
+    ]
+   ],
+   "added_seconds": 28.7
+  },
+  {
+   "id": "inv-000317",
+   "erroneous": true,
+   "details": [
+    "tax_mismatch"
+   ],
+   "clarity": "typical",
+   "scan": "heavy",
+   "before": "flag",
+   "before_failures": [
+    "tax_mismatch"
+   ],
+   "after": "flag",
+   "resolved": false,
+   "printed_error": false,
+   "steps": [
+    [
+     "reread_amounts",
+     null,
+     "enlarged; OCR reads every value it uses"
+    ]
+   ],
+   "added_seconds": 9.06
+  },
+  {
+   "id": "inv-000342",
+   "erroneous": false,
+   "details": [],
+   "clarity": "muddled",
+   "scan": "light",
+   "before": "review",
+   "before_failures": [],
+   "after": "accept",
+   "resolved": true,
+   "printed_error": false,
+   "steps": [
+    [
+     "reread_amounts",
+     null,
+     "enlarged; OCR reads every value it uses"
+    ]
+   ],
+   "added_seconds": 62.62
+  },
+  {
+   "id": "inv-000351",
+   "erroneous": false,
+   "details": [],
+   "clarity": "clean",
+   "scan": "light",
+   "before": "flag",
+   "before_failures": [
+    "line_amount_mismatch",
+    "tax_mismatch"
+   ],
+   "after": "accept",
+   "resolved": true,
+   "printed_error": false,
+   "steps": [
+    [
+     "reread_field",
+     "subtotal_cents",
+     "OCR re-read the labelled row, enlarged"
+    ],
+    [
+     "reread_amounts",
+     null,
+     "enlarged; OCR reads every value it uses"
+    ]
+   ],
+   "added_seconds": 20.43
+  },
+  {
+   "id": "inv-000353",
+   "erroneous": true,
+   "details": [
+    "total_mismatch"
+   ],
+   "clarity": "clean",
+   "scan": "heavy",
+   "before": "flag",
+   "before_failures": [
+    "total_mismatch"
+   ],
+   "after": "flag",
+   "resolved": false,
+   "printed_error": true,
+   "steps": [
+    [
+     "reread_amounts",
+     null,
+     "enlarged; OCR reads every value it uses"
+    ]
+   ],
+   "added_seconds": 51.98
+  },
+  {
+   "id": "inv-000370",
+   "erroneous": false,
+   "details": [],
+   "clarity": "typical",
+   "scan": "none",
+   "before": "review",
+   "before_failures": [],
+   "after": "accept",
+   "resolved": true,
+   "printed_error": false,
+   "steps": [
+    [
+     "vendor_lookup",
+     "vendor_name",
+     "no single known vendor printed on the page matches the reading"
+    ],
+    [
+     "reread_field",
+     "vendor_name",
+     "OCR re-read the whole page, enlarged"
+    ]
+   ],
+   "added_seconds": 0.85
+  },
+  {
+   "id": "inv-000383",
+   "erroneous": true,
+   "details": [
+    "total_mismatch"
+   ],
+   "clarity": "muddled",
+   "scan": "none",
+   "before": "flag",
+   "before_failures": [
+    "total_mismatch"
+   ],
+   "after": "flag",
+   "resolved": false,
+   "printed_error": true,
+   "steps": [
+    [
+     "reread_amounts",
+     null,
+     "enlarged; OCR reads every value it uses"
+    ]
+   ],
+   "added_seconds": 37.01
+  },
+  {
+   "id": "inv-000388",
+   "erroneous": true,
+   "details": [
+    "line_sum_mismatch"
+   ],
+   "clarity": "typical",
+   "scan": "none",
+   "before": "flag",
+   "before_failures": [
+    "line_sum_mismatch"
+   ],
+   "after": "flag",
+   "resolved": false,
+   "printed_error": true,
+   "steps": [
+    [
+     "reread_amounts",
+     null,
+     "enlarged; OCR reads every value it uses"
+    ]
+   ],
+   "added_seconds": 8.9
+  },
+  {
+   "id": "inv-000394",
+   "erroneous": false,
+   "details": [],
+   "clarity": "clean",
+   "scan": "none",
+   "before": "review",
+   "before_failures": [],
+   "after": "review",
+   "resolved": false,
+   "printed_error": false,
+   "steps": [
+    [
+     "vendor_lookup",
+     "vendor_name",
+     "no single known vendor printed on the page matches the reading"
+    ],
+    [
+     "reread_field",
+     "vendor_name",
+     "OCR re-read the whole page, enlarged"
+    ]
+   ],
+   "added_seconds": 0.93
+  },
+  {
+   "id": "inv-000403",
+   "erroneous": false,
+   "details": [],
+   "clarity": "muddled",
+   "scan": "light",
+   "before": "flag",
+   "before_failures": [
+    "line_sum_mismatch",
+    "tax_mismatch"
+   ],
+   "after": "flag",
+   "resolved": false,
+   "printed_error": false,
+   "steps": [
+    [
+     "reread_amounts",
+     null,
+     "enlarged; OCR reads every value it uses"
+    ]
+   ],
+   "added_seconds": 87.24
+  },
+  {
+   "id": "inv-000416",
+   "erroneous": true,
+   "details": [
+    "line_amount_mismatch"
+   ],
+   "clarity": "muddled",
+   "scan": "none",
+   "before": "flag",
+   "before_failures": [
+    "line_amount_mismatch"
+   ],
+   "after": "flag",
+   "resolved": false,
+   "printed_error": true,
+   "steps": [
+    [
+     "reread_amounts",
+     null,
+     "enlarged; OCR reads every value it uses"
+    ]
+   ],
+   "added_seconds": 31.7
+  },
+  {
+   "id": "inv-000465",
+   "erroneous": true,
+   "details": [
+    "line_sum_mismatch"
+   ],
+   "clarity": "muddled",
+   "scan": "light",
+   "before": "flag",
+   "before_failures": [
+    "line_sum_mismatch"
+   ],
+   "after": "flag",
+   "resolved": false,
+   "printed_error": true,
+   "steps": [
+    [
+     "reread_amounts",
+     null,
+     "enlarged; OCR reads every value it uses"
+    ]
+   ],
+   "added_seconds": 40.17
+  },
+  {
+   "id": "inv-000484",
+   "erroneous": false,
+   "details": [],
+   "clarity": "muddled",
+   "scan": "heavy",
+   "before": "review",
+   "before_failures": [],
+   "after": "accept",
+   "resolved": true,
+   "printed_error": false,
+   "steps": [
+    [
+     "reread_field",
+     "subtotal_cents",
+     "OCR re-read the labelled row, enlarged"
+    ]
+   ],
+   "added_seconds": 0.3
+  },
+  {
+   "id": "inv-000488",
+   "erroneous": true,
+   "details": [
+    "line_amount_mismatch"
+   ],
+   "clarity": "typical",
+   "scan": "heavy",
+   "before": "flag",
+   "before_failures": [
+    "line_amount_mismatch"
+   ],
+   "after": "flag",
+   "resolved": false,
+   "printed_error": false,
+   "steps": [
+    [
+     "reread_field",
+     "subtotal_cents",
+     "OCR re-read the whole page, enlarged"
+    ],
+    [
+     "reread_amounts",
+     null,
+     "OCR does not read every amount the second reading uses"
+    ]
+   ],
+   "added_seconds": 27.44
+  },
+  {
+   "id": "inv-000493",
+   "erroneous": false,
+   "details": [],
+   "clarity": "clean",
+   "scan": "heavy",
+   "before": "review",
+   "before_failures": [],
+   "after": "accept",
+   "resolved": true,
+   "printed_error": false,
+   "steps": [
+    [
+     "reread_field",
+     "due_date",
+     "OCR re-read the labelled row, enlarged"
+    ]
+   ],
+   "added_seconds": 0.31
+  },
+  {
+   "id": "inv-000503",
+   "erroneous": true,
+   "details": [
+    "line_sum_mismatch"
+   ],
+   "clarity": "muddled",
+   "scan": "heavy",
+   "before": "flag",
+   "before_failures": [
+    "line_amount_mismatch",
+    "tax_mismatch"
+   ],
+   "after": "flag",
+   "resolved": false,
+   "printed_error": false,
+   "steps": [
+    [
+     "reread_field",
+     "invoice_number",
+     "OCR re-read the labelled row, enlarged"
+    ],
+    [
+     "reread_field",
+     "issue_date",
+     "OCR re-read the whole page, enlarged"
+    ],
+    [
+     "reread_field",
+     "subtotal_cents",
+     "OCR re-read the labelled row, enlarged"
+    ]
+   ],
+   "added_seconds": 1.82
+  },
+  {
+   "id": "inv-000508",
+   "erroneous": true,
+   "details": [
+    "line_sum_mismatch"
+   ],
+   "clarity": "typical",
+   "scan": "none",
+   "before": "flag",
+   "before_failures": [
+    "line_sum_mismatch"
+   ],
+   "after": "flag",
+   "resolved": false,
+   "printed_error": true,
+   "steps": [
+    [
+     "reread_amounts",
+     null,
+     "enlarged; OCR reads every value it uses"
+    ]
+   ],
+   "added_seconds": 24.66
+  },
+  {
+   "id": "inv-000513",
+   "erroneous": false,
+   "details": [],
+   "clarity": "muddled",
+   "scan": "heavy",
+   "before": "flag",
+   "before_failures": [
+    "line_amount_mismatch"
+   ],
+   "after": "accept",
+   "resolved": true,
+   "printed_error": false,
+   "steps": [
+    [
+     "reread_amounts",
+     null,
+     "enlarged; OCR reads every value it uses"
+    ]
+   ],
+   "added_seconds": 64.42
+  },
+  {
+   "id": "inv-000524",
+   "erroneous": false,
+   "details": [],
+   "clarity": "clean",
+   "scan": "none",
+   "before": "review",
+   "before_failures": [],
+   "after": "accept",
+   "resolved": true,
+   "printed_error": false,
+   "steps": [
+    [
+     "reread_field",
+     "subtotal_cents",
+     "OCR re-read the labelled row, enlarged"
+    ],
+    [
+     "reread_field",
+     "total_cents",
+     "OCR re-read the labelled row, enlarged"
+    ],
+    [
+     "reread_amounts",
+     null,
+     "enlarged; OCR reads every value it uses"
+    ]
+   ],
+   "added_seconds": 21.64
+  },
+  {
+   "id": "inv-000525",
+   "erroneous": false,
+   "details": [],
+   "clarity": "muddled",
+   "scan": "light",
+   "before": "flag",
+   "before_failures": [
+    "tax_mismatch"
+   ],
+   "after": "flag",
+   "resolved": false,
+   "printed_error": false,
+   "steps": [
+    [
+     "reread_amounts",
+     null,
+     "enlarged; OCR reads every value it uses"
+    ]
+   ],
+   "added_seconds": 58.02
+  },
+  {
+   "id": "inv-000542",
+   "erroneous": true,
+   "details": [
+    "tax_mismatch"
+   ],
+   "clarity": "typical",
+   "scan": "light",
+   "before": "flag",
+   "before_failures": [
+    "tax_mismatch"
+   ],
+   "after": "flag",
+   "resolved": false,
+   "printed_error": false,
+   "steps": [
+    [
+     "vendor_lookup",
+     "vendor_name",
+     "no single known vendor printed on the page matches the reading"
+    ],
+    [
+     "reread_field",
+     "vendor_name",
+     "OCR re-read the whole page, enlarged"
+    ],
+    [
+     "reread_amounts",
+     null,
+     "enlarged; OCR reads every value it uses"
+    ]
+   ],
+   "added_seconds": 18.27
+  },
+  {
+   "id": "inv-000543",
+   "erroneous": false,
+   "details": [],
+   "clarity": "muddled",
+   "scan": "heavy",
+   "before": "flag",
+   "before_failures": [
+    "line_amount_mismatch"
+   ],
+   "after": "flag",
+   "resolved": false,
+   "printed_error": false,
+   "steps": [
+    [
+     "reread_field",
+     "subtotal_cents",
+     "the enlarged re-read found no text"
+    ],
+    [
+     "reread_amounts",
+     null,
+     "OCR does not read every amount the second reading uses"
+    ]
+   ],
+   "added_seconds": 109.99
+  },
+  {
+   "id": "inv-000556",
+   "erroneous": true,
+   "details": [
+    "line_sum_mismatch"
+   ],
+   "clarity": "muddled",
+   "scan": "light",
+   "before": "flag",
+   "before_failures": [
+    "line_sum_mismatch"
+   ],
+   "after": "flag",
+   "resolved": false,
+   "printed_error": true,
+   "steps": [
+    [
+     "reread_amounts",
+     null,
+     "enlarged; OCR reads every value it uses"
+    ]
+   ],
+   "added_seconds": 13.87
+  },
+  {
+   "id": "inv-000558",
+   "erroneous": false,
+   "details": [],
+   "clarity": "muddled",
+   "scan": "none",
+   "before": "review",
+   "before_failures": [],
+   "after": "accept",
+   "resolved": true,
+   "printed_error": false,
+   "steps": [
+    [
+     "reread_amounts",
+     null,
+     "enlarged; OCR reads every value it uses"
+    ]
+   ],
+   "added_seconds": 100.43
+  },
+  {
+   "id": "inv-000575",
+   "erroneous": true,
+   "details": [
+    "total_mismatch"
+   ],
+   "clarity": "clean",
+   "scan": "none",
+   "before": "flag",
+   "before_failures": [
+    "total_mismatch"
+   ],
+   "after": "flag",
+   "resolved": false,
+   "printed_error": true,
+   "steps": [
+    [
+     "reread_amounts",
+     null,
+     "enlarged; OCR reads every value it uses"
+    ]
+   ],
+   "added_seconds": 17.55
+  },
+  {
+   "id": "inv-000581",
+   "erroneous": true,
+   "details": [
+    "tax_mismatch"
+   ],
+   "clarity": "muddled",
+   "scan": "light",
+   "before": "flag",
+   "before_failures": [
+    "tax_mismatch"
+   ],
+   "after": "flag",
+   "resolved": false,
+   "printed_error": false,
+   "steps": [
+    [
+     "reread_amounts",
+     null,
+     "enlarged; OCR reads every value it uses"
+    ]
+   ],
+   "added_seconds": 115.07
+  },
+  {
+   "id": "inv-000599",
+   "erroneous": true,
+   "details": [
+    "missing_vendor"
+   ],
+   "clarity": "clean",
+   "scan": "light",
+   "before": "review",
+   "before_failures": [],
+   "after": "review",
+   "resolved": false,
+   "printed_error": false,
+   "steps": [
+    [
+     "vendor_lookup",
+     "vendor_name",
+     "no single known vendor printed on the page matches the reading"
+    ],
+    [
+     "reread_field",
+     "vendor_name",
+     "OCR re-read the whole page, enlarged"
+    ]
+   ],
+   "added_seconds": 0.96
+  },
+  {
+   "id": "inv-000619",
+   "erroneous": true,
+   "details": [
+    "issue_in_future"
+   ],
+   "clarity": "muddled",
+   "scan": "none",
+   "before": "review",
+   "before_failures": [],
+   "after": "review",
+   "resolved": false,
+   "printed_error": false,
+   "steps": [
+    [
+     "reread_amounts",
+     null,
+     "OCR reads an amount in the block that the second reading leaves out"
+    ]
+   ],
+   "added_seconds": 117.18
+  },
+  {
+   "id": "inv-000627",
+   "erroneous": true,
+   "details": [
+    "line_sum_mismatch"
+   ],
+   "clarity": "clean",
+   "scan": "heavy",
+   "before": "flag",
+   "before_failures": [
+    "line_sum_mismatch"
+   ],
+   "after": "flag",
+   "resolved": false,
+   "printed_error": true,
+   "steps": [
+    [
+     "reread_amounts",
+     null,
+     "enlarged; OCR reads every value it uses"
+    ]
+   ],
+   "added_seconds": 5.18
+  },
+  {
+   "id": "inv-000631",
+   "erroneous": true,
+   "details": [
+    "tax_mismatch"
+   ],
+   "clarity": "muddled",
+   "scan": "light",
+   "before": "flag",
+   "before_failures": [
+    "tax_mismatch"
+   ],
+   "after": "flag",
+   "resolved": false,
+   "printed_error": false,
+   "steps": [
+    [
+     "reread_amounts",
+     null,
+     "enlarged; OCR reads every value it uses"
+    ]
+   ],
+   "added_seconds": 129.87
+  },
+  {
+   "id": "inv-000632",
+   "erroneous": true,
+   "details": [
+    "line_amount_mismatch"
+   ],
+   "clarity": "muddled",
+   "scan": "heavy",
+   "before": "flag",
+   "before_failures": [
+    "line_amount_mismatch"
+   ],
+   "after": "flag",
+   "resolved": false,
+   "printed_error": true,
+   "steps": [
+    [
+     "reread_amounts",
+     null,
+     "enlarged; OCR reads every value it uses"
+    ]
+   ],
+   "added_seconds": 152.84
+  },
+  {
+   "id": "inv-000652",
+   "erroneous": false,
+   "details": [],
+   "clarity": "muddled",
+   "scan": "light",
+   "before": "flag",
+   "before_failures": [
+    "tax_mismatch"
+   ],
+   "after": "flag",
+   "resolved": false,
+   "printed_error": false,
+   "steps": [
+    [
+     "reread_amounts",
+     null,
+     "enlarged; OCR reads every value it uses"
+    ]
+   ],
+   "added_seconds": 117.1
+  },
+  {
+   "id": "inv-000655",
+   "erroneous": false,
+   "details": [],
+   "clarity": "muddled",
+   "scan": "heavy",
+   "before": "flag",
+   "before_failures": [
+    "tax_mismatch"
+   ],
+   "after": "flag",
+   "resolved": false,
+   "printed_error": false,
+   "steps": [
+    [
+     "reread_amounts",
+     null,
+     "enlarged; OCR reads every value it uses"
+    ]
+   ],
+   "added_seconds": 146.37
+  },
+  {
+   "id": "inv-000665",
+   "erroneous": true,
+   "details": [
+    "tax_mismatch"
+   ],
+   "clarity": "muddled",
+   "scan": "none",
+   "before": "flag",
+   "before_failures": [
+    "tax_mismatch"
+   ],
+   "after": "flag",
+   "resolved": false,
+   "printed_error": false,
+   "steps": [
+    [
+     "reread_amounts",
+     null,
+     "enlarged; OCR reads every value it uses"
+    ]
+   ],
+   "added_seconds": 40.06
+  },
+  {
+   "id": "inv-000702",
+   "erroneous": true,
+   "details": [
+    "tax_mismatch"
+   ],
+   "clarity": "clean",
+   "scan": "none",
+   "before": "flag",
+   "before_failures": [
+    "tax_mismatch"
+   ],
+   "after": "flag",
+   "resolved": false,
+   "printed_error": false,
+   "steps": [
+    [
+     "reread_amounts",
+     null,
+     "enlarged; OCR reads every value it uses"
+    ]
+   ],
+   "added_seconds": 38.91
+  },
+  {
+   "id": "inv-000706",
+   "erroneous": false,
+   "details": [],
+   "clarity": "muddled",
+   "scan": "none",
+   "before": "review",
+   "before_failures": [],
+   "after": "accept",
+   "resolved": true,
+   "printed_error": false,
+   "steps": [
+    [
+     "reread_field",
+     "invoice_number",
+     "OCR re-read the whole page, enlarged"
+    ]
+   ],
+   "added_seconds": 1.22
+  },
+  {
+   "id": "inv-000723",
+   "erroneous": true,
+   "details": [
+    "line_amount_mismatch"
+   ],
+   "clarity": "clean",
+   "scan": "none",
+   "before": "flag",
+   "before_failures": [
+    "line_amount_mismatch"
+   ],
+   "after": "flag",
+   "resolved": false,
+   "printed_error": true,
+   "steps": [
+    [
+     "reread_amounts",
+     null,
+     "enlarged; OCR reads every value it uses"
+    ]
+   ],
+   "added_seconds": 40.17
+  },
+  {
+   "id": "inv-000755",
+   "erroneous": true,
+   "details": [
+    "missing_vendor"
+   ],
+   "clarity": "clean",
+   "scan": "light",
+   "before": "review",
+   "before_failures": [],
+   "after": "review",
+   "resolved": false,
+   "printed_error": false,
+   "steps": [
+    [
+     "vendor_lookup",
+     "vendor_name",
+     "no single known vendor printed on the page matches the reading"
+    ],
+    [
+     "reread_field",
+     "vendor_name",
+     "OCR re-read the whole page, enlarged"
+    ]
+   ],
+   "added_seconds": 0.9
+  },
+  {
+   "id": "inv-000772",
+   "erroneous": false,
+   "details": [],
+   "clarity": "muddled",
+   "scan": "light",
+   "before": "flag",
+   "before_failures": [
+    "total_mismatch"
+   ],
+   "after": "accept",
+   "resolved": true,
+   "printed_error": false,
+   "steps": [
+    [
+     "reread_amounts",
+     null,
+     "enlarged; OCR reads every value it uses"
+    ]
+   ],
+   "added_seconds": 44.66
+  },
+  {
+   "id": "inv-000773",
+   "erroneous": true,
+   "details": [
+    "tax_mismatch"
+   ],
+   "clarity": "clean",
+   "scan": "heavy",
+   "before": "flag",
+   "before_failures": [
+    "tax_mismatch"
+   ],
+   "after": "flag",
+   "resolved": false,
+   "printed_error": false,
+   "steps": [
+    [
+     "reread_amounts",
+     null,
+     "OCR does not read every amount the second reading uses"
+    ],
+    [
+     "reread_field",
+     "subtotal_cents",
+     "OCR re-read the labelled row, enlarged"
+    ]
+   ],
+   "added_seconds": 39.53
+  },
+  {
+   "id": "inv-000786",
+   "erroneous": true,
+   "details": [
+    "line_sum_mismatch"
+   ],
+   "clarity": "muddled",
+   "scan": "none",
+   "before": "flag",
+   "before_failures": [
+    "line_sum_mismatch"
+   ],
+   "after": "flag",
+   "resolved": false,
+   "printed_error": true,
+   "steps": [
+    [
+     "reread_amounts",
+     null,
+     "enlarged; OCR reads every value it uses"
+    ]
+   ],
+   "added_seconds": 47.85
+  },
+  {
+   "id": "inv-000821",
+   "erroneous": true,
+   "details": [
+    "line_amount_mismatch"
+   ],
+   "clarity": "clean",
+   "scan": "none",
+   "before": "flag",
+   "before_failures": [
+    "line_amount_mismatch"
+   ],
+   "after": "flag",
+   "resolved": false,
+   "printed_error": true,
+   "steps": [
+    [
+     "reread_amounts",
+     null,
+     "enlarged; OCR reads every value it uses"
+    ]
+   ],
+   "added_seconds": 38.79
+  },
+  {
+   "id": "inv-000827",
+   "erroneous": false,
+   "details": [],
+   "clarity": "typical",
+   "scan": "none",
+   "before": "flag",
+   "before_failures": [
+    "tax_mismatch"
+   ],
+   "after": "flag",
+   "resolved": false,
+   "printed_error": false,
+   "steps": [
+    [
+     "reread_amounts",
+     null,
+     "enlarged; OCR reads every value it uses"
+    ]
+   ],
+   "added_seconds": 43.06
+  },
+  {
+   "id": "inv-000836",
+   "erroneous": false,
+   "details": [],
+   "clarity": "muddled",
+   "scan": "none",
+   "before": "review",
+   "before_failures": [],
+   "after": "review",
+   "resolved": false,
+   "printed_error": false,
+   "steps": [
+    [
+     "reread_field",
+     "issue_date",
+     "OCR re-read the labelled row, enlarged"
+    ]
+   ],
+   "added_seconds": 0.4
+  },
+  {
+   "id": "inv-000838",
+   "erroneous": false,
+   "details": [],
+   "clarity": "muddled",
+   "scan": "heavy",
+   "before": "flag",
+   "before_failures": [
+    "tax_mismatch",
+    "total_mismatch"
+   ],
+   "after": "flag",
+   "resolved": false,
+   "printed_error": false,
+   "steps": [
+    [
+     "reread_amounts",
+     null,
+     "OCR reads an amount in the block that the second reading leaves out"
+    ]
+   ],
+   "added_seconds": 87.77
+  },
+  {
+   "id": "inv-000856",
+   "erroneous": false,
+   "details": [],
+   "clarity": "muddled",
+   "scan": "light",
+   "before": "review",
+   "before_failures": [],
+   "after": "accept",
+   "resolved": true,
+   "printed_error": false,
+   "steps": [
+    [
+     "vendor_lookup",
+     "vendor_name",
+     "known vendor printed on the page: Bluewren Courier Co."
+    ]
+   ],
+   "added_seconds": 0.0
+  },
+  {
+   "id": "inv-000860",
+   "erroneous": true,
+   "details": [
+    "total_mismatch"
+   ],
+   "clarity": "clean",
+   "scan": "light",
+   "before": "flag",
+   "before_failures": [
+    "total_mismatch"
+   ],
+   "after": "flag",
+   "resolved": false,
+   "printed_error": true,
+   "steps": [
+    [
+     "reread_amounts",
+     null,
+     "enlarged; OCR reads every value it uses"
+    ]
+   ],
+   "added_seconds": 57.73
+  },
+  {
+   "id": "inv-000865",
+   "erroneous": false,
+   "details": [],
+   "clarity": "typical",
+   "scan": "heavy",
+   "before": "review",
+   "before_failures": [],
+   "after": "review",
+   "resolved": false,
+   "printed_error": false,
+   "steps": [
+    [
+     "reread_field",
+     "subtotal_cents",
+     "OCR re-read the labelled row, enlarged"
+    ],
+    [
+     "reread_amounts",
+     null,
+     "OCR does not read every amount the second reading uses"
+    ]
+   ],
+   "added_seconds": 50.58
+  },
+  {
+   "id": "inv-000888",
+   "erroneous": true,
+   "details": [
+    "total_mismatch"
+   ],
+   "clarity": "muddled",
+   "scan": "heavy",
+   "before": "flag",
+   "before_failures": [
+    "total_mismatch"
+   ],
+   "after": "flag",
+   "resolved": false,
+   "printed_error": true,
+   "steps": [
+    [
+     "reread_amounts",
+     null,
+     "enlarged; OCR reads every value it uses"
+    ]
+   ],
+   "added_seconds": 73.05
+  },
+  {
+   "id": "inv-000895",
+   "erroneous": true,
+   "details": [
+    "line_amount_mismatch"
+   ],
+   "clarity": "muddled",
+   "scan": "light",
+   "before": "flag",
+   "before_failures": [
+    "line_amount_mismatch",
+    "total_mismatch"
+   ],
+   "after": "flag",
+   "resolved": false,
+   "printed_error": true,
+   "steps": [
+    [
+     "reread_amounts",
+     null,
+     "enlarged; OCR reads every value it uses"
+    ]
+   ],
+   "added_seconds": 62.94
+  },
+  {
+   "id": "inv-000925",
+   "erroneous": false,
+   "details": [],
+   "clarity": "muddled",
+   "scan": "none",
+   "before": "review",
+   "before_failures": [],
+   "after": "accept",
+   "resolved": true,
+   "printed_error": false,
+   "steps": [
+    [
+     "reread_amounts",
+     null,
+     "enlarged; OCR reads every value it uses"
+    ]
+   ],
+   "added_seconds": 82.73
+  },
+  {
+   "id": "inv-000928",
+   "erroneous": true,
+   "details": [
+    "total_mismatch"
+   ],
+   "clarity": "clean",
+   "scan": "none",
+   "before": "flag",
+   "before_failures": [
+    "total_mismatch"
+   ],
+   "after": "flag",
+   "resolved": false,
+   "printed_error": true,
+   "steps": [
+    [
+     "reread_amounts",
+     null,
+     "enlarged; OCR reads every value it uses"
+    ]
+   ],
+   "added_seconds": 49.33
+  },
+  {
+   "id": "inv-000941",
+   "erroneous": false,
+   "details": [],
+   "clarity": "muddled",
+   "scan": "none",
+   "before": "flag",
+   "before_failures": [
+    "tax_mismatch"
+   ],
+   "after": "flag",
+   "resolved": false,
+   "printed_error": false,
+   "steps": [
+    [
+     "reread_amounts",
+     null,
+     "enlarged; OCR reads every value it uses"
+    ]
+   ],
+   "added_seconds": 79.82
+  },
+  {
+   "id": "inv-000942",
+   "erroneous": true,
+   "details": [
+    "total_mismatch"
+   ],
+   "clarity": "typical",
+   "scan": "none",
+   "before": "flag",
+   "before_failures": [
+    "total_mismatch"
+   ],
+   "after": "flag",
+   "resolved": false,
+   "printed_error": true,
+   "steps": [
+    [
+     "reread_amounts",
+     null,
+     "enlarged; OCR reads every value it uses"
+    ]
+   ],
+   "added_seconds": 67.19
+  },
+  {
+   "id": "inv-000953",
+   "erroneous": false,
+   "details": [],
+   "clarity": "typical",
+   "scan": "heavy",
+   "before": "review",
+   "before_failures": [],
+   "after": "accept",
+   "resolved": true,
+   "printed_error": false,
+   "steps": [
+    [
+     "reread_field",
+     "subtotal_cents",
+     "OCR re-read the whole page, enlarged"
+    ]
+   ],
+   "added_seconds": 1.12
+  },
+  {
+   "id": "inv-000963",
+   "erroneous": true,
+   "details": [
+    "line_amount_mismatch"
+   ],
+   "clarity": "typical",
+   "scan": "none",
+   "before": "flag",
+   "before_failures": [
+    "line_amount_mismatch"
+   ],
+   "after": "flag",
+   "resolved": false,
+   "printed_error": true,
+   "steps": [
+    [
+     "reread_amounts",
+     null,
+     "enlarged; OCR reads every value it uses"
+    ]
+   ],
+   "added_seconds": 61.09
+  },
+  {
+   "id": "inv-000967",
+   "erroneous": true,
+   "details": [
+    "line_sum_mismatch"
+   ],
+   "clarity": "muddled",
+   "scan": "heavy",
+   "before": "flag",
+   "before_failures": [
+    "line_sum_mismatch"
+   ],
+   "after": "flag",
+   "resolved": false,
+   "printed_error": true,
+   "steps": [
+    [
+     "reread_amounts",
+     null,
+     "enlarged; OCR reads every value it uses"
+    ]
+   ],
+   "added_seconds": 83.44
+  },
+  {
+   "id": "inv-000980",
+   "erroneous": false,
+   "details": [],
+   "clarity": "muddled",
+   "scan": "none",
+   "before": "review",
+   "before_failures": [],
+   "after": "accept",
+   "resolved": true,
+   "printed_error": false,
+   "steps": [
+    [
+     "reread_amounts",
+     null,
+     "enlarged; OCR reads every value it uses"
+    ]
+   ],
+   "added_seconds": 48.67
+  },
+  {
+   "id": "inv-000981",
+   "erroneous": false,
+   "details": [],
+   "clarity": "muddled",
+   "scan": "light",
+   "before": "flag",
+   "before_failures": [
+    "line_sum_mismatch",
+    "tax_mismatch"
+   ],
+   "after": "accept",
+   "resolved": true,
+   "printed_error": false,
+   "steps": [
+    [
+     "reread_amounts",
+     null,
+     "enlarged; OCR reads every value it uses"
+    ]
+   ],
+   "added_seconds": 65.06
+  }
+ ]
+}

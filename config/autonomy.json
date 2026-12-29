@@ -1,0 +1,21 @@
+{
+  "reviewers": ["local-reviewer"],
+  "tools": {
+    "record_label": { "tier": 1 },
+    "recover_reading": { "tier": 1 },
+    "return_to_vendor": { "tier": 1 },
+    "auto_approve_clean": {
+      "tier": 2,
+      "graduation": {
+        "min_reviewed": 50,
+        "min_approval_precision": 0.98,
+        "min_seeded": 10,
+        "min_seeded_catch_rate": 1.0
+      }
+    },
+    "approve_for_payment": { "tier": 3 },
+    "resolve_history_flag": { "tier": 3 },
+    "approve_large_payment": { "tier": 3 },
+    "override_duplicate_flag": { "tier": 3 }
+  }
+}

@@ -1,0 +1,954 @@
+[
+  {
+    "model": "qwen3-vl:4b-instruct",
+    "load_seconds": 3.287447399983648,
+    "ollama_ps": "NAME                       ID              SIZE      PROCESSOR    CONTEXT    RUNNER      UNTIL              \nqwen3-vl:4b-instruct       84f7ed8042fa    3.6 GB    100% GPU     4096       llamacpp    4 minutes from now    \nqwen3:4b                   359d7dd4bcda    3.2 GB    100% GPU     4096       llamacpp    3 minutes from now    \nnomic-embed-text:latest    0a109f422b47    336 MB    100% GPU     2048       llamacpp    2 minutes from now    \n",
+    "pages": 18,
+    "errors": 0,
+    "median_seconds": 2.146075500000734,
+    "max_seconds": 2.2544271999795455,
+    "exact": 0.9444444444444444,
+    "by_field": {
+      "vendor_name": 1.0,
+      "vendor_tax_id": 0.7222222222222222,
+      "invoice_number": 0.9444444444444444,
+      "issue_date": 0.9444444444444444,
+      "due_date": 1.0,
+      "subtotal_cents": 1.0,
+      "total_cents": 1.0
+    },
+    "by_clarity": {
+      "clean": 0.9047619047619048,
+      "typical": 0.9761904761904762,
+      "muddled": 0.9523809523809523
+    },
+    "records": [
+      {
+        "page": "inv-000123",
+        "clarity": "clean",
+        "scan": "none",
+        "seconds": 1.0607524999941234,
+        "error": null,
+        "read": {
+          "vendor_name": "Larchmere Bookkeeping",
+          "vendor_tax_id": "00-1119235",
+          "invoice_number": "LB-07887",
+          "issue_date": "2026-02-18",
+          "due_date": "2026-03-05",
+          "subtotal": "$1,017.55",
+          "total": "$1,083.69"
+        },
+        "scores": {
+          "vendor_name": true,
+          "vendor_tax_id": true,
+          "invoice_number": true,
+          "issue_date": true,
+          "due_date": true,
+          "subtotal_cents": true,
+          "total_cents": true
+        }
+      },
+      {
+        "page": "inv-000142",
+        "clarity": "clean",
+        "scan": "none",
+        "seconds": 1.9725330999935977,
+        "error": null,
+        "read": {
+          "vendor_name": "Bluewren Courier Co.",
+          "vendor_tax_id": "oo-307967",
+          "invoice_number": "BWC08265",
+          "issue_date": "2026-02-25",
+          "due_date": "2026-03-12",
+          "subtotal": "$481.87",
+          "total": "$508.37"
+        },
+        "scores": {
+          "vendor_name": true,
+          "vendor_tax_id": false,
+          "invoice_number": true,
+          "issue_date": true,
+          "due_date": true,
+          "subtotal_cents": true,
+          "total_cents": true
+        }
+      },
+      {
+        "page": "inv-000314",
+        "clarity": "clean",
+        "scan": "light",
+        "seconds": 2.069145200017374,
+        "error": null,
+        "read": {
+          "vendor_name": "Cinderpath Web Studio",
+          "vendor_tax_id": "oo-3624087",
+          "invoice_number": "CWS08587",
+          "issue_date": "2026-04-29",
+          "due_date": "2026-05-29",
+          "subtotal": "$403.29",
+          "total": "$422.45"
+        },
+        "scores": {
+          "vendor_name": true,
+          "vendor_tax_id": false,
+          "invoice_number": true,
+          "issue_date": true,
+          "due_date": true,
+          "subtotal_cents": true,
+          "total_cents": true
+        }
+      },
+      {
+        "page": "inv-000567",
+        "clarity": "clean",
+        "scan": "light",
+        "seconds": 2.0760217999923043,
+        "error": null,
+        "read": {
+          "vendor_name": "Bramblewick Paper & Supply Co.",
+          "vendor_tax_id": "oo-0634884",
+          "invoice_number": "BW-02007",
+          "issue_date": "2026-07-30",
+          "due_date": "2026-08-29",
+          "subtotal": "$493.74",
+          "total": "$517.41"
+        },
+        "scores": {
+          "vendor_name": true,
+          "vendor_tax_id": false,
+          "invoice_number": true,
+          "issue_date": true,
+          "due_date": true,
+          "subtotal_cents": true,
+          "total_cents": true
+        }
+      },
+      {
+        "page": "inv-000002",
+        "clarity": "clean",
+        "scan": "heavy",
+        "seconds": 2.1522750000003725,
+        "error": null,
+        "read": {
+          "vendor_name": "Fernhollow Print Works",
+          "vendor_tax_id": "oo-3853346",
+          "invoice_number": "FPW08109",
+          "issue_date": "2026-01-05",
+          "due_date": "2026-02-04",
+          "subtotal": "$2,306.16",
+          "total": "$2,444.53"
+        },
+        "scores": {
+          "vendor_name": true,
+          "vendor_tax_id": false,
+          "invoice_number": true,
+          "issue_date": true,
+          "due_date": true,
+          "subtotal_cents": true,
+          "total_cents": true
+        }
+      },
+      {
+        "page": "inv-000075",
+        "clarity": "clean",
+        "scan": "heavy",
+        "seconds": 2.1944328999961726,
+        "error": null,
+        "read": {
+          "vendor_name": "Quillmore Office Goods",
+          "vendor_tax_id": "00-9035817",
+          "invoice_number": "QOG05657",
+          "issue_date": "2026-02-01",
+          "due_date": "2026-03-03",
+          "subtotal": "54.72",
+          "total": "57.69"
+        },
+        "scores": {
+          "vendor_name": true,
+          "vendor_tax_id": true,
+          "invoice_number": true,
+          "issue_date": true,
+          "due_date": true,
+          "subtotal_cents": true,
+          "total_cents": true
+        }
+      },
+      {
+        "page": "inv-000211",
+        "clarity": "typical",
+        "scan": "none",
+        "seconds": 1.9906696999969427,
+        "error": null,
+        "read": {
+          "vendor_name": "Tinderbox Hardware Supply",
+          "vendor_tax_id": "00-0794674",
+          "invoice_number": null,
+          "issue_date": "2026-03-22",
+          "due_date": "2026-04-06",
+          "subtotal": "$2,613.16",
+          "total": "$2,769.95"
+        },
+        "scores": {
+          "vendor_name": true,
+          "vendor_tax_id": true,
+          "invoice_number": true,
+          "issue_date": true,
+          "due_date": true,
+          "subtotal_cents": true,
+          "total_cents": true
+        }
+      },
+      {
+        "page": "inv-000264",
+        "clarity": "typical",
+        "scan": "none",
+        "seconds": 2.146075500000734,
+        "error": null,
+        "read": {
+          "vendor_name": "Oakhaven Facilities Maintenance",
+          "vendor_tax_id": "00-7366759",
+          "invoice_number": "OFM-06268",
+          "issue_date": "2026-04-11",
+          "due_date": "2026-05-11",
+          "subtotal": "USD 2,902.53",
+          "total": "USD 3,130.71"
+        },
+        "scores": {
+          "vendor_name": true,
+          "vendor_tax_id": true,
+          "invoice_number": true,
+          "issue_date": true,
+          "due_date": true,
+          "subtotal_cents": true,
+          "total_cents": true
+        }
+      },
+      {
+        "page": "inv-000049",
+        "clarity": "typical",
+        "scan": "light",
+        "seconds": 2.2334081000008155,
+        "error": null,
+        "read": {
+          "vendor_name": "Cinderpath Web Studio",
+          "vendor_tax_id": "00-3624087",
+          "invoice_number": "CWS08522",
+          "issue_date": "2026-01-22",
+          "due_date": "2026-02-21",
+          "subtotal": "$3,325.51",
+          "total": "$3,493.47"
+        },
+        "scores": {
+          "vendor_name": true,
+          "vendor_tax_id": true,
+          "invoice_number": true,
+          "issue_date": true,
+          "due_date": true,
+          "subtotal_cents": true,
+          "total_cents": true
+        }
+      },
+      {
+        "page": "inv-000070",
+        "clarity": "typical",
+        "scan": "light",
+        "seconds": 2.1367872999981046,
+        "error": null,
+        "read": {
+          "vendor_name": "Tinderbox Hardware Supply",
+          "vendor_tax_id": "00-0794674",
+          "invoice_number": "TBX-08527",
+          "issue_date": "2026-01-30",
+          "due_date": "2026-02-14",
+          "subtotal": "$1,202.22",
+          "total": "$1,274.85"
+        },
+        "scores": {
+          "vendor_name": true,
+          "vendor_tax_id": true,
+          "invoice_number": true,
+          "issue_date": true,
+          "due_date": true,
+          "subtotal_cents": true,
+          "total_cents": true
+        }
+      },
+      {
+        "page": "inv-000012",
+        "clarity": "typical",
+        "scan": "heavy",
+        "seconds": 2.194710700016003,
+        "error": null,
+        "read": {
+          "vendor_name": "Copperline Electronics Depot",
+          "vendor_tax_id": "00-4567876",
+          "invoice_number": "CED-05217",
+          "issue_date": "2026-09-01",
+          "due_date": "2026-02-23",
+          "subtotal": "USD 1,635.52",
+          "total": "USD 1,760.46"
+        },
+        "scores": {
+          "vendor_name": true,
+          "vendor_tax_id": true,
+          "invoice_number": true,
+          "issue_date": false,
+          "due_date": true,
+          "subtotal_cents": true,
+          "total_cents": true
+        }
+      },
+      {
+        "page": "inv-000380",
+        "clarity": "typical",
+        "scan": "heavy",
+        "seconds": 2.1928492999868467,
+        "error": null,
+        "read": {
+          "vendor_name": "Saltmarsh Packaging Co.",
+          "vendor_tax_id": "00-26628411",
+          "invoice_number": "SPC03583",
+          "issue_date": "2026-05-23",
+          "due_date": "2026-06-22",
+          "subtotal": "USD 2,317.09",
+          "total": "USD 2,508.09"
+        },
+        "scores": {
+          "vendor_name": true,
+          "vendor_tax_id": true,
+          "invoice_number": true,
+          "issue_date": true,
+          "due_date": true,
+          "subtotal_cents": true,
+          "total_cents": true
+        }
+      },
+      {
+        "page": "inv-000087",
+        "clarity": "muddled",
+        "scan": "none",
+        "seconds": 2.0188341999892145,
+        "error": null,
+        "read": {
+          "vendor_name": "Bramblewick Paper & Supply Co.",
+          "vendor_tax_id": "00-0634884",
+          "invoice_number": "BW-01899",
+          "issue_date": "2026-02-05",
+          "due_date": "2026-03-07",
+          "subtotal": "-681.89",
+          "total": "-724.50"
+        },
+        "scores": {
+          "vendor_name": true,
+          "vendor_tax_id": true,
+          "invoice_number": true,
+          "issue_date": true,
+          "due_date": true,
+          "subtotal_cents": true,
+          "total_cents": true
+        }
+      },
+      {
+        "page": "inv-000157",
+        "clarity": "muddled",
+        "scan": "none",
+        "seconds": 2.140840699983528,
+        "error": null,
+        "read": {
+          "vendor_name": "Ninefold IT Support",
+          "vendor_tax_id": "00-5488175",
+          "invoice_number": "NF01127",
+          "issue_date": "2026-03-03",
+          "due_date": "2026-04-02",
+          "subtotal": "USD 3,473.13",
+          "total": "USD 3,464.45"
+        },
+        "scores": {
+          "vendor_name": true,
+          "vendor_tax_id": true,
+          "invoice_number": true,
+          "issue_date": true,
+          "due_date": true,
+          "subtotal_cents": true,
+          "total_cents": true
+        }
+      },
+      {
+        "page": "inv-000023",
+        "clarity": "muddled",
+        "scan": "light",
+        "seconds": 2.167679700010922,
+        "error": null,
+        "read": {
+          "vendor_name": "Saltmarsh Packaging Co.",
+          "vendor_tax_id": "EIN 00-2662841",
+          "invoice_number": "Ref. SPC03502",
+          "issue_date": "2026-01-13",
+          "due_date": "2026-01-12",
+          "subtotal": "2,078.79",
+          "total": "2,224.31"
+        },
+        "scores": {
+          "vendor_name": true,
+          "vendor_tax_id": false,
+          "invoice_number": false,
+          "issue_date": true,
+          "due_date": true,
+          "subtotal_cents": true,
+          "total_cents": true
+        }
+      },
+      {
+        "page": "inv-000210",
+        "clarity": "muddled",
+        "scan": "light",
+        "seconds": 2.0331712999904994,
+        "error": null,
+        "read": {
+          "vendor_name": "Marrowfield Supply Group",
+          "vendor_tax_id": "00-7959330",
+          "invoice_number": "MSG-04067",
+          "issue_date": "2026-03-22",
+          "due_date": "2026-04-21",
+          "subtotal": "$769.90",
+          "total": "$816.10"
+        },
+        "scores": {
+          "vendor_name": true,
+          "vendor_tax_id": true,
+          "invoice_number": true,
+          "issue_date": true,
+          "due_date": true,
+          "subtotal_cents": true,
+          "total_cents": true
+        }
+      },
+      {
+        "page": "inv-000129",
+        "clarity": "muddled",
+        "scan": "heavy",
+        "seconds": 2.209152199997334,
+        "error": null,
+        "read": {
+          "vendor_name": "Copperline Electronics Depot",
+          "vendor_tax_id": "00-4567876",
+          "invoice_number": "CED-05246",
+          "issue_date": "2026-02-20",
+          "due_date": "2026-04-06",
+          "subtotal": "$4,709.79",
+          "total": "$5,005.46"
+        },
+        "scores": {
+          "vendor_name": true,
+          "vendor_tax_id": true,
+          "invoice_number": true,
+          "issue_date": true,
+          "due_date": true,
+          "subtotal_cents": true,
+          "total_cents": true
+        }
+      },
+      {
+        "page": "inv-000240",
+        "clarity": "muddled",
+        "scan": "heavy",
+        "seconds": 2.2544271999795455,
+        "error": null,
+        "read": {
+          "vendor_name": "Bramblewick Paper & Supply Co.",
+          "vendor_tax_id": "00-0634884",
+          "invoice_number": "BW-01947",
+          "issue_date": "2026-04-02",
+          "due_date": "2026-05-02",
+          "subtotal": "$2,475.12",
+          "total": "$2,540.56"
+        },
+        "scores": {
+          "vendor_name": true,
+          "vendor_tax_id": true,
+          "invoice_number": true,
+          "issue_date": true,
+          "due_date": true,
+          "subtotal_cents": true,
+          "total_cents": true
+        }
+      }
+    ]
+  },
+  {
+    "model": "qwen3-vl:8b-instruct",
+    "load_seconds": 20.609211300004972,
+    "ollama_ps": "NAME                       ID              SIZE      PROCESSOR          CONTEXT    RUNNER      UNTIL              \nqwen3-vl:8b-instruct       70e58e37beb1    6.3 GB    14%/86% CPU/GPU    4096       llamacpp    4 minutes from now    \nnomic-embed-text:latest    0a109f422b47    336 MB    100% GPU           2048       llamacpp    4 minutes from now    \n",
+    "pages": 18,
+    "errors": 0,
+    "median_seconds": 3.9137684000015724,
+    "max_seconds": 4.172245199995814,
+    "exact": 0.9761904761904762,
+    "by_field": {
+      "vendor_name": 1.0,
+      "vendor_tax_id": 1.0,
+      "invoice_number": 0.8888888888888888,
+      "issue_date": 0.9444444444444444,
+      "due_date": 1.0,
+      "subtotal_cents": 1.0,
+      "total_cents": 1.0
+    },
+    "by_clarity": {
+      "clean": 0.9761904761904762,
+      "typical": 0.9523809523809523,
+      "muddled": 1.0
+    },
+    "records": [
+      {
+        "page": "inv-000123",
+        "clarity": "clean",
+        "scan": "none",
+        "seconds": 2.204961599985836,
+        "error": null,
+        "read": {
+          "vendor_name": "Larchmere Bookkeeping",
+          "vendor_tax_id": "00-1119235",
+          "invoice_number": "LB-07887",
+          "issue_date": "2026-02-18",
+          "due_date": "2026-03-05",
+          "subtotal": "$1,017.55",
+          "total": "$1,083.69"
+        },
+        "scores": {
+          "vendor_name": true,
+          "vendor_tax_id": true,
+          "invoice_number": true,
+          "issue_date": true,
+          "due_date": true,
+          "subtotal_cents": true,
+          "total_cents": true
+        }
+      },
+      {
+        "page": "inv-000142",
+        "clarity": "clean",
+        "scan": "none",
+        "seconds": 3.825556699972367,
+        "error": null,
+        "read": {
+          "vendor_name": "Bluewren Courier Co.",
+          "vendor_tax_id": "00-307967",
+          "invoice_number": "BWC08265",
+          "issue_date": "2026-02-25",
+          "due_date": "2026-03-12",
+          "subtotal": "$481.87",
+          "total": "$508.37"
+        },
+        "scores": {
+          "vendor_name": true,
+          "vendor_tax_id": true,
+          "invoice_number": true,
+          "issue_date": true,
+          "due_date": true,
+          "subtotal_cents": true,
+          "total_cents": true
+        }
+      },
+      {
+        "page": "inv-000314",
+        "clarity": "clean",
+        "scan": "light",
+        "seconds": 3.870059599983506,
+        "error": null,
+        "read": {
+          "vendor_name": "Cinderpath Web Studio",
+          "vendor_tax_id": "00-3624087",
+          "invoice_number": "CWS08587",
+          "issue_date": "2026-04-29",
+          "due_date": "2026-05-29",
+          "subtotal": "$403.29",
+          "total": "$422.45"
+        },
+        "scores": {
+          "vendor_name": true,
+          "vendor_tax_id": true,
+          "invoice_number": true,
+          "issue_date": true,
+          "due_date": true,
+          "subtotal_cents": true,
+          "total_cents": true
+        }
+      },
+      {
+        "page": "inv-000567",
+        "clarity": "clean",
+        "scan": "light",
+        "seconds": 3.8904637999949045,
+        "error": null,
+        "read": {
+          "vendor_name": "Bramblewick Paper & Supply Co.",
+          "vendor_tax_id": "00-0634884",
+          "invoice_number": "BW-02007",
+          "issue_date": "2026-07-30",
+          "due_date": "2026-08-29",
+          "subtotal": "$493.74",
+          "total": "$517.41"
+        },
+        "scores": {
+          "vendor_name": true,
+          "vendor_tax_id": true,
+          "invoice_number": true,
+          "issue_date": true,
+          "due_date": true,
+          "subtotal_cents": true,
+          "total_cents": true
+        }
+      },
+      {
+        "page": "inv-000002",
+        "clarity": "clean",
+        "scan": "heavy",
+        "seconds": 3.9137684000015724,
+        "error": null,
+        "read": {
+          "vendor_name": "Fernhollow Print Works",
+          "vendor_tax_id": "00-3853346",
+          "invoice_number": "FPWo8109",
+          "issue_date": "2026-01-05",
+          "due_date": "2026-02-04",
+          "subtotal": "$2,306.16",
+          "total": "$2,444.53"
+        },
+        "scores": {
+          "vendor_name": true,
+          "vendor_tax_id": true,
+          "invoice_number": false,
+          "issue_date": true,
+          "due_date": true,
+          "subtotal_cents": true,
+          "total_cents": true
+        }
+      },
+      {
+        "page": "inv-000075",
+        "clarity": "clean",
+        "scan": "heavy",
+        "seconds": 3.932832100021187,
+        "error": null,
+        "read": {
+          "vendor_name": "Quillmore Office Goods",
+          "vendor_tax_id": "00-9035817",
+          "invoice_number": "QOG05657",
+          "issue_date": "2026-02-01",
+          "due_date": "2026-03-03",
+          "subtotal": "54.72",
+          "total": "57.69"
+        },
+        "scores": {
+          "vendor_name": true,
+          "vendor_tax_id": true,
+          "invoice_number": true,
+          "issue_date": true,
+          "due_date": true,
+          "subtotal_cents": true,
+          "total_cents": true
+        }
+      },
+      {
+        "page": "inv-000211",
+        "clarity": "typical",
+        "scan": "none",
+        "seconds": 3.704232599993702,
+        "error": null,
+        "read": {
+          "vendor_name": "Tinderbox Hardware Supply",
+          "vendor_tax_id": "00-0794674",
+          "invoice_number": null,
+          "issue_date": "2026-03-22",
+          "due_date": "2026-04-06",
+          "subtotal": "$2,613.16",
+          "total": "$2,769.95"
+        },
+        "scores": {
+          "vendor_name": true,
+          "vendor_tax_id": true,
+          "invoice_number": true,
+          "issue_date": true,
+          "due_date": true,
+          "subtotal_cents": true,
+          "total_cents": true
+        }
+      },
+      {
+        "page": "inv-000264",
+        "clarity": "typical",
+        "scan": "none",
+        "seconds": 3.874471299990546,
+        "error": null,
+        "read": {
+          "vendor_name": "Oakhaven Facilities Maintenance",
+          "vendor_tax_id": "00-7366759",
+          "invoice_number": "OFM-06268",
+          "issue_date": "2026-04-11",
+          "due_date": "2026-05-11",
+          "subtotal": "USD 2,902.53",
+          "total": "USD 3,130.71"
+        },
+        "scores": {
+          "vendor_name": true,
+          "vendor_tax_id": true,
+          "invoice_number": true,
+          "issue_date": true,
+          "due_date": true,
+          "subtotal_cents": true,
+          "total_cents": true
+        }
+      },
+      {
+        "page": "inv-000049",
+        "clarity": "typical",
+        "scan": "light",
+        "seconds": 3.941342399979476,
+        "error": null,
+        "read": {
+          "vendor_name": "Cinderpath Web Studio",
+          "vendor_tax_id": "00-3624087",
+          "invoice_number": "CWSO8522",
+          "issue_date": "2026-01-22",
+          "due_date": "2026-02-21",
+          "subtotal": "$3,325.51",
+          "total": "$3,493.47"
+        },
+        "scores": {
+          "vendor_name": true,
+          "vendor_tax_id": true,
+          "invoice_number": false,
+          "issue_date": true,
+          "due_date": true,
+          "subtotal_cents": true,
+          "total_cents": true
+        }
+      },
+      {
+        "page": "inv-000070",
+        "clarity": "typical",
+        "scan": "light",
+        "seconds": 4.072135000023991,
+        "error": null,
+        "read": {
+          "vendor_name": "Tinderbox Hardware Supply",
+          "vendor_tax_id": "00-0794674",
+          "invoice_number": "TBX-08527",
+          "issue_date": "2026-01-30",
+          "due_date": "2026-02-14",
+          "subtotal": "$1,202.22",
+          "total": "$1,274.85"
+        },
+        "scores": {
+          "vendor_name": true,
+          "vendor_tax_id": true,
+          "invoice_number": true,
+          "issue_date": true,
+          "due_date": true,
+          "subtotal_cents": true,
+          "total_cents": true
+        }
+      },
+      {
+        "page": "inv-000012",
+        "clarity": "typical",
+        "scan": "heavy",
+        "seconds": 4.147767100017518,
+        "error": null,
+        "read": {
+          "vendor_name": "Copperline Electronics Depot",
+          "vendor_tax_id": "00-4567876",
+          "invoice_number": "CED-05217",
+          "issue_date": "2026-09-01",
+          "due_date": "2026-02-23",
+          "subtotal": "USD 1,635.52",
+          "total": "USD 1,760.46"
+        },
+        "scores": {
+          "vendor_name": true,
+          "vendor_tax_id": true,
+          "invoice_number": true,
+          "issue_date": false,
+          "due_date": true,
+          "subtotal_cents": true,
+          "total_cents": true
+        }
+      },
+      {
+        "page": "inv-000380",
+        "clarity": "typical",
+        "scan": "heavy",
+        "seconds": 4.1412944000039715,
+        "error": null,
+        "read": {
+          "vendor_name": "Saltmarsh Packaging Co.",
+          "vendor_tax_id": "00-26628411",
+          "invoice_number": "SPC03583",
+          "issue_date": "2026-05-23",
+          "due_date": "2026-06-22",
+          "subtotal": "USD 2,317.09",
+          "total": "USD 2,508.09"
+        },
+        "scores": {
+          "vendor_name": true,
+          "vendor_tax_id": true,
+          "invoice_number": true,
+          "issue_date": true,
+          "due_date": true,
+          "subtotal_cents": true,
+          "total_cents": true
+        }
+      },
+      {
+        "page": "inv-000087",
+        "clarity": "muddled",
+        "scan": "none",
+        "seconds": 3.894756399997277,
+        "error": null,
+        "read": {
+          "vendor_name": "Bramblewick Paper & Supply Co.",
+          "vendor_tax_id": "00-0634884",
+          "invoice_number": "BW-01899",
+          "issue_date": "2026-02-05",
+          "due_date": "2026-03-07",
+          "subtotal": "-681.89",
+          "total": "-724.50"
+        },
+        "scores": {
+          "vendor_name": true,
+          "vendor_tax_id": true,
+          "invoice_number": true,
+          "issue_date": true,
+          "due_date": true,
+          "subtotal_cents": true,
+          "total_cents": true
+        }
+      },
+      {
+        "page": "inv-000157",
+        "clarity": "muddled",
+        "scan": "none",
+        "seconds": 3.8693846999958623,
+        "error": null,
+        "read": {
+          "vendor_name": "Ninefold IT Support",
+          "vendor_tax_id": "00-5488175",
+          "invoice_number": "NF01127",
+          "issue_date": "2026-03-03",
+          "due_date": "2026-04-02",
+          "subtotal": "USD 3,473.13",
+          "total": "USD 3,464.45"
+        },
+        "scores": {
+          "vendor_name": true,
+          "vendor_tax_id": true,
+          "invoice_number": true,
+          "issue_date": true,
+          "due_date": true,
+          "subtotal_cents": true,
+          "total_cents": true
+        }
+      },
+      {
+        "page": "inv-000023",
+        "clarity": "muddled",
+        "scan": "light",
+        "seconds": 3.9526127999997698,
+        "error": null,
+        "read": {
+          "vendor_name": "Saltmarsh Packaging Co.",
+          "vendor_tax_id": "00-2662841",
+          "invoice_number": "SPC03502",
+          "issue_date": "2026-01-13",
+          "due_date": "2026-01-12",
+          "subtotal": "2,078.79",
+          "total": "2,224.31"
+        },
+        "scores": {
+          "vendor_name": true,
+          "vendor_tax_id": true,
+          "invoice_number": true,
+          "issue_date": true,
+          "due_date": true,
+          "subtotal_cents": true,
+          "total_cents": true
+        }
+      },
+      {
+        "page": "inv-000210",
+        "clarity": "muddled",
+        "scan": "light",
+        "seconds": 3.8419161000056192,
+        "error": null,
+        "read": {
+          "vendor_name": "Marrowfield Supply Group",
+          "vendor_tax_id": "00-7959330",
+          "invoice_number": "MSG-04067",
+          "issue_date": "2026-03-22",
+          "due_date": "2026-04-21",
+          "subtotal": "$769.90",
+          "total": "$816.10"
+        },
+        "scores": {
+          "vendor_name": true,
+          "vendor_tax_id": true,
+          "invoice_number": true,
+          "issue_date": true,
+          "due_date": true,
+          "subtotal_cents": true,
+          "total_cents": true
+        }
+      },
+      {
+        "page": "inv-000129",
+        "clarity": "muddled",
+        "scan": "heavy",
+        "seconds": 4.127177100017434,
+        "error": null,
+        "read": {
+          "vendor_name": "Copperline Electronics Depot",
+          "vendor_tax_id": "00-4567876",
+          "invoice_number": "CED-05246",
+          "issue_date": "2026-02-20",
+          "due_date": "2026-04-06",
+          "subtotal": "$4,709.79",
+          "total": "$5,005.46"
+        },
+        "scores": {
+          "vendor_name": true,
+          "vendor_tax_id": true,
+          "invoice_number": true,
+          "issue_date": true,
+          "due_date": true,
+          "subtotal_cents": true,
+          "total_cents": true
+        }
+      },
+      {
+        "page": "inv-000240",
+        "clarity": "muddled",
+        "scan": "heavy",
+        "seconds": 4.172245199995814,
+        "error": null,
+        "read": {
+          "vendor_name": "Bramblewick Paper & Supply Co.",
+          "vendor_tax_id": "00-0634884",
+          "invoice_number": "BW-01947",
+          "issue_date": "2026-04-02",
+          "due_date": "2026-05-02",
+          "subtotal": "$2,475.12",
+          "total": "$2,540.56"
+        },
+        "scores": {
+          "vendor_name": true,
+          "vendor_tax_id": true,
+          "invoice_number": true,
+          "issue_date": true,
+          "due_date": true,
+          "subtotal_cents": true,
+          "total_cents": true
+        }
+      }
+    ]
+  }
+]

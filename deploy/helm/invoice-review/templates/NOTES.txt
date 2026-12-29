@@ -1,0 +1,4 @@
+The review screen: http://localhost:8080 (k3d maps the ingress to this machine only).
+Take in pages: copy them into the workbench, then run the intake in the API pod:
+  kubectl cp <page.png> deploy/review-api:/data/incoming/   (see docs/runbooks/k3d.md)
+  kubectl exec deploy/review-api -- invoice-review intake /data/incoming

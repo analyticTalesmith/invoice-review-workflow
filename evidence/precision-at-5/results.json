@@ -1,0 +1,162 @@
+{
+  "pages": 456,
+  "prevalence": 0.05,
+  "groups": {
+    "report set": {
+      "pages": 456,
+      "erroneous": 179,
+      "before": {
+        "rates": {
+          "bad_flag": 0.9664804469273743,
+          "good_flag": 0.07220216606498195,
+          "bad_person": 1.0,
+          "good_person": 0.1444043321299639,
+          "bad_accept": 0.0,
+          "good_accept": 0.855595667870036
+        },
+        "at_5_percent": {
+          "flag_precision": 0.4133222932353525,
+          "person_precision": 0.2671166827386693,
+          "clean_list_error_share": 0.0,
+          "to_person_per_1000": 187.1841155234657,
+          "false_flags_per_1000": 68.59205776173285
+        }
+      },
+      "after": {
+        "rates": {
+          "bad_flag": 0.9664804469273743,
+          "good_flag": 0.05054151624548736,
+          "bad_person": 1.0,
+          "good_person": 0.07581227436823104,
+          "bad_accept": 0.0,
+          "good_accept": 0.924187725631769
+        },
+        "at_5_percent": {
+          "flag_precision": 0.5016067409849794,
+          "person_precision": 0.4097633136094675,
+          "clean_list_error_share": 0.0,
+          "to_person_per_1000": 122.0216606498195,
+          "false_flags_per_1000": 48.014440433213
+        },
+        "intervals": {
+          "flag_precision": [
+            0.3932396580524713,
+            0.6561038675248941
+          ],
+          "person_precision": [
+            0.3238434163701068,
+            0.5313092979127135
+          ],
+          "clean_list_error_share": [
+            0.0,
+            0.0
+          ]
+        }
+      }
+    },
+    "seen layouts (test)": {
+      "pages": 128,
+      "erroneous": 58,
+      "before": {
+        "rates": {
+          "bad_flag": 0.9827586206896551,
+          "good_flag": 0.07142857142857142,
+          "bad_person": 1.0,
+          "good_person": 0.15714285714285714,
+          "bad_accept": 0.0,
+          "good_accept": 0.8428571428571429
+        },
+        "at_5_percent": {
+          "flag_precision": 0.42000000000000004,
+          "person_precision": 0.2508960573476703,
+          "clean_list_error_share": 0.0,
+          "to_person_per_1000": 199.28571428571428,
+          "false_flags_per_1000": 67.85714285714285
+        }
+      },
+      "after": {
+        "rates": {
+          "bad_flag": 0.9827586206896551,
+          "good_flag": 0.07142857142857142,
+          "bad_person": 1.0,
+          "good_person": 0.11428571428571428,
+          "bad_accept": 0.0,
+          "good_accept": 0.8857142857142857
+        },
+        "at_5_percent": {
+          "flag_precision": 0.42000000000000004,
+          "person_precision": 0.3153153153153153,
+          "clean_list_error_share": 0.0,
+          "to_person_per_1000": 158.57142857142858,
+          "false_flags_per_1000": 67.85714285714285
+        },
+        "intervals": {
+          "flag_precision": [
+            0.2723404255319149,
+            0.7732785602503912
+          ],
+          "person_precision": [
+            0.21086261980830673,
+            0.5476190476190477
+          ],
+          "clean_list_error_share": [
+            0.0,
+            0.0
+          ]
+        }
+      }
+    },
+    "unseen layouts (held out)": {
+      "pages": 328,
+      "erroneous": 121,
+      "before": {
+        "rates": {
+          "bad_flag": 0.9586776859504132,
+          "good_flag": 0.07246376811594203,
+          "bad_person": 1.0,
+          "good_person": 0.14009661835748793,
+          "bad_accept": 0.0,
+          "good_accept": 0.8599033816425121
+        },
+        "at_5_percent": {
+          "flag_precision": 0.4104825888507103,
+          "person_precision": 0.27308707124010556,
+          "clean_list_error_share": 0.0,
+          "to_person_per_1000": 183.0917874396135,
+          "false_flags_per_1000": 68.84057971014494
+        }
+      },
+      "after": {
+        "rates": {
+          "bad_flag": 0.9586776859504132,
+          "good_flag": 0.043478260869565216,
+          "bad_person": 1.0,
+          "good_person": 0.06280193236714976,
+          "bad_accept": 0.0,
+          "good_accept": 0.9371980676328503
+        },
+        "at_5_percent": {
+          "flag_precision": 0.5371451580430844,
+          "person_precision": 0.4559471365638767,
+          "clean_list_error_share": 0.0,
+          "to_person_per_1000": 109.66183574879226,
+          "false_flags_per_1000": 41.30434782608695
+        },
+        "intervals": {
+          "flag_precision": [
+            0.4018489214624803,
+            0.7292383292383292
+          ],
+          "person_precision": [
+            0.3542039355992845,
+            0.6189111747851004
+          ],
+          "clean_list_error_share": [
+            0.0,
+            0.0
+          ]
+        }
+      }
+    }
+  }
+}

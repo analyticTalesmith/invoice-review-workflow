@@ -1,0 +1,74 @@
+[project]
+name = "invoice-processing"
+version = "0.1.0"
+description = "A measured, modular agent project."
+requires-python = ">=3.14"
+license = "MIT"
+license-files = ["LICENSE"]
+dependencies = [
+    "Faker==40.69.0",
+    "fastapi>=0.168.0",
+    "instructor>=1.18.0",
+    "Jinja2==3.1.6",
+    "langgraph>=1.3.3",
+    "langgraph-checkpoint-sqlite>=3.2.0",
+    "onnxruntime==1.32.0",
+    "opentelemetry-api>=1.46.1",
+    "opentelemetry-exporter-otlp-proto-grpc>=1.46.1",
+    "opentelemetry-sdk>=1.46.1",
+    "Pillow==13.0.0",
+    "playwright==1.66.0",
+    "pydantic==2.14.4",
+    "rapidocr==3.10.1",
+    "uvicorn>=0.57.0",
+]
+
+[project.scripts]
+"invoice-processing" = "invoice_processing.bootstrap:main"
+"invoice-pilot" = "invoice_processing.cli:main"
+"invoice-processing-inbox" = "invoice_processing.autonomy.cli:main"
+"invoice-review" = "invoice_processing.review_server:main"
+
+[dependency-groups]
+dev = [
+    "cyclonedx-bom>=9.0,<10",
+    "hypothesis>=6.0",
+    "pytest>=8.0",
+    "pyright>=1.1",
+    "ruff>=0.6",
+]
+experiments = [
+    "dspy[optuna]>=3.5.0",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/invoice_processing"]
+
+[tool.hatch.build.targets.wheel.force-include]
+"src/invoice_processing/templates" = "invoice_processing/templates"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+
+[tool.ruff]
+line-length = 100
+src = ["src", "tests"]
+
+[tool.ruff.format]
+# Kept as the S1 template ships them, so copier update merges cleanly (ADR 0012).
+exclude = ["src/invoice_processing/autonomy/**", "tests/test_autonomy.py"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+
+[tool.pyright]
+pythonVersion = "3.14"
+venvPath = "."
+venv = ".venv"
+typeCheckingMode = "strict"
+include = ["src", "tests"]

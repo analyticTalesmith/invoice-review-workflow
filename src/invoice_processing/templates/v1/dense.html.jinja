@@ -1,0 +1,34 @@
+{% import "_macros.jinja" as m %}<!doctype html><html><head><meta charset="utf-8"><style>{% include "_base.css.jinja" %}
+body{font-size:11px;padding:34px 40px;position:relative;line-height:1.35}
+.top{display:flex;justify-content:space-between;gap:20px}
+.vendor{font-size:14px;font-weight:bold}
+.no{font-size:16px;font-weight:bold;text-align:right}
+.notice{border:1px dashed {{ t.accent }};color:{{ t.accent }};padding:5px 8px;margin:10px 0;font-size:10.5px}
+.three{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;border-top:1px solid #111;border-bottom:1px solid #111;padding:6px 0;margin:8px 0}
+.three h3{margin:0;font-size:10px;text-transform:uppercase}
+.items th{font-size:10px;text-align:left;border-bottom:1px solid #111;padding:3px 3px}
+.items td{padding:3px 3px;border-bottom:1px solid #e5e7eb}
+.sums{width:270px;margin:6px 0 0 auto}.sums td{padding:2px 3px}
+.para{margin-top:12px;font-size:12px;border-top:1px solid #111;padding-top:8px}
+.fine{margin-top:14px;font-size:9px;color:#4b5563;column-count:2;column-gap:20px;text-align:justify}
+</style></head><body>
+<div class="top"><div><span class="vendor" data-field="vendor_name">{{ inv.vendor_name }}</span> — <span data-field="supplier_address">{{ supplier.address.split("\n")|join(", ") }}</span><br>Tel {{ supplier.phone }} · {{ L.tax_id }} <span data-field="vendor_tax_id">{{ inv.vendor_tax_id }}</span> · {{ supplier.email }}{% if opt.slogan %} · <i>{{ opt.slogan }}</i>{% endif %}</div>
+<div class="no">No. <span data-field="invoice_number">{{ inv.invoice_number }}</span><div style="font-size:11px;font-weight:normal"><span data-field="issue_date">{{ inv.issue_date|datefmt(t.date_format) }}</span></div></div></div>
+<div class="notice">Please note: our remittance details have not changed. Do not act on emails asking you to pay a different account — call {{ supplier.phone }} to confirm.</div>
+<div class="three"><div><h3>{{ L.bill_to }}</h3>{{ m.address(bill_to, "bill_to_address") }}</div>
+<div><h3>{{ L.ship_to }}</h3>{% if ship_to %}{{ m.address(ship_to, "ship_to_address") }}{% else %}Services rendered on site{% endif %}</div>
+<div><h3>Remit to</h3>{{ inv.vendor_name }}<br>{% for line in supplier.address.split("\n") %}{{ line }}<br>{% endfor %}{% if opt.po_number %}{{ L.po }} {{ opt.po_number }}<br>{% endif %}{% if opt.ship_date %}{{ L.ship_date }} {{ opt.ship_date|datefmt(t.date_format) }}{% endif %}</div></div>
+<table class="items"><tr><th>Ln</th><th>{{ L.description }}</th><th class="num">{{ L.qty }}</th><th>UOM</th><th class="num">{{ L.price }}</th><th class="num">Tax</th><th class="num">{{ L.amount }}</th></tr>
+{% for line in inv.line_items %}<tr data-field="line_items"><td>{{ "%03d"|format(loop.index * 10) }}</td><td>{{ line.description }}</td><td class="num">{{ line.qty }}</td><td>EA</td><td class="num">{{ line.unit_price_cents|money(t.money_format) }}</td><td class="num">{{ {"standard": "Y", "reduced": "R", "exempt": "N"}[line.tax_category] }}</td><td class="num">{{ line.amount_cents|money(t.money_format) }}</td></tr>
+{% endfor %}</table>
+<table class="sums">
+<tr><td>{{ L.subtotal }}</td><td class="num" data-field="subtotal_cents">{{ inv.subtotal_cents|money(t.money_format) }}</td></tr>
+{% for tax in inv.taxes %}<tr><td>{{ m.tax_label(tax) }}</td><td class="num" data-field="taxes">{{ tax.amount_cents|money(t.money_format) }}</td></tr>{% endfor %}
+{% if inv.shipping_cents %}<tr><td>{{ L.shipping }}</td><td class="num" data-field="shipping_cents">{{ inv.shipping_cents|money(t.money_format) }}</td></tr>{% endif %}
+{% if inv.discount_cents %}<tr><td>{{ L.discount }}</td><td class="num" data-field="discount_cents">{{ inv.discount_cents|money(t.money_format) }} CR</td></tr>{% endif %}
+</table>
+<div class="para">Amount now due: <b data-field="total_cents">{{ inv.total_cents|money(t.money_format) }}</b>, payable by <span data-field="due_date">{{ inv.due_date|datefmt(t.date_format) }}</span>{% if opt.payment_terms %} ({{ opt.payment_terms }}){% endif %}. {{ opt.footer_note or "" }}</div>
+<div class="fine">All goods and services are supplied subject to our standard terms of trade, available on request. Claims for shortages or damage must be made in writing within seven days of delivery. Prices are quoted in US dollars. Title passes on payment in full; risk passes on delivery. Any query regarding this invoice should quote the invoice number and be raised before the due date. {% if opt.remittance_contact %}Billing contact: {{ opt.remittance_contact }}.{% endif %} This document is computer generated and is valid without a signature.</div>
+{% if opt.stamp %}<div class="stamp" style="{% if decor.stamp_slot == 0 %}top:150px;left:300px{% else %}position:static;display:inline-block;margin:24px 0 0 {{ 380 - decor.note_indent }}px{% endif %}">{{ opt.stamp }}</div>{% endif %}
+{% if opt.handwritten_note %}<div class="hand" style="position:static;display:inline-block;margin:8px 0 0 {{ decor.note_indent }}px">{{ opt.handwritten_note }}</div>{% endif %}
+</body></html>

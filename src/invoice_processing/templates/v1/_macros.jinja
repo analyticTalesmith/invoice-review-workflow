@@ -1,0 +1,20 @@
+{% macro address(party, field) -%}
+<div class="addr" data-field="{{ field }}"><strong>{{ party.name }}</strong><br>{% for line in party.address.split("\n") %}{{ line }}<br>{% endfor %}</div>
+{%- endmacro %}
+{% macro supplier_block(supplier) -%}
+<div class="addr" data-field="supplier_address">{% for line in supplier.address.split("\n") %}{{ line }}<br>{% endfor %}</div>
+{%- endmacro %}
+{% macro exempt(line) %}{% if line.tax_category == "exempt" %} <em class="muted">(tax exempt)</em>{% elif line.tax_category == "reduced" %} <em class="muted">(reduced rate)</em>{% endif %}{% endmacro %}
+{% macro tax_label(tax) %}{{ tax.label }} ({{ tax.rate|rate }}){% endmacro %}
+{% macro extras(opt, L) -%}
+{% if opt.po_number %}<div>{{ L.po }}: {{ opt.po_number }}</div>{% endif %}
+{% if opt.payment_terms %}<div>{{ L.terms }}: {{ opt.payment_terms }}</div>{% endif %}
+{%- endmacro %}
+{% macro footer(opt) -%}
+{% if opt.remittance_contact %}<div>Billing contact: {{ opt.remittance_contact }}</div>{% endif %}
+{% if opt.footer_note %}<div>{{ opt.footer_note }}</div>{% endif %}
+{%- endmacro %}
+{% macro logo(supplier, accent, size=56) -%}
+{% set words = supplier.name.replace("&", "").split() %}
+<svg width="{{ size }}" height="{{ size }}" viewBox="0 0 56 56"><circle cx="28" cy="28" r="27" fill="{{ accent }}"/><text x="28" y="36" font-size="22" font-family="Georgia,serif" fill="#fff" text-anchor="middle">{{ words[0][0] }}{{ words[1][0] }}</text></svg>
+{%- endmacro %}

@@ -1,0 +1,1750 @@
+{
+  "summary": {
+    "model": "qwen3-vl:4b-instruct",
+    "seed_instruction": "hand-written",
+    "pages": {
+      "train": 20,
+      "val": 16,
+      "test": 60
+    },
+    "optimize_seconds": 994,
+    "dspy_instruction": "Read this invoice image and return the fields below.\n- Copy text exactly as printed. Do not correct spelling, digits or dates.\n- Dates: convert to YYYY-MM-DD from the printed day, month and year, even if the date\n  cannot exist (for example February 30 becomes 2026-02-30).\n- These are US invoices: a numeric date such as 01/09/2026 is month/day/year\n  (January 9, 2026).\n- Amounts: numbers in dollars (1,234.56 becomes 1234.56), negative when printed with a\n  minus sign or in parentheses.\n- line_items: every row of the item table, in order, with quantity, unit price and line\n  amount as printed.\n- A line's tax_category is \"exempt\" or \"reduced\" only when the page marks that line so\n  (a symbol, note or tax column that the page explains); otherwise \"standard\". A tax\n  column mark such as Y or T means the line is taxed: \"standard\".\n- taxes: only the tax lines that print a rate, each separately, with its label, its rate\n  in percent and its amount.\n- shipping: a shipping, freight or delivery charge. discount: a discount, credit or\n  allowance taken off before the total, as a positive number.\n- Use null for any field that is not printed on the page. Never guess or compute one.",
+    "hand_written_prompt_chars": 1187,
+    "field_share": {
+      "hand_written": 0.9714285714285714,
+      "dspy": 0.9047619047619048
+    },
+    "all_seven": {
+      "hand_written": 50,
+      "dspy": 39
+    },
+    "paired_bootstrap": {
+      "mean_difference": -0.06666666666666667,
+      "lower": -0.12380952380952381,
+      "upper": -0.021428571428571432
+    },
+    "mcnemar": {
+      "hand_only": 12,
+      "dspy_only": 1,
+      "p_value": 0.0034179687500000004
+    },
+    "per_field": {
+      "vendor_name": {
+        "hand_written": 0.9666666666666667,
+        "dspy": 0.9333333333333333
+      },
+      "vendor_tax_id": {
+        "hand_written": 0.9666666666666667,
+        "dspy": 0.9666666666666667
+      },
+      "invoice_number": {
+        "hand_written": 0.9166666666666666,
+        "dspy": 0.85
+      },
+      "issue_date": {
+        "hand_written": 0.9833333333333333,
+        "dspy": 0.95
+      },
+      "due_date": {
+        "hand_written": 0.9833333333333333,
+        "dspy": 0.9666666666666667
+      },
+      "subtotal_cents": {
+        "hand_written": 1.0,
+        "dspy": 0.8666666666666667
+      },
+      "total_cents": {
+        "hand_written": 0.9833333333333333,
+        "dspy": 0.8
+      }
+    },
+    "errors": {
+      "hand_written": 0,
+      "dspy": 2
+    }
+  },
+  "records": [
+    {
+      "id": "inv-000405",
+      "clarity": "clean",
+      "hand_written": {
+        "scores": {
+          "vendor_name": true,
+          "vendor_tax_id": true,
+          "invoice_number": true,
+          "issue_date": true,
+          "due_date": true,
+          "subtotal_cents": true,
+          "total_cents": true
+        },
+        "seconds": 3.96
+      },
+      "dspy": {
+        "scores": {
+          "vendor_name": true,
+          "vendor_tax_id": true,
+          "invoice_number": true,
+          "issue_date": true,
+          "due_date": true,
+          "subtotal_cents": true,
+          "total_cents": true
+        },
+        "seconds": 4.12
+      }
+    },
+    {
+      "id": "inv-000678",
+      "clarity": "clean",
+      "hand_written": {
+        "scores": {
+          "vendor_name": true,
+          "vendor_tax_id": true,
+          "invoice_number": true,
+          "issue_date": true,
+          "due_date": true,
+          "subtotal_cents": true,
+          "total_cents": true
+        },
+        "seconds": 5.12
+      },
+      "dspy": {
+        "scores": {
+          "vendor_name": true,
+          "vendor_tax_id": true,
+          "invoice_number": true,
+          "issue_date": true,
+          "due_date": true,
+          "subtotal_cents": true,
+          "total_cents": true
+        },
+        "seconds": 5.44
+      }
+    },
+    {
+      "id": "inv-000968",
+      "clarity": "clean",
+      "hand_written": {
+        "scores": {
+          "vendor_name": true,
+          "vendor_tax_id": true,
+          "invoice_number": true,
+          "issue_date": true,
+          "due_date": true,
+          "subtotal_cents": true,
+          "total_cents": true
+        },
+        "seconds": 4.15
+      },
+      "dspy": {
+        "scores": {
+          "vendor_name": true,
+          "vendor_tax_id": true,
+          "invoice_number": true,
+          "issue_date": true,
+          "due_date": true,
+          "subtotal_cents": true,
+          "total_cents": true
+        },
+        "seconds": 4.46
+      }
+    },
+    {
+      "id": "inv-000467",
+      "clarity": "muddled",
+      "hand_written": {
+        "scores": {
+          "vendor_name": true,
+          "vendor_tax_id": true,
+          "invoice_number": false,
+          "issue_date": true,
+          "due_date": true,
+          "subtotal_cents": true,
+          "total_cents": true
+        },
+        "seconds": 4.78
+      },
+      "dspy": {
+        "scores": {
+          "vendor_name": true,
+          "vendor_tax_id": true,
+          "invoice_number": false,
+          "issue_date": true,
+          "due_date": true,
+          "subtotal_cents": true,
+          "total_cents": true
+        },
+        "seconds": 5.05
+      }
+    },
+    {
+      "id": "inv-000657",
+      "clarity": "clean",
+      "hand_written": {
+        "scores": {
+          "vendor_name": true,
+          "vendor_tax_id": true,
+          "invoice_number": true,
+          "issue_date": true,
+          "due_date": true,
+          "subtotal_cents": true,
+          "total_cents": true
+        },
+        "seconds": 5.11
+      },
+      "dspy": {
+        "scores": {
+          "vendor_name": true,
+          "vendor_tax_id": true,
+          "invoice_number": true,
+          "issue_date": true,
+          "due_date": true,
+          "subtotal_cents": true,
+          "total_cents": true
+        },
+        "seconds": 5.42
+      }
+    },
+    {
+      "id": "inv-000785",
+      "clarity": "typical",
+      "hand_written": {
+        "scores": {
+          "vendor_name": true,
+          "vendor_tax_id": true,
+          "invoice_number": true,
+          "issue_date": true,
+          "due_date": true,
+          "subtotal_cents": true,
+          "total_cents": true
+        },
+        "seconds": 5.55
+      },
+      "dspy": {
+        "scores": {
+          "vendor_name": true,
+          "vendor_tax_id": true,
+          "invoice_number": true,
+          "issue_date": true,
+          "due_date": true,
+          "subtotal_cents": true,
+          "total_cents": true
+        },
+        "seconds": 5.98
+      }
+    },
+    {
+      "id": "inv-000603",
+      "clarity": "muddled",
+      "hand_written": {
+        "scores": {
+          "vendor_name": true,
+          "vendor_tax_id": true,
+          "invoice_number": true,
+          "issue_date": true,
+          "due_date": true,
+          "subtotal_cents": true,
+          "total_cents": true
+        },
+        "seconds": 9.25
+      },
+      "dspy": {
+        "scores": {
+          "vendor_name": true,
+          "vendor_tax_id": true,
+          "invoice_number": true,
+          "issue_date": true,
+          "due_date": true,
+          "subtotal_cents": true,
+          "total_cents": true
+        },
+        "seconds": 6.37
+      }
+    },
+    {
+      "id": "inv-000892",
+      "clarity": "muddled",
+      "hand_written": {
+        "scores": {
+          "vendor_name": true,
+          "vendor_tax_id": true,
+          "invoice_number": true,
+          "issue_date": true,
+          "due_date": true,
+          "subtotal_cents": true,
+          "total_cents": true
+        },
+        "seconds": 9.39
+      },
+      "dspy": {
+        "scores": {
+          "vendor_name": true,
+          "vendor_tax_id": true,
+          "invoice_number": true,
+          "issue_date": true,
+          "due_date": true,
+          "subtotal_cents": true,
+          "total_cents": false
+        },
+        "seconds": 6.88
+      }
+    },
+    {
+      "id": "inv-000553",
+      "clarity": "clean",
+      "hand_written": {
+        "scores": {
+          "vendor_name": true,
+          "vendor_tax_id": true,
+          "invoice_number": true,
+          "issue_date": true,
+          "due_date": true,
+          "subtotal_cents": true,
+          "total_cents": true
+        },
+        "seconds": 3.3
+      },
+      "dspy": {
+        "scores": {
+          "vendor_name": true,
+          "vendor_tax_id": true,
+          "invoice_number": true,
+          "issue_date": true,
+          "due_date": true,
+          "subtotal_cents": true,
+          "total_cents": true
+        },
+        "seconds": 3.37
+      }
+    },
+    {
+      "id": "inv-000832",
+      "clarity": "clean",
+      "hand_written": {
+        "scores": {
+          "vendor_name": true,
+          "vendor_tax_id": false,
+          "invoice_number": true,
+          "issue_date": true,
+          "due_date": true,
+          "subtotal_cents": true,
+          "total_cents": true
+        },
+        "seconds": 3.18
+      },
+      "dspy": {
+        "scores": {
+          "vendor_name": true,
+          "vendor_tax_id": true,
+          "invoice_number": true,
+          "issue_date": true,
+          "due_date": true,
+          "subtotal_cents": true,
+          "total_cents": true
+        },
+        "seconds": 3.32
+      }
+    },
+    {
+      "id": "inv-000903",
+      "clarity": "clean",
+      "hand_written": {
+        "scores": {
+          "vendor_name": true,
+          "vendor_tax_id": true,
+          "invoice_number": true,
+          "issue_date": true,
+          "due_date": true,
+          "subtotal_cents": true,
+          "total_cents": true
+        },
+        "seconds": 4.69
+      },
+      "dspy": {
+        "scores": {
+          "vendor_name": true,
+          "vendor_tax_id": true,
+          "invoice_number": true,
+          "issue_date": true,
+          "due_date": true,
+          "subtotal_cents": true,
+          "total_cents": true
+        },
+        "seconds": 4.99
+      }
+    },
+    {
+      "id": "inv-000634",
+      "clarity": "clean",
+      "hand_written": {
+        "scores": {
+          "vendor_name": true,
+          "vendor_tax_id": true,
+          "invoice_number": true,
+          "issue_date": true,
+          "due_date": true,
+          "subtotal_cents": true,
+          "total_cents": true
+        },
+        "seconds": 4.06
+      },
+      "dspy": {
+        "scores": {
+          "vendor_name": true,
+          "vendor_tax_id": true,
+          "invoice_number": true,
+          "issue_date": true,
+          "due_date": true,
+          "subtotal_cents": true,
+          "total_cents": true
+        },
+        "seconds": 4.25
+      }
+    },
+    {
+      "id": "inv-000367",
+      "clarity": "typical",
+      "hand_written": {
+        "scores": {
+          "vendor_name": true,
+          "vendor_tax_id": true,
+          "invoice_number": true,
+          "issue_date": true,
+          "due_date": true,
+          "subtotal_cents": true,
+          "total_cents": true
+        },
+        "seconds": 4.46
+      },
+      "dspy": {
+        "scores": {
+          "vendor_name": true,
+          "vendor_tax_id": true,
+          "invoice_number": true,
+          "issue_date": true,
+          "due_date": true,
+          "subtotal_cents": true,
+          "total_cents": true
+        },
+        "seconds": 4.39
+      }
+    },
+    {
+      "id": "inv-000529",
+      "clarity": "typical",
+      "hand_written": {
+        "scores": {
+          "vendor_name": true,
+          "vendor_tax_id": true,
+          "invoice_number": true,
+          "issue_date": true,
+          "due_date": true,
+          "subtotal_cents": true,
+          "total_cents": true
+        },
+        "seconds": 6.97
+      },
+      "dspy": {
+        "scores": {
+          "vendor_name": true,
+          "vendor_tax_id": true,
+          "invoice_number": true,
+          "issue_date": true,
+          "due_date": true,
+          "subtotal_cents": true,
+          "total_cents": false
+        },
+        "seconds": 6.9
+      }
+    },
+    {
+      "id": "inv-000052",
+      "clarity": "typical",
+      "hand_written": {
+        "scores": {
+          "vendor_name": true,
+          "vendor_tax_id": true,
+          "invoice_number": true,
+          "issue_date": true,
+          "due_date": true,
+          "subtotal_cents": true,
+          "total_cents": true
+        },
+        "seconds": 4.56
+      },
+      "dspy": {
+        "scores": {
+          "vendor_name": true,
+          "vendor_tax_id": true,
+          "invoice_number": true,
+          "issue_date": true,
+          "due_date": true,
+          "subtotal_cents": true,
+          "total_cents": true
+        },
+        "seconds": 4.83
+      }
+    },
+    {
+      "id": "inv-000435",
+      "clarity": "typical",
+      "hand_written": {
+        "scores": {
+          "vendor_name": true,
+          "vendor_tax_id": true,
+          "invoice_number": true,
+          "issue_date": true,
+          "due_date": true,
+          "subtotal_cents": true,
+          "total_cents": true
+        },
+        "seconds": 4.49
+      },
+      "dspy": {
+        "scores": {
+          "vendor_name": true,
+          "vendor_tax_id": true,
+          "invoice_number": true,
+          "issue_date": true,
+          "due_date": true,
+          "subtotal_cents": true,
+          "total_cents": true
+        },
+        "seconds": 4.87
+      }
+    },
+    {
+      "id": "inv-000946",
+      "clarity": "clean",
+      "hand_written": {
+        "scores": {
+          "vendor_name": true,
+          "vendor_tax_id": true,
+          "invoice_number": true,
+          "issue_date": true,
+          "due_date": true,
+          "subtotal_cents": true,
+          "total_cents": true
+        },
+        "seconds": 5.57
+      },
+      "dspy": {
+        "scores": {
+          "vendor_name": true,
+          "vendor_tax_id": true,
+          "invoice_number": true,
+          "issue_date": true,
+          "due_date": true,
+          "subtotal_cents": true,
+          "total_cents": true
+        },
+        "seconds": 5.9
+      }
+    },
+    {
+      "id": "inv-000265",
+      "clarity": "muddled",
+      "hand_written": {
+        "scores": {
+          "vendor_name": true,
+          "vendor_tax_id": true,
+          "invoice_number": false,
+          "issue_date": true,
+          "due_date": false,
+          "subtotal_cents": true,
+          "total_cents": true
+        },
+        "seconds": 7.21
+      },
+      "dspy": {
+        "scores": {
+          "vendor_name": true,
+          "vendor_tax_id": true,
+          "invoice_number": false,
+          "issue_date": true,
+          "due_date": true,
+          "subtotal_cents": true,
+          "total_cents": true
+        },
+        "seconds": 6.38
+      }
+    },
+    {
+      "id": "inv-000509",
+      "clarity": "typical",
+      "hand_written": {
+        "scores": {
+          "vendor_name": true,
+          "vendor_tax_id": true,
+          "invoice_number": true,
+          "issue_date": true,
+          "due_date": true,
+          "subtotal_cents": true,
+          "total_cents": true
+        },
+        "seconds": 4.66
+      },
+      "dspy": {
+        "scores": {
+          "vendor_name": true,
+          "vendor_tax_id": true,
+          "invoice_number": true,
+          "issue_date": true,
+          "due_date": true,
+          "subtotal_cents": true,
+          "total_cents": true
+        },
+        "seconds": 5.05
+      }
+    },
+    {
+      "id": "inv-000849",
+      "clarity": "clean",
+      "hand_written": {
+        "scores": {
+          "vendor_name": true,
+          "vendor_tax_id": true,
+          "invoice_number": true,
+          "issue_date": true,
+          "due_date": true,
+          "subtotal_cents": true,
+          "total_cents": true
+        },
+        "seconds": 3.24
+      },
+      "dspy": {
+        "scores": {
+          "vendor_name": true,
+          "vendor_tax_id": true,
+          "invoice_number": true,
+          "issue_date": true,
+          "due_date": true,
+          "subtotal_cents": true,
+          "total_cents": true
+        },
+        "seconds": 3.45
+      }
+    },
+    {
+      "id": "inv-000891",
+      "clarity": "clean",
+      "hand_written": {
+        "scores": {
+          "vendor_name": true,
+          "vendor_tax_id": true,
+          "invoice_number": true,
+          "issue_date": true,
+          "due_date": true,
+          "subtotal_cents": true,
+          "total_cents": true
+        },
+        "seconds": 3.19
+      },
+      "dspy": {
+        "scores": {
+          "vendor_name": true,
+          "vendor_tax_id": true,
+          "invoice_number": true,
+          "issue_date": true,
+          "due_date": true,
+          "subtotal_cents": true,
+          "total_cents": true
+        },
+        "seconds": 3.28
+      }
+    },
+    {
+      "id": "inv-000890",
+      "clarity": "clean",
+      "hand_written": {
+        "scores": {
+          "vendor_name": true,
+          "vendor_tax_id": true,
+          "invoice_number": true,
+          "issue_date": true,
+          "due_date": true,
+          "subtotal_cents": true,
+          "total_cents": true
+        },
+        "seconds": 3.63
+      },
+      "dspy": {
+        "scores": {
+          "vendor_name": true,
+          "vendor_tax_id": true,
+          "invoice_number": true,
+          "issue_date": true,
+          "due_date": true,
+          "subtotal_cents": true,
+          "total_cents": true
+        },
+        "seconds": 3.76
+      }
+    },
+    {
+      "id": "inv-000168",
+      "clarity": "typical",
+      "hand_written": {
+        "scores": {
+          "vendor_name": true,
+          "vendor_tax_id": true,
+          "invoice_number": true,
+          "issue_date": true,
+          "due_date": true,
+          "subtotal_cents": true,
+          "total_cents": true
+        },
+        "seconds": 8.16
+      },
+      "dspy_error": "AdapterParseError",
+      "dspy": {
+        "scores": {
+          "vendor_name": false,
+          "vendor_tax_id": false,
+          "invoice_number": false,
+          "issue_date": false,
+          "due_date": false,
+          "subtotal_cents": false,
+          "total_cents": false
+        },
+        "seconds": 6.91
+      }
+    },
+    {
+      "id": "inv-000335",
+      "clarity": "typical",
+      "hand_written": {
+        "scores": {
+          "vendor_name": true,
+          "vendor_tax_id": true,
+          "invoice_number": true,
+          "issue_date": true,
+          "due_date": true,
+          "subtotal_cents": true,
+          "total_cents": true
+        },
+        "seconds": 5.55
+      },
+      "dspy": {
+        "scores": {
+          "vendor_name": true,
+          "vendor_tax_id": true,
+          "invoice_number": true,
+          "issue_date": true,
+          "due_date": true,
+          "subtotal_cents": true,
+          "total_cents": true
+        },
+        "seconds": 5.74
+      }
+    },
+    {
+      "id": "inv-000981",
+      "clarity": "muddled",
+      "hand_written": {
+        "scores": {
+          "vendor_name": true,
+          "vendor_tax_id": true,
+          "invoice_number": true,
+          "issue_date": true,
+          "due_date": true,
+          "subtotal_cents": true,
+          "total_cents": true
+        },
+        "seconds": 6.88
+      },
+      "dspy_error": "AdapterParseError",
+      "dspy": {
+        "scores": {
+          "vendor_name": false,
+          "vendor_tax_id": false,
+          "invoice_number": false,
+          "issue_date": false,
+          "due_date": false,
+          "subtotal_cents": false,
+          "total_cents": false
+        },
+        "seconds": 6.53
+      }
+    },
+    {
+      "id": "inv-000411",
+      "clarity": "typical",
+      "hand_written": {
+        "scores": {
+          "vendor_name": true,
+          "vendor_tax_id": true,
+          "invoice_number": true,
+          "issue_date": true,
+          "due_date": true,
+          "subtotal_cents": true,
+          "total_cents": true
+        },
+        "seconds": 5.53
+      },
+      "dspy": {
+        "scores": {
+          "vendor_name": true,
+          "vendor_tax_id": true,
+          "invoice_number": true,
+          "issue_date": true,
+          "due_date": true,
+          "subtotal_cents": true,
+          "total_cents": true
+        },
+        "seconds": 5.92
+      }
+    },
+    {
+      "id": "inv-000441",
+      "clarity": "muddled",
+      "hand_written": {
+        "scores": {
+          "vendor_name": true,
+          "vendor_tax_id": true,
+          "invoice_number": false,
+          "issue_date": true,
+          "due_date": true,
+          "subtotal_cents": true,
+          "total_cents": true
+        },
+        "seconds": 10.19
+      },
+      "dspy": {
+        "scores": {
+          "vendor_name": true,
+          "vendor_tax_id": true,
+          "invoice_number": false,
+          "issue_date": true,
+          "due_date": true,
+          "subtotal_cents": true,
+          "total_cents": true
+        },
+        "seconds": 6.36
+      }
+    },
+    {
+      "id": "inv-000196",
+      "clarity": "typical",
+      "hand_written": {
+        "scores": {
+          "vendor_name": true,
+          "vendor_tax_id": true,
+          "invoice_number": true,
+          "issue_date": true,
+          "due_date": true,
+          "subtotal_cents": true,
+          "total_cents": true
+        },
+        "seconds": 4.55
+      },
+      "dspy": {
+        "scores": {
+          "vendor_name": true,
+          "vendor_tax_id": true,
+          "invoice_number": true,
+          "issue_date": true,
+          "due_date": true,
+          "subtotal_cents": true,
+          "total_cents": true
+        },
+        "seconds": 4.59
+      }
+    },
+    {
+      "id": "inv-000106",
+      "clarity": "clean",
+      "hand_written": {
+        "scores": {
+          "vendor_name": true,
+          "vendor_tax_id": true,
+          "invoice_number": true,
+          "issue_date": true,
+          "due_date": true,
+          "subtotal_cents": true,
+          "total_cents": true
+        },
+        "seconds": 4.58
+      },
+      "dspy": {
+        "scores": {
+          "vendor_name": true,
+          "vendor_tax_id": true,
+          "invoice_number": true,
+          "issue_date": true,
+          "due_date": true,
+          "subtotal_cents": true,
+          "total_cents": true
+        },
+        "seconds": 4.87
+      }
+    },
+    {
+      "id": "inv-000754",
+      "clarity": "typical",
+      "hand_written": {
+        "scores": {
+          "vendor_name": true,
+          "vendor_tax_id": true,
+          "invoice_number": true,
+          "issue_date": true,
+          "due_date": true,
+          "subtotal_cents": true,
+          "total_cents": true
+        },
+        "seconds": 3.71
+      },
+      "dspy": {
+        "scores": {
+          "vendor_name": true,
+          "vendor_tax_id": true,
+          "invoice_number": true,
+          "issue_date": true,
+          "due_date": true,
+          "subtotal_cents": true,
+          "total_cents": true
+        },
+        "seconds": 3.81
+      }
+    },
+    {
+      "id": "inv-000984",
+      "clarity": "typical",
+      "hand_written": {
+        "scores": {
+          "vendor_name": true,
+          "vendor_tax_id": true,
+          "invoice_number": true,
+          "issue_date": true,
+          "due_date": true,
+          "subtotal_cents": true,
+          "total_cents": true
+        },
+        "seconds": 5.27
+      },
+      "dspy": {
+        "scores": {
+          "vendor_name": true,
+          "vendor_tax_id": true,
+          "invoice_number": true,
+          "issue_date": true,
+          "due_date": true,
+          "subtotal_cents": true,
+          "total_cents": true
+        },
+        "seconds": 5.12
+      }
+    },
+    {
+      "id": "inv-000755",
+      "clarity": "clean",
+      "hand_written": {
+        "scores": {
+          "vendor_name": false,
+          "vendor_tax_id": true,
+          "invoice_number": true,
+          "issue_date": true,
+          "due_date": true,
+          "subtotal_cents": true,
+          "total_cents": true
+        },
+        "seconds": 4.72
+      },
+      "dspy": {
+        "scores": {
+          "vendor_name": false,
+          "vendor_tax_id": true,
+          "invoice_number": true,
+          "issue_date": true,
+          "due_date": true,
+          "subtotal_cents": true,
+          "total_cents": true
+        },
+        "seconds": 5.06
+      }
+    },
+    {
+      "id": "inv-000140",
+      "clarity": "typical",
+      "hand_written": {
+        "scores": {
+          "vendor_name": true,
+          "vendor_tax_id": true,
+          "invoice_number": true,
+          "issue_date": true,
+          "due_date": true,
+          "subtotal_cents": true,
+          "total_cents": true
+        },
+        "seconds": 5.38
+      },
+      "dspy": {
+        "scores": {
+          "vendor_name": true,
+          "vendor_tax_id": true,
+          "invoice_number": true,
+          "issue_date": true,
+          "due_date": true,
+          "subtotal_cents": true,
+          "total_cents": true
+        },
+        "seconds": 6.17
+      }
+    },
+    {
+      "id": "inv-000534",
+      "clarity": "clean",
+      "hand_written": {
+        "scores": {
+          "vendor_name": true,
+          "vendor_tax_id": true,
+          "invoice_number": true,
+          "issue_date": true,
+          "due_date": true,
+          "subtotal_cents": true,
+          "total_cents": true
+        },
+        "seconds": 5.62
+      },
+      "dspy": {
+        "scores": {
+          "vendor_name": true,
+          "vendor_tax_id": true,
+          "invoice_number": true,
+          "issue_date": true,
+          "due_date": true,
+          "subtotal_cents": true,
+          "total_cents": true
+        },
+        "seconds": 5.95
+      }
+    },
+    {
+      "id": "inv-000108",
+      "clarity": "typical",
+      "hand_written": {
+        "scores": {
+          "vendor_name": true,
+          "vendor_tax_id": true,
+          "invoice_number": true,
+          "issue_date": true,
+          "due_date": true,
+          "subtotal_cents": true,
+          "total_cents": true
+        },
+        "seconds": 5.44
+      },
+      "dspy": {
+        "scores": {
+          "vendor_name": true,
+          "vendor_tax_id": true,
+          "invoice_number": false,
+          "issue_date": true,
+          "due_date": true,
+          "subtotal_cents": true,
+          "total_cents": true
+        },
+        "seconds": 5.29
+      }
+    },
+    {
+      "id": "inv-000642",
+      "clarity": "typical",
+      "hand_written": {
+        "scores": {
+          "vendor_name": true,
+          "vendor_tax_id": true,
+          "invoice_number": true,
+          "issue_date": true,
+          "due_date": true,
+          "subtotal_cents": true,
+          "total_cents": true
+        },
+        "seconds": 6.26
+      },
+      "dspy": {
+        "scores": {
+          "vendor_name": true,
+          "vendor_tax_id": true,
+          "invoice_number": true,
+          "issue_date": true,
+          "due_date": true,
+          "subtotal_cents": true,
+          "total_cents": true
+        },
+        "seconds": 6.69
+      }
+    },
+    {
+      "id": "inv-000244",
+      "clarity": "clean",
+      "hand_written": {
+        "scores": {
+          "vendor_name": true,
+          "vendor_tax_id": true,
+          "invoice_number": true,
+          "issue_date": true,
+          "due_date": true,
+          "subtotal_cents": true,
+          "total_cents": true
+        },
+        "seconds": 4.58
+      },
+      "dspy": {
+        "scores": {
+          "vendor_name": true,
+          "vendor_tax_id": true,
+          "invoice_number": true,
+          "issue_date": true,
+          "due_date": true,
+          "subtotal_cents": true,
+          "total_cents": true
+        },
+        "seconds": 4.81
+      }
+    },
+    {
+      "id": "inv-000039",
+      "clarity": "typical",
+      "hand_written": {
+        "scores": {
+          "vendor_name": true,
+          "vendor_tax_id": true,
+          "invoice_number": true,
+          "issue_date": true,
+          "due_date": true,
+          "subtotal_cents": true,
+          "total_cents": true
+        },
+        "seconds": 4.6
+      },
+      "dspy": {
+        "scores": {
+          "vendor_name": true,
+          "vendor_tax_id": true,
+          "invoice_number": true,
+          "issue_date": true,
+          "due_date": true,
+          "subtotal_cents": false,
+          "total_cents": false
+        },
+        "seconds": 4.93
+      }
+    },
+    {
+      "id": "inv-000457",
+      "clarity": "clean",
+      "hand_written": {
+        "scores": {
+          "vendor_name": true,
+          "vendor_tax_id": true,
+          "invoice_number": true,
+          "issue_date": true,
+          "due_date": true,
+          "subtotal_cents": true,
+          "total_cents": true
+        },
+        "seconds": 4.11
+      },
+      "dspy": {
+        "scores": {
+          "vendor_name": true,
+          "vendor_tax_id": true,
+          "invoice_number": true,
+          "issue_date": true,
+          "due_date": true,
+          "subtotal_cents": true,
+          "total_cents": true
+        },
+        "seconds": 4.31
+      }
+    },
+    {
+      "id": "inv-000670",
+      "clarity": "typical",
+      "hand_written": {
+        "scores": {
+          "vendor_name": true,
+          "vendor_tax_id": true,
+          "invoice_number": true,
+          "issue_date": true,
+          "due_date": true,
+          "subtotal_cents": true,
+          "total_cents": true
+        },
+        "seconds": 4.54
+      },
+      "dspy": {
+        "scores": {
+          "vendor_name": true,
+          "vendor_tax_id": true,
+          "invoice_number": true,
+          "issue_date": true,
+          "due_date": true,
+          "subtotal_cents": true,
+          "total_cents": true
+        },
+        "seconds": 5.22
+      }
+    },
+    {
+      "id": "inv-000647",
+      "clarity": "typical",
+      "hand_written": {
+        "scores": {
+          "vendor_name": true,
+          "vendor_tax_id": true,
+          "invoice_number": true,
+          "issue_date": true,
+          "due_date": true,
+          "subtotal_cents": true,
+          "total_cents": true
+        },
+        "seconds": 5.96
+      },
+      "dspy": {
+        "scores": {
+          "vendor_name": true,
+          "vendor_tax_id": true,
+          "invoice_number": true,
+          "issue_date": true,
+          "due_date": true,
+          "subtotal_cents": true,
+          "total_cents": true
+        },
+        "seconds": 6.18
+      }
+    },
+    {
+      "id": "inv-000186",
+      "clarity": "muddled",
+      "hand_written": {
+        "scores": {
+          "vendor_name": true,
+          "vendor_tax_id": true,
+          "invoice_number": true,
+          "issue_date": true,
+          "due_date": true,
+          "subtotal_cents": true,
+          "total_cents": true
+        },
+        "seconds": 6.21
+      },
+      "dspy": {
+        "scores": {
+          "vendor_name": true,
+          "vendor_tax_id": true,
+          "invoice_number": true,
+          "issue_date": true,
+          "due_date": true,
+          "subtotal_cents": true,
+          "total_cents": false
+        },
+        "seconds": 6.37
+      }
+    },
+    {
+      "id": "inv-000073",
+      "clarity": "typical",
+      "hand_written": {
+        "scores": {
+          "vendor_name": false,
+          "vendor_tax_id": true,
+          "invoice_number": true,
+          "issue_date": true,
+          "due_date": true,
+          "subtotal_cents": true,
+          "total_cents": true
+        },
+        "seconds": 6.86
+      },
+      "dspy": {
+        "scores": {
+          "vendor_name": false,
+          "vendor_tax_id": true,
+          "invoice_number": true,
+          "issue_date": true,
+          "due_date": true,
+          "subtotal_cents": true,
+          "total_cents": true
+        },
+        "seconds": 6.37
+      }
+    },
+    {
+      "id": "inv-000941",
+      "clarity": "muddled",
+      "hand_written": {
+        "scores": {
+          "vendor_name": true,
+          "vendor_tax_id": true,
+          "invoice_number": false,
+          "issue_date": true,
+          "due_date": true,
+          "subtotal_cents": true,
+          "total_cents": true
+        },
+        "seconds": 9.21
+      },
+      "dspy": {
+        "scores": {
+          "vendor_name": true,
+          "vendor_tax_id": true,
+          "invoice_number": false,
+          "issue_date": true,
+          "due_date": true,
+          "subtotal_cents": true,
+          "total_cents": false
+        },
+        "seconds": 6.38
+      }
+    },
+    {
+      "id": "inv-000951",
+      "clarity": "typical",
+      "hand_written": {
+        "scores": {
+          "vendor_name": true,
+          "vendor_tax_id": true,
+          "invoice_number": true,
+          "issue_date": true,
+          "due_date": true,
+          "subtotal_cents": true,
+          "total_cents": true
+        },
+        "seconds": 4.21
+      },
+      "dspy": {
+        "scores": {
+          "vendor_name": true,
+          "vendor_tax_id": true,
+          "invoice_number": true,
+          "issue_date": true,
+          "due_date": true,
+          "subtotal_cents": true,
+          "total_cents": true
+        },
+        "seconds": 4.48
+      }
+    },
+    {
+      "id": "inv-000076",
+      "clarity": "typical",
+      "hand_written": {
+        "scores": {
+          "vendor_name": true,
+          "vendor_tax_id": true,
+          "invoice_number": true,
+          "issue_date": true,
+          "due_date": true,
+          "subtotal_cents": true,
+          "total_cents": true
+        },
+        "seconds": 6.06
+      },
+      "dspy": {
+        "scores": {
+          "vendor_name": true,
+          "vendor_tax_id": true,
+          "invoice_number": true,
+          "issue_date": true,
+          "due_date": true,
+          "subtotal_cents": true,
+          "total_cents": true
+        },
+        "seconds": 6.41
+      }
+    },
+    {
+      "id": "inv-000583",
+      "clarity": "typical",
+      "hand_written": {
+        "scores": {
+          "vendor_name": true,
+          "vendor_tax_id": true,
+          "invoice_number": true,
+          "issue_date": true,
+          "due_date": true,
+          "subtotal_cents": true,
+          "total_cents": true
+        },
+        "seconds": 3.7
+      },
+      "dspy": {
+        "scores": {
+          "vendor_name": true,
+          "vendor_tax_id": true,
+          "invoice_number": true,
+          "issue_date": true,
+          "due_date": true,
+          "subtotal_cents": true,
+          "total_cents": true
+        },
+        "seconds": 3.76
+      }
+    },
+    {
+      "id": "inv-000905",
+      "clarity": "clean",
+      "hand_written": {
+        "scores": {
+          "vendor_name": true,
+          "vendor_tax_id": true,
+          "invoice_number": true,
+          "issue_date": true,
+          "due_date": true,
+          "subtotal_cents": true,
+          "total_cents": true
+        },
+        "seconds": 4.16
+      },
+      "dspy": {
+        "scores": {
+          "vendor_name": true,
+          "vendor_tax_id": true,
+          "invoice_number": true,
+          "issue_date": true,
+          "due_date": true,
+          "subtotal_cents": true,
+          "total_cents": true
+        },
+        "seconds": 4.42
+      }
+    },
+    {
+      "id": "inv-000513",
+      "clarity": "muddled",
+      "hand_written": {
+        "scores": {
+          "vendor_name": true,
+          "vendor_tax_id": true,
+          "invoice_number": true,
+          "issue_date": true,
+          "due_date": true,
+          "subtotal_cents": true,
+          "total_cents": true
+        },
+        "seconds": 5.83
+      },
+      "dspy": {
+        "scores": {
+          "vendor_name": true,
+          "vendor_tax_id": true,
+          "invoice_number": false,
+          "issue_date": true,
+          "due_date": true,
+          "subtotal_cents": true,
+          "total_cents": true
+        },
+        "seconds": 6.9
+      }
+    },
+    {
+      "id": "inv-000855",
+      "clarity": "muddled",
+      "hand_written": {
+        "scores": {
+          "vendor_name": true,
+          "vendor_tax_id": true,
+          "invoice_number": true,
+          "issue_date": true,
+          "due_date": true,
+          "subtotal_cents": true,
+          "total_cents": true
+        },
+        "seconds": 4.5
+      },
+      "dspy": {
+        "scores": {
+          "vendor_name": true,
+          "vendor_tax_id": true,
+          "invoice_number": true,
+          "issue_date": true,
+          "due_date": true,
+          "subtotal_cents": false,
+          "total_cents": true
+        },
+        "seconds": 6.59
+      }
+    },
+    {
+      "id": "inv-000433",
+      "clarity": "clean",
+      "hand_written": {
+        "scores": {
+          "vendor_name": true,
+          "vendor_tax_id": false,
+          "invoice_number": true,
+          "issue_date": true,
+          "due_date": true,
+          "subtotal_cents": true,
+          "total_cents": false
+        },
+        "seconds": 4.23
+      },
+      "dspy": {
+        "scores": {
+          "vendor_name": true,
+          "vendor_tax_id": true,
+          "invoice_number": true,
+          "issue_date": true,
+          "due_date": true,
+          "subtotal_cents": true,
+          "total_cents": false
+        },
+        "seconds": 4.43
+      }
+    },
+    {
+      "id": "inv-000782",
+      "clarity": "typical",
+      "hand_written": {
+        "scores": {
+          "vendor_name": true,
+          "vendor_tax_id": true,
+          "invoice_number": true,
+          "issue_date": true,
+          "due_date": true,
+          "subtotal_cents": true,
+          "total_cents": true
+        },
+        "seconds": 5.18
+      },
+      "dspy": {
+        "scores": {
+          "vendor_name": true,
+          "vendor_tax_id": true,
+          "invoice_number": true,
+          "issue_date": true,
+          "due_date": true,
+          "subtotal_cents": false,
+          "total_cents": false
+        },
+        "seconds": 5.52
+      }
+    },
+    {
+      "id": "inv-000369",
+      "clarity": "clean",
+      "hand_written": {
+        "scores": {
+          "vendor_name": true,
+          "vendor_tax_id": true,
+          "invoice_number": true,
+          "issue_date": true,
+          "due_date": true,
+          "subtotal_cents": true,
+          "total_cents": true
+        },
+        "seconds": 4.44
+      },
+      "dspy": {
+        "scores": {
+          "vendor_name": true,
+          "vendor_tax_id": true,
+          "invoice_number": true,
+          "issue_date": true,
+          "due_date": true,
+          "subtotal_cents": true,
+          "total_cents": true
+        },
+        "seconds": 4.75
+      }
+    },
+    {
+      "id": "inv-000059",
+      "clarity": "muddled",
+      "hand_written": {
+        "scores": {
+          "vendor_name": true,
+          "vendor_tax_id": true,
+          "invoice_number": false,
+          "issue_date": true,
+          "due_date": true,
+          "subtotal_cents": true,
+          "total_cents": true
+        },
+        "seconds": 10.17
+      },
+      "dspy": {
+        "scores": {
+          "vendor_name": true,
+          "vendor_tax_id": true,
+          "invoice_number": false,
+          "issue_date": true,
+          "due_date": true,
+          "subtotal_cents": false,
+          "total_cents": false
+        },
+        "seconds": 6.54
+      }
+    },
+    {
+      "id": "inv-000485",
+      "clarity": "typical",
+      "hand_written": {
+        "scores": {
+          "vendor_name": true,
+          "vendor_tax_id": true,
+          "invoice_number": true,
+          "issue_date": true,
+          "due_date": true,
+          "subtotal_cents": true,
+          "total_cents": true
+        },
+        "seconds": 6.1
+      },
+      "dspy": {
+        "scores": {
+          "vendor_name": true,
+          "vendor_tax_id": true,
+          "invoice_number": true,
+          "issue_date": true,
+          "due_date": true,
+          "subtotal_cents": true,
+          "total_cents": true
+        },
+        "seconds": 6.53
+      }
+    },
+    {
+      "id": "inv-000019",
+      "clarity": "clean",
+      "hand_written": {
+        "scores": {
+          "vendor_name": true,
+          "vendor_tax_id": true,
+          "invoice_number": true,
+          "issue_date": true,
+          "due_date": true,
+          "subtotal_cents": true,
+          "total_cents": true
+        },
+        "seconds": 3.69
+      },
+      "dspy": {
+        "scores": {
+          "vendor_name": true,
+          "vendor_tax_id": true,
+          "invoice_number": true,
+          "issue_date": true,
+          "due_date": true,
+          "subtotal_cents": true,
+          "total_cents": true
+        },
+        "seconds": 3.93
+      }
+    },
+    {
+      "id": "inv-000120",
+      "clarity": "clean",
+      "hand_written": {
+        "scores": {
+          "vendor_name": true,
+          "vendor_tax_id": true,
+          "invoice_number": true,
+          "issue_date": true,
+          "due_date": true,
+          "subtotal_cents": true,
+          "total_cents": true
+        },
+        "seconds": 5.6
+      },
+      "dspy": {
+        "scores": {
+          "vendor_name": true,
+          "vendor_tax_id": true,
+          "invoice_number": true,
+          "issue_date": true,
+          "due_date": true,
+          "subtotal_cents": true,
+          "total_cents": true
+        },
+        "seconds": 5.92
+      }
+    },
+    {
+      "id": "inv-000171",
+      "clarity": "typical",
+      "hand_written": {
+        "scores": {
+          "vendor_name": true,
+          "vendor_tax_id": true,
+          "invoice_number": true,
+          "issue_date": true,
+          "due_date": true,
+          "subtotal_cents": true,
+          "total_cents": true
+        },
+        "seconds": 6.38
+      },
+      "dspy": {
+        "scores": {
+          "vendor_name": true,
+          "vendor_tax_id": true,
+          "invoice_number": true,
+          "issue_date": true,
+          "due_date": true,
+          "subtotal_cents": false,
+          "total_cents": false
+        },
+        "seconds": 6.37
+      }
+    },
+    {
+      "id": "inv-000929",
+      "clarity": "typical",
+      "hand_written": {
+        "scores": {
+          "vendor_name": true,
+          "vendor_tax_id": true,
+          "invoice_number": true,
+          "issue_date": true,
+          "due_date": true,
+          "subtotal_cents": true,
+          "total_cents": true
+        },
+        "seconds": 6.87
+      },
+      "dspy": {
+        "scores": {
+          "vendor_name": true,
+          "vendor_tax_id": true,
+          "invoice_number": true,
+          "issue_date": true,
+          "due_date": true,
+          "subtotal_cents": false,
+          "total_cents": false
+        },
+        "seconds": 6.37
+      }
+    },
+    {
+      "id": "inv-000836",
+      "clarity": "muddled",
+      "hand_written": {
+        "scores": {
+          "vendor_name": true,
+          "vendor_tax_id": true,
+          "invoice_number": true,
+          "issue_date": false,
+          "due_date": true,
+          "subtotal_cents": true,
+          "total_cents": true
+        },
+        "seconds": 7.34
+      },
+      "dspy": {
+        "scores": {
+          "vendor_name": true,
+          "vendor_tax_id": true,
+          "invoice_number": true,
+          "issue_date": false,
+          "due_date": true,
+          "subtotal_cents": true,
+          "total_cents": true
+        },
+        "seconds": 6.36
+      }
+    }
+  ]
+}

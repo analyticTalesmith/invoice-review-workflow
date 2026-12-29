@@ -1,0 +1,31 @@
+{% import "_macros.jinja" as m %}<!doctype html><html><head><meta charset="utf-8"><style>{% include "_base.css.jinja" %}
+body{font-size:12px;padding:40px 46px;position:relative;text-transform:uppercase;color:#27272a;background:#fdfcf7}
+html{background:#fdfcf7}
+.hdr{display:flex;justify-content:space-between}
+.rule{border-top:1px dashed #52525b;margin:8px 0}
+.items td,.items th{padding:2px 4px;text-align:left;font-weight:normal}
+.items th{border-bottom:1px dashed #52525b}
+.sums td{padding:1px 4px}.sums{width:330px;margin-left:auto}
+.lead{display:flex}.lead span.dots{flex:1;border-bottom:1px dotted #52525b;margin:0 6px 4px}
+.say{margin-top:12px;text-transform:none}
+[data-field]{text-transform:none}
+</style></head><body>
+<div class="hdr"><div><div data-field="vendor_name" style="font-size:15px">{{ inv.vendor_name }}</div>{{ m.supplier_block(supplier) }}{{ supplier.phone }} · {{ L.tax_id }} <span data-field="vendor_tax_id">{{ inv.vendor_tax_id }}</span></div>
+<div style="text-align:right">*** {{ doc }} ***<br>DOC <span data-field="invoice_number">{{ inv.invoice_number }}</span><br>DATED <span data-field="issue_date">{{ inv.issue_date|datefmt(t.date_format) }}</span><br>{% if opt.po_number %}CUST REF {{ opt.po_number }}{% endif %}</div></div>
+<div class="rule"></div>
+<div class="hdr"><div>SOLD TO:<br>{{ m.address(bill_to, "bill_to_address") }}</div>{% if ship_to %}<div>SHIP TO:<br>{{ m.address(ship_to, "ship_to_address") }}</div>{% endif %}<div>{{ opt.payment_terms or "NET" }}<br>{% if opt.ship_date %}SHIPPED {{ opt.ship_date|datefmt(t.date_format) }}{% endif %}</div></div>
+<div class="rule"></div>
+<table class="items"><tr><th>QTY</th><th>ITEM</th><th style="text-align:right">EACH</th><th style="text-align:right">EXTENSION</th></tr>
+{% for line in inv.line_items %}<tr data-field="line_items"><td>{{ line.qty }}</td><td>{{ line.description }}{% if line.tax_category == "exempt" %} -NT-{% elif line.tax_category == "reduced" %} -RR-{% endif %}</td><td class="num">{{ line.unit_price_cents|money(t.money_format) }}</td><td class="num">{{ line.amount_cents|money(t.money_format) }}</td></tr>
+{% endfor %}</table>
+<div class="rule"></div>
+<table class="sums">
+<tr><td>MDSE</td><td class="num" data-field="subtotal_cents">{{ inv.subtotal_cents|money(t.money_format) }}</td></tr>
+{% for tax in inv.taxes %}<tr><td>{{ tax.label }} {{ tax.rate|rate }}</td><td class="num" data-field="taxes">{{ tax.amount_cents|money(t.money_format) }}</td></tr>{% endfor %}
+{% if inv.shipping_cents %}<tr><td>FRT</td><td class="num" data-field="shipping_cents">{{ inv.shipping_cents|money(t.money_format) }}</td></tr>{% endif %}
+{% if inv.discount_cents %}<tr><td>LESS ALLOW</td><td class="num" data-field="discount_cents">{{ inv.discount_cents|money(t.money_format) }}-</td></tr>{% endif %}
+</table>
+<div class="say">The sum of <b data-field="total_cents">{{ inv.total_cents|money(t.money_format) }}</b> is to be paid no later than <span data-field="due_date">{{ inv.due_date|datefmt(t.date_format) }}</span>. {{ opt.footer_note or "" }} {% if opt.remittance_contact %}Queries: {{ opt.remittance_contact }}.{% endif %}</div>
+{% if opt.stamp %}<div class="stamp" style="{% if decor.stamp_slot == 0 %}top:120px;left:260px{% else %}position:static;display:inline-block;margin:24px 0 0 {{ 380 - decor.note_indent }}px{% endif %}">{{ opt.stamp }}</div>{% endif %}
+{% if opt.handwritten_note %}<div class="hand" style="position:static;display:inline-block;margin:10px 0 0 {{ decor.note_indent }}px;text-transform:none">{{ opt.handwritten_note }}</div>{% endif %}
+</body></html>
