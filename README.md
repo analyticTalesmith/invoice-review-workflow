@@ -59,18 +59,18 @@ When an invoice looks like one already received, the screen shows both:
 
 ## Try it
 
-**The quick look** needs [uv](https://docs.astral.sh/uv/) and Python, with no model or GPU:
+**The quick look** needs [uv](https://docs.astral.sh/uv/) and Python, with no model or GPU. The tests use a browser to draw sample invoices, so the second line downloads one:
 
 ```console
 uv sync --locked --all-groups
+uv run playwright install chromium
 uv run python -m pytest
 ```
 
 **The full workflow** also needs Docker, Node.js, and [Ollama](https://ollama.com/) with the vision model (`ollama pull qwen3-vl:4b-instruct`). I ran it on Windows with an 8 GB GPU. In PowerShell:
 
 ```powershell
-# 1. Generate 90 synthetic invoices
-uv run playwright install chromium
+# 1. Generate 90 synthetic invoices (after the quick-look setup above)
 uv run invoice-pilot generate-v1 --seed 304 --output .cache\v1-output
 
 # 2. Put some of the page images in the intake folder
