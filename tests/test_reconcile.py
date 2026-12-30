@@ -263,3 +263,29 @@ def test_an_amount_labelled_for_another_field_is_not_a_disagreement() -> None:
     assert reconcile(VisionFields(total=999.00), LINES[:-1])["total_cents"].reason == (
         "not read by OCR"
     )
+
+
+@pytest.mark.parametrize(
+    "printed", ["Larchmere Bookkeeping Co", "New Larchmere Bookkeeping", "Larchmere Bookkeepings"]
+)
+def test_a_vendor_name_inside_a_longer_name_is_not_confirmed(printed: str) -> None:
+    reading = reconcile(VisionFields(vendor_name="Larchmere Bookkeeping"), [line(printed, 10)])
+    vendor = reading["vendor_name"]
+    assert (vendor.status, vendor.reason) == ("unconfirmed", "part of a longer line")
+    assert vendor.evidence is not None  # the reviewer sees the line it came from
+    assert vendor.evidence.quote == printed
+
+
+def test_a_vendor_name_wrapped_onto_a_second_line_is_confirmed() -> None:
+    lines = [at("Larchmere", 60, 60, 300), at("Bookkeeping", 60, 82, 300)]
+    vendor = reconcile(VisionFields(vendor_name="Larchmere Bookkeeping"), lines)["vendor_name"]
+    assert vendor.status == "confirmed"
+
+
+def test_a_vendor_name_printed_alone_somewhere_is_confirmed_despite_a_longer_line() -> None:
+    lines = [
+        line("Thank you for choosing Larchmere Bookkeeping", 10),
+        line("LARCHMERE  BOOKKEEPING", 300),
+    ]
+    vendor = reconcile(VisionFields(vendor_name="Larchmere Bookkeeping"), lines)["vendor_name"]
+    assert vendor.status == "confirmed"

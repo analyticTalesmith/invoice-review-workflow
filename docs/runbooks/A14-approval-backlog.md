@@ -32,7 +32,7 @@
    ```
 
 5. **Act on a miss.** A missed planted invoice is never paid (the gate refuses it), but it means real ones could slip through. Stop approving batches, and open each clean invoice until a session catches every planted one.
-6. **If the queue is mostly false alarms,** fix the cause rather than the reviewer: the open item is the tax rule behind most false `tax_mismatch` flags ([known issues](../known-issues.md)).
+6. **If the queue is mostly false alarms,** fix the cause rather than the reviewer: the open item is misread tax marks and amounts ([known issues](../known-issues.md)).
 
 ## Boundaries
 

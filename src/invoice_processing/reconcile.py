@@ -7,6 +7,9 @@ it, or the nearest label before it belongs to another field (a "Subtotal" amount
 the total). That catches the vision model filling a field the page does not print with
 nearby text. A field the vision model reports as not printed is ``absent``.
 
+A vendor name must be a printed line of its own: found only inside a longer line, it may be
+a shortened reading of a lookalike's name, so it is ``unconfirmed``.
+
 When OCR cannot find the vision model's subtotal or total but reads another amount under
 that field's own label, the readers disagree: the reading keeps both values (ADR 0011).
 """
@@ -24,6 +27,7 @@ from invoice_processing.schemas import Evidence
 from invoice_processing.vision import VisionFields, dollars_to_cents, money_to_cents
 
 Status = Literal["confirmed", "unconfirmed", "absent"]
+PART_OF_LINE = "part of a longer line"  # why a vendor name inside a longer one is not confirmed
 
 _NUMBER_LABELS = frozenset(
     ("invoice", "inv", "inv.", "no", "no.", "number", "#", "ref", "ref.", "doc", "document")
@@ -86,6 +90,16 @@ def normalize_vendor_name(read: str | None) -> str | None:
     if read is None:
         return None
     return re.split(r"\s[—–|]\s", " ".join(read.split()), maxsplit=1)[0]
+
+
+def _name_key(text: str) -> str:
+    return re.sub(r"[\W_]+", "", text).casefold()
+
+
+def is_name_line(name: str, text: str) -> bool:
+    """Whether this printed line is exactly this vendor name, with or without the address a
+    letterhead prints after it: "Ninefold IT Support Co" is not "Ninefold IT Support"."""
+    return _name_key(normalize_vendor_name(text) or "") == _name_key(name)
 
 
 def normalize_invoice_number(read: str | None) -> str | None:
@@ -283,6 +297,7 @@ def _reading(
     if value is None or find is None:
         return FieldReading(field, None, "absent", None)
     ordered = sorted(lines, key=lambda line: (line.bbox[1], line.bbox[0]))
+    inside_longer: Evidence | None = None
     for line in [*ordered, *_wrapped_pairs(ordered)]:
         start = find(line.text)
         if start is None:
@@ -292,10 +307,15 @@ def _reading(
         )
         if field == "vendor_name" and isinstance(value, str) and _ADDRESS.search(value):
             return FieldReading(field, value, "unconfirmed", evidence, "looks like an address")
+        if field == "vendor_name" and not is_name_line(str(value), line.text):
+            inside_longer = inside_longer or evidence
+            continue
         label = _nearest_label(line, start, ordered)
         if label is not None and field in _FIELD_LABEL and label != _FIELD_LABEL[field]:
             return FieldReading(field, value, "unconfirmed", evidence, f"labelled {label}")
         return FieldReading(field, value, "confirmed", evidence)
+    if inside_longer is not None:
+        return FieldReading(field, value, "unconfirmed", inside_longer, PART_OF_LINE)
     return FieldReading(field, value, "unconfirmed", None, "not read by OCR")
 
 

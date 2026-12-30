@@ -126,15 +126,15 @@ def test_a_second_reading_ocr_does_not_back_is_not_used() -> None:
 
 
 def test_a_real_arithmetic_error_is_not_cleared() -> None:
-    wrong = balanced_read(
-        taxes=[VisionTax(label="Sales tax (6.5%)", rate_percent=6.5, amount=16.25)], total=266.25
+    wrong = balanced_read(  # no misread tax mark explains 14.00
+        taxes=[VisionTax(label="Sales tax (6.5%)", rate_percent=6.5, amount=14.0)], total=264.0
     )
     lines = printed(wrong)  # the page really prints the wrong tax
     result = recover(wrong, lines, CONTEXT, page=PAGE, regions=FakeRegions(lines, vision=wrong))
     assert not result.resolved
     assert result.decision.failures == ["tax_mismatch"]
     # Both readers agree on the printed tax, but a tax alone is not called an invoice error:
-    # on correct pages our tax rule can disagree with how a vendor rounds (inbox).
+    # on correct pages it is usually a line's tax mark that was misread.
     assert not result.printed_error
 
 
@@ -165,12 +165,12 @@ TRAINING = VisionLine(
 SIX_FIVE = VisionTax(label="Sales tax (6.5%)", rate_percent=6.5, amount=13.0)
 
 
-def not_cleared(wrong: VisionFields, bent: VisionFields) -> None:
+def not_cleared(wrong: VisionFields, bent: VisionFields, first_verdict: str = "flag") -> None:
     """The page really prints ``wrong``, and the first reading is faithful; a second reading
     that bends a value so the arithmetic passes must not clear it."""
     lines = printed(wrong)
     before = decide(wrong, lines, CONTEXT)
-    assert before.verdict == "flag" and eligible(before.verdict, before.failures)
+    assert before.verdict == first_verdict and eligible(before.verdict, before.failures)
     assert decide(bent, printed(bent), CONTEXT).verdict == "accept"  # the bend balances
     result = recover(wrong, lines, CONTEXT, page=PAGE, regions=FakeRegions(vision=bent))
     assert not result.resolved
@@ -213,7 +213,9 @@ def test_a_bent_tax_category_does_not_clear_a_real_tax_error() -> None:
     tax = SIX_FIVE.model_copy(update={"amount": 16.25})  # 6.5% of all $250.00, exempt line too
     wrong = balanced_read(taxes=[tax], total=266.25)
     taxed = TRAINING.model_copy(update={"tax_category": "standard"})
-    not_cleared(wrong, wrong.model_copy(update={"line_items": [LAPTOP, taxed]}))
+    bent = wrong.model_copy(update={"line_items": [LAPTOP, taxed]})
+    # It looks the same as a misread mark, so it is a review, and never cleared.
+    not_cleared(wrong, bent, first_verdict="review")
 
 
 def test_an_invented_charge_does_not_clear_a_real_total_error() -> None:

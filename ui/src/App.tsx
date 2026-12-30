@@ -544,6 +544,12 @@ function dollars(value: number | null): string {
   return value === null ? "unread" : money(Math.round(value * 100));
 }
 
+const TAX_CATEGORY_LABELS: Record<Reading["line_items"][number]["tax_category"], string> = {
+  standard: "taxed",
+  reduced: "reduced rate",
+  exempt: "tax exempt",
+};
+
 function AmountsRead({ reading }: { reading: Reading }) {
   return (
     <details className="amounts">
@@ -554,7 +560,8 @@ function AmountsRead({ reading }: { reading: Reading }) {
             <tr key={i}>
               <th scope="row">{line.description ?? "line"}</th>
               <td className="value">
-                {line.qty ?? "?"} × {dollars(line.unit_price)} = {dollars(line.amount)}
+                {line.qty ?? "?"} × {dollars(line.unit_price)} = {dollars(line.amount)}{" "}
+                ({TAX_CATEGORY_LABELS[line.tax_category]})
               </td>
             </tr>
           ))}

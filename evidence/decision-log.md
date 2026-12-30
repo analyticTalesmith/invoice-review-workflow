@@ -43,3 +43,5 @@ Dated record of decisions made while building. Architectural choices also get an
 | 2026-12-14 | The DSPy arm optimizes instructions only, no few-shot demos: an image demo does not fit the 4,096-token context next to the page | Claude | spikes/dspy-eval/run.py |
 | 2026-12-14 | Keep the hand-written prompt with Instructor; DSPy stays an experiment | Claude, on measurement (evidence/dspy-v1.md) | evidence/dspy-v1.md |
 | 2026-12-15 | The clean-list limit and the large-payment threshold move to config/limits.json, read at start and shown read-only on the screen | Jon (chose the settings file) | [ADR 0017](../docs/decisions/0017-money-limits-in-a-settings-file.md) |
+| 2026-12-29 | A wrong tax that one misread mark explains goes to review, not flag, and never to accept | Claude; accepted by Jon 2026-12-30 | [ADR 0018](../docs/decisions/0018-misread-tax-marks-go-to-review.md) |
+| 2026-12-29 | A vendor name is confirmed only by a whole printed line, in the first comparison as in recovery | Claude (Jon asked for the fix) | evidence/precision-at-5.md |

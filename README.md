@@ -19,15 +19,15 @@
 | Does an invoice with an error get through? | **0 of 179 accepted** (true rate could be up to about 1.7%) | [checks](evidence/checks-v1.md) |
 | Does it catch a repeated or double-billed invoice? | **0 of 78 accepted**: 76 flagged, 2 sent to review | [history](evidence/history-v1.md) |
 | Does it mistake subscriptions and repeat orders for duplicates? | **0 of 80** raised a duplicate or billing flag | [history](evidence/history-v1.md) |
-| When it flags an invoice, is there really an error? | **About half the time** (50%, interval 39–66%) if 5% of invoices have errors | [precision](evidence/precision-at-5.md) |
+| When it flags an invoice, is there really an error? | **About 6 times in 10** (61%, interval 48–79%) if 5% of invoices have errors | [precision](evidence/precision-at-5.md) |
 | How long does a batch take? | **50 invoices in 6 minutes** on one consumer GPU: 3 of 3 errors flagged, 3 of 47 correct ones flagged by mistake | [batch](evidence/batch-50.md) |
 | Can it read layouts someone else designed? | **97% of key fields** (446 of 460) on 100 FATURA pages, reading only | [FATURA](evidence/fatura-v1.md) |
 
 **What these numbers don't show:**
 
 - **Nothing here was tested on real invoices.** The errors were planted by the same project that wrote the checks, so real mistakes may be of kinds it doesn't look for.
-- **False alarms are the weak spot.** Most of them come from one tax check that still fails on some correct invoices.
-- **The false-alarm figures aren't from a fully untouched test.** A re-reading step raised flag precision from 41% to 50%, but its rules were revised between runs on the same pages. The 0 of 179 held both before and after that step. The duplicate and billing figures were likewise rescored after two fixes made on that same set.
+- **False alarms are the weak spot.** Most come from the model misreading an amount or a line's tax mark. At a 5% error rate, about 4 in 10 invoices sent to a person really have an error.
+- **The false-alarm figures aren't from a fully untouched test.** A re-reading step raised flag precision from 41% to 50%, but its rules were revised between runs on the same pages. A later change to 61% was prompted by false alarms on those pages too. The 0 of 179 held throughout. The duplicate and billing figures were likewise rescored after two fixes made on that same set.
 
 ## How it works
 

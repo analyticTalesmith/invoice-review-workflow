@@ -46,7 +46,13 @@ export interface Failure {
 }
 
 export interface Reading {
-  line_items: { description: string | null; qty: number | null; unit_price: number | null; amount: number | null }[];
+  line_items: {
+    description: string | null;
+    qty: number | null;
+    unit_price: number | null;
+    amount: number | null;
+    tax_category: "standard" | "reduced" | "exempt";
+  }[];
   taxes: { label: string | null; rate_percent: number | null; amount: number | null }[];
   subtotal: number | null;
   shipping: number | null;

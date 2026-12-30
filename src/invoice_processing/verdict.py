@@ -8,6 +8,10 @@ confirms its key fields (``reconcile``). Then:
   amount, date or tax ID could not be read, so the checks could not all run;
 - **accept** otherwise.
 
+A wrong tax that comes out exactly right if one line's tax mark was misread
+(``tax_category_unclear``) is a doubt about the reading, not an error on the invoice: alone,
+it means review. It never leads to accept.
+
 Two readers that read different amounts for the subtotal or total disagree: the field is
 printed, so the invoice goes to review with both values. ``Decision.confidence`` is the
 calibrated chance that every key field is right (ADR 0011).
@@ -28,16 +32,19 @@ from typing import Any, Literal
 
 from invoice_processing.checks import (
     CheckContext,
+    arithmetic_failures,
     history_failures,
     history_matches,
     invoice_failures,
     missing_field_failures,
     replaced_return,
+    tax_fits_a_misread_mark,
 )
 from invoice_processing.confidence import invoice_confidence
 from invoice_processing.extraction import OcrLine
 from invoice_processing.ledger import LedgerEntry
 from invoice_processing.reconcile import (
+    PART_OF_LINE,
     FieldReading,
     normalize_invoice_number,
     normalize_tax_id,
@@ -167,7 +174,7 @@ def decide(
     displaced = {
         name
         for name, reading in readings.items()
-        if reading.reason not in (None, "not read by OCR", "readers disagree")
+        if reading.reason not in (None, "not read by OCR", "readers disagree", PART_OF_LINE)
         or (name == "total_cents" and reading.reason == "not read by OCR")
     }
     read = read.model_copy(update={_READ_ATTRIBUTE[name]: None for name in displaced})
@@ -185,6 +192,8 @@ def decide(
     )
     if record is not None and not unreadable:
         failures = invoice_failures(record, context)
+        if arithmetic_failures(record) == ["tax_mismatch"] and tax_fits_a_misread_mark(record):
+            failures = ["tax_category_unclear" if f == "tax_mismatch" else f for f in failures]
     else:
         # The arithmetic cannot run, but a copy or double bill is still one.
         failures = missing_field_failures(record or _key_record(read)) + history_failures(
@@ -196,9 +205,9 @@ def decide(
         for detail, earlier in history_matches(record or _key_record(read), context)
         if detail in failures
     }
-    if failures:
+    if set(failures) - {"tax_category_unclear"}:
         verdict: Verdict = "flag"
-    elif unconfirmed or unreadable:
+    elif failures or unconfirmed or unreadable:
         verdict = "review"
     else:
         verdict = "accept"

@@ -438,7 +438,7 @@ def returned_invoice(tmp_path: Path) -> tuple[Workflow, FakeReader]:
     reader = FakeReader()
     flow = workflow(tmp_path, reader)
     flow.submit(reader.add(tmp_path / "inv-1.png", balanced_read(**WRONG_TAX)), RECEIVED)
-    assert flow.status("inv-1").failures == ["tax_mismatch"]
+    assert flow.status("inv-1").failures == ["tax_category_unclear"]  # or a misread mark
     flow.return_to_vendor("inv-1", reason=REASON, request_id=seen(flow, "inv-1"))
     return flow, reader
 

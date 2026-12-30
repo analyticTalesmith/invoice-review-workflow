@@ -214,7 +214,7 @@ Use one modular monolith with a composition root and cohesive modules. Keep the 
   - The vendor lookup adopts only a name OCR reads on the page.
   - History flags are out of scope.
 - **Found:**
-  - Most of the false flags left are `tax_mismatch`, where both readers agree, so re-reading cannot fix them. The cause is the tax check or the generator's rounding.
+  - Most of the false flags left are `tax_mismatch`, where both readers agree, so re-reading cannot fix them. The cause was later found to be misread tax marks (ADR 0018).
   - Recovery fixes misreadings only. Jon added the other case: a real error in an invoice is returned to the vendor with a reason ([ADR 0015](decisions/0015-return-to-vendor.md)). Its reissue is linked, not flagged as a reused number. Recovery says "the invoice itself looks wrong" on 28 of 46 erroneous pages and on no correct ones.
   - The fresh security review showed that the first guard let a second reading bend an unchecked value, such as a unit price, to clear a real error, and that the vendor lookup matched a known name inside a longer one. Both are fixed: OCR must now back every value a second reading changes. The same 19 pages are still resolved.
 
@@ -294,4 +294,5 @@ Use one modular monolith with a composition root and cohesive modules. Keep the 
 | Project ADR 0015 | Return to vendor: a reviewer outcome for an invoice that is itself wrong | Accepted | 12 onward |
 | Project ADR 0016 | Clean invoices go to a batch lane a person approves; no auto-approval in the demo | Accepted | 13 onward |
 | Project ADR 0017 | The money limits live in a settings file the reviewer cannot change | Accepted | 15 onward |
+| Project ADR 0018 | A tax that fits a misread mark goes to review, not flag | Accepted | 2026-12-29 fixes |
 

@@ -271,3 +271,67 @@ def test_a_field_the_reviewer_confirmed_counts_as_confirmed() -> None:
     confirmed = decide(read, lines, CONTEXT, confirmed=frozenset({"total_cents"}))
     assert confirmed.verdict == "accept"
     assert "total_cents" not in confirmed.unconfirmed
+
+
+def with_categories(*categories: str) -> list[VisionLine]:
+    """The balanced read's lines, with the tax categories the model gave them."""
+    lines = balanced_read().line_items
+    return [
+        line.model_copy(update={"tax_category": category})
+        for line, category in zip(lines, categories, strict=True)
+    ]
+
+
+def test_a_tax_that_fits_one_misread_mark_goes_to_review_not_flag() -> None:
+    # The page marks the second line exempt; the model read it as taxed.
+    read = balanced_read(line_items=with_categories("standard", "standard"))
+    decision = decide(read, ocr_of(read), CONTEXT)
+    assert (decision.verdict, decision.failures) == ("review", ["tax_category_unclear"])
+
+
+def test_a_mark_misread_on_every_line_goes_to_review_not_flag() -> None:
+    # A "taxed" column mark read as exempt on all lines, as on one development page.
+    read = balanced_read(
+        line_items=with_categories("exempt", "exempt"),
+        taxes=[VisionTax(label="Sales tax (6.5%)", rate_percent=6.5, amount=16.25)],
+        total=266.25,
+    )
+    decision = decide(read, ocr_of(read), CONTEXT)
+    assert (decision.verdict, decision.failures) == ("review", ["tax_category_unclear"])
+
+
+def test_a_reduced_line_read_as_exempt_goes_to_review_not_flag() -> None:
+    read = balanced_read(
+        taxes=[
+            VisionTax(label="Sales tax (6.5%)", rate_percent=6.5, amount=13.0),
+            VisionTax(label="Reduced-rate tax (2%)", rate_percent=2.0, amount=1.0),
+        ],
+        total=264.0,
+    )
+    decision = decide(read, ocr_of(read), CONTEXT)
+    assert (decision.verdict, decision.failures) == ("review", ["tax_category_unclear"])
+
+
+def test_a_tax_no_misread_mark_explains_is_still_flagged() -> None:
+    read = balanced_read(
+        taxes=[VisionTax(label="Sales tax (6.5%)", rate_percent=6.5, amount=14.0)], total=264.0
+    )
+    decision = decide(read, ocr_of(read), CONTEXT)
+    assert (decision.verdict, decision.failures) == ("flag", ["tax_mismatch"])
+
+
+def test_a_misread_mark_does_not_excuse_another_failure() -> None:
+    read = balanced_read(line_items=with_categories("standard", "standard"), total=300.0)
+    decision = decide(read, ocr_of(read), CONTEXT)
+    assert decision.verdict == "flag"
+    assert set(decision.failures) == {"tax_mismatch", "total_mismatch"}
+
+
+def test_a_shortened_lookalike_vendor_is_not_accepted_as_the_known_one() -> None:
+    read = balanced_read()  # the model shortened the printed name to the known vendor's
+    lines = [
+        replace(line, text="Ninefold IT Support Co") if line.text == read.vendor_name else line
+        for line in ocr_of(read)
+    ]
+    decision = decide(read, lines, CONTEXT)
+    assert (decision.verdict, decision.unconfirmed) == ("review", ["vendor_name"])

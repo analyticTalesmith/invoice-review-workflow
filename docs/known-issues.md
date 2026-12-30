@@ -4,8 +4,8 @@ What is still wrong or missing, most important first.
 
 ## Accuracy
 
-- **One tax check causes most false alarms.** On some correct invoices, both readers agree on every amount and the tax check still fails. The likely cause is a difference in rounding between the check and the generator, but that hasn't been confirmed ([precision](../evidence/precision-at-5.md)).
-- **A shortened vendor name can pass.** The first comparison accepts a vendor name found anywhere in a printed line, so a lookalike with a longer name could be taken for the known vendor. The re-reading step already requires the whole line to match.
+- **The model misreads tax marks.** It sometimes takes a line marked exempt or reduced rate for another kind, and OCR doesn't check the marks. When one simple misreading explains the tax, the invoice goes to review instead of being flagged ([ADR 0018](decisions/0018-misread-tax-marks-go-to-review.md)). Several misread marks, or a misread amount, still cause false alarms ([precision](../evidence/precision-at-5.md)).
+- **A lookalike vendor name split over two lines could pass.** A vendor name must match a whole printed line. If a longer name wraps so that its first line is exactly a known vendor, that line still matches.
 - **A missing vendor is sometimes reported as an unknown one,** because the model reads a logo or web address as the name. The invoice is still flagged, with the wrong reason ([checks](../evidence/checks-v1.md)).
 - **Every price change in a recurring charge is flagged,** including a real increase. A reviewer can't yet mark the new price as normal.
 

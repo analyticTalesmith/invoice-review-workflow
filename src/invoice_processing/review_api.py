@@ -39,6 +39,10 @@ EXPLANATIONS = {
     "line_amount_mismatch": "A line's amount is not its quantity times its unit price.",
     "line_sum_mismatch": "The line amounts do not add up to the subtotal.",
     "tax_mismatch": "A tax amount is not its rate applied to the taxed lines.",
+    "tax_category_unclear": (
+        "The tax fits only if a line's exempt or reduced-rate mark was misread, or the vendor"
+        " taxed the wrong line. Compare each line's mark with the page."
+    ),
     "total_mismatch": "Subtotal, tax, shipping and discount do not add up to the total.",
     "due_before_issue": "The due date is before the issue date.",
     "issue_in_future": "The issue date is after the day the invoice arrived.",

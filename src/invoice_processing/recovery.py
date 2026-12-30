@@ -30,7 +30,12 @@ from typing import Literal, Protocol
 
 from invoice_processing.checks import CheckContext
 from invoice_processing.extraction import OcrLine
-from invoice_processing.reconcile import labelled_lines, normalize_vendor_name, printed_amounts
+from invoice_processing.reconcile import (
+    is_name_line,
+    labelled_lines,
+    normalize_vendor_name,
+    printed_amounts,
+)
 from invoice_processing.verdict import Decision, decide
 from invoice_processing.vision import VisionFields, VisionLine, VisionTax, dollars_to_cents
 
@@ -145,7 +150,7 @@ def next_step(
     needs_amounts = (
         decision.unreadable
         or bool(_AMOUNT_FIELDS & set(decision.unconfirmed))
-        or bool(set(decision.failures) & ARITHMETIC)
+        or bool(set(decision.failures) & (ARITHMETIC | {"tax_category_unclear"}))
     )
     if needs_amounts and ("reread_amounts", None) not in tried:
         return "reread_amounts", None
@@ -185,22 +190,11 @@ def recover(
         decision = decide(current_read, current_lines, context)
         if decision.verdict == "accept":
             return Recovery(True, tuple(steps), current_read, current_lines, decision)
-    # Not a tax alone: on correct pages our tax rule can disagree with a vendor's rounding.
+    # Not a tax alone: on correct pages it is usually a line's tax mark that was misread.
     printed_error = amounts_backed and bool(
         set(decision.failures) & (ARITHMETIC - {"tax_mismatch"})
     )
     return Recovery(False, tuple(steps), read, lines, original, printed_error)
-
-
-def _name_key(text: str) -> str:
-    return re.sub(r"[\W_]+", "", text).casefold()
-
-
-def _prints(name: str, lines: Sequence[OcrLine]) -> bool:
-    """OCR reads exactly this name as a line of its own, not inside a longer name: a page
-    from "Ninefold IT Support Co" does not print the known "Ninefold IT Support"."""
-    key = _name_key(name)
-    return any(_name_key(normalize_vendor_name(line.text) or "") == key for line in lines)
 
 
 def _vendor_lookup(
@@ -210,7 +204,7 @@ def _vendor_lookup(
     matches = [
         known
         for known in sorted(context.known_vendors)
-        if _prints(known, lines)
+        if any(is_name_line(known, line.text) for line in lines)
         and SequenceMatcher(None, seen, known.casefold()).ratio() >= VENDOR_SIMILARITY
     ]
     if len(matches) != 1:

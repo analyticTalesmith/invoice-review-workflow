@@ -18,7 +18,8 @@ pytest.importorskip(
 
 from fastapi.testclient import TestClient  # noqa: E402
 
-from invoice_processing.review_api import REVIEW_ORIGINS, create_app  # noqa: E402
+from invoice_processing.checks import REASON_BY_DETAIL  # noqa: E402
+from invoice_processing.review_api import EXPLANATIONS, REVIEW_ORIGINS, create_app  # noqa: E402
 from invoice_processing.workflow import Workflow  # noqa: E402
 from test_verdict import balanced_read  # noqa: E402
 from test_workflow import FakeReader, workflow  # noqa: E402
@@ -353,3 +354,7 @@ def test_the_screen_can_show_the_limits_in_force(tmp_path: Path) -> None:
     }
     # Read-only: the reviewer cannot widen their own one-click list (ADR 0017).
     assert client.post("/api/limits", headers={"Origin": UI}).status_code == 405
+
+
+def test_every_failure_is_explained_to_the_reviewer() -> None:
+    assert set(REASON_BY_DETAIL) == set(EXPLANATIONS)

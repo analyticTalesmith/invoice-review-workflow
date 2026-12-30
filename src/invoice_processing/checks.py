@@ -14,6 +14,7 @@ REASON_BY_DETAIL = {
     "line_amount_mismatch": "arithmetic",
     "line_sum_mismatch": "arithmetic",
     "tax_mismatch": "arithmetic",
+    "tax_category_unclear": "arithmetic",  # raised by the verdict, never injected
     "total_mismatch": "arithmetic",
     "due_before_issue": "date_logic",
     "issue_in_future": "date_logic",
@@ -87,6 +88,29 @@ def arithmetic_failures(fields: Mapping[str, Any]) -> list[str]:
         if expected_total != fields["total_cents"]:
             failures.append("total_mismatch")
     return failures
+
+
+def tax_fits_a_misread_mark(fields: Mapping[str, Any]) -> bool:
+    """Whether every tax comes out exactly right if one tax mark was misread: one line
+    belongs to another category, or every line of one category does.
+
+    Only these simple changes are tried. Trying every mix of categories would find one that
+    fits almost any wrong tax on a long invoice.
+    """
+    lines: list[Mapping[str, Any]] = fields["line_items"]
+    read = [line["tax_category"] for line in lines]
+    possible = {"standard", "exempt"} | {tax["category"] for tax in fields["taxes"]}
+    for new in possible:
+        one_line = [[*read[:i], new, *read[i + 1 :]] for i in range(len(read))]
+        one_mark = [[new if c == old else c for c in read] for old in set(read)]
+        for categories in one_line + one_mark:
+            changed = [
+                {**line, "tax_category": category}
+                for line, category in zip(lines, categories, strict=True)
+            ]
+            if "tax_mismatch" not in arithmetic_failures({**fields, "line_items": changed}):
+                return True
+    return False
 
 
 def _parse_date(value: str) -> date | None:
