@@ -4,7 +4,7 @@ import re
 from collections import Counter
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, field
-from datetime import date
+from datetime import date, timedelta
 from typing import Any
 
 from invoice_processing.ledger import LedgerEntry
@@ -19,6 +19,7 @@ REASON_BY_DETAIL = {
     "due_before_issue": "date_logic",
     "issue_in_future": "date_logic",
     "impossible_date": "date_logic",
+    "due_date_not_terms": "date_logic",  # raised by the verdict, never injected
     "duplicate_invoice_number": "reference",
     "malformed_tax_id": "reference",
     "unknown_vendor": "reference",
@@ -131,6 +132,16 @@ def date_failures(fields: Mapping[str, Any], received_date: date) -> list[str]:
     if due < issue:
         failures.append("due_before_issue")
     return failures
+
+
+def due_date_fits_terms(fields: Mapping[str, Any], terms_days: int) -> bool:
+    """Whether the due date is the issue date plus the printed terms ("Net 30" is 30 days).
+    True when a date is impossible or the due date comes before the issue date, since
+    ``date_failures`` reports those."""
+    issue, due = _parse_date(fields["issue_date"]), _parse_date(fields["due_date"])
+    if issue is None or due is None or due < issue:
+        return True
+    return due == issue + timedelta(days=terms_days)
 
 
 def vendor_key(name: str) -> str:

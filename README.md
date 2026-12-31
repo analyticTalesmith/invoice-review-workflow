@@ -52,6 +52,7 @@ flowchart LR
 - **A doubtful reading gets a second look.** Fixed rules choose at most three re-reading steps, and none of them can clear a duplicate warning.
 - **A person approves every invoice.** Clean, small invoices wait in a list that can be approved together. Known-bad invoices can be planted in it to test whether anyone is still looking.
 - **Money limits are settings,** in [config/limits.json](config/limits.json).
+- **Vendors and billing cycles are edited in the app,** and every change is recorded.
 
 When an invoice looks like one already received, the screen shows both:
 

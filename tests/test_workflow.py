@@ -19,19 +19,23 @@ pytest.importorskip(
     "langgraph.graph", reason="LangGraph runs in the container (ADR 0013)", exc_type=ImportError
 )
 
-from invoice_processing.autonomy import ActorIdentity, parse_policy_config  # noqa: E402
+from invoice_processing.autonomy import ActorIdentity, AuditLog, parse_policy_config  # noqa: E402
 from invoice_processing.extraction import OcrLine  # noqa: E402
+from invoice_processing.vendors import Vendor, load_vendors  # noqa: E402
 from invoice_processing.vision import VisionFields, VisionTax  # noqa: E402
 from invoice_processing.workflow import (  # noqa: E402
+    AUDIT_LOG,
+    VENDORS,
     CannotResume,
     NotAwaitingReview,
     RunStopped,
     StaleRequest,
+    StaleVendors,
     Workflow,
     WorkflowSettings,
     payment_tool,
 )
-from test_recovery import FakeRegions  # noqa: E402
+from test_recovery import FakeRegions, printed  # noqa: E402
 from test_verdict import balanced_read, ocr_of  # noqa: E402
 
 REVIEWER = "reviewer"
@@ -947,3 +951,159 @@ def test_an_invoice_with_an_unused_amount_is_kept_off_the_clean_list(tmp_path: P
     assert flow.clean() == []
     [unused] = flow.item("inv-1")["decision"]["unused_amounts"]
     assert (unused["cents"], unused["text"]) == (-7890, "Deposit received -$78.90")
+
+
+def misread_mark(tmp_path: Path, reader: FakeReader) -> Workflow:
+    """The page marks "Training" exempt; the model read it as taxed, so the tax does not fit."""
+    lines = balanced_read().line_items
+    read = balanced_read(
+        line_items=[lines[0], lines[1].model_copy(update={"tax_category": "standard"})]
+    )
+    flow = workflow(tmp_path, reader)
+    first = flow.submit(reader.add(tmp_path / "inv-1.png", read), RECEIVED)
+    assert (first.verdict, first.failures) == ("review", ["tax_category_unclear"])
+    return flow
+
+
+def test_a_reviewer_corrects_a_misread_tax_mark_and_the_checks_pass(tmp_path: Path) -> None:
+    flow = misread_mark(tmp_path, FakeReader())
+    fixed = flow.correct(
+        "inv-1", {"line_items.1.tax_category": "exempt"}, request_id=seen(flow, "inv-1")
+    )
+    assert (fixed.verdict, fixed.failures, fixed.tool) == ("accept", [], "approve_for_payment")
+    assert flow.labels("inv-1") == [
+        {"field": "line_items.1.tax_category", "read": "standard", "corrected": "exempt"}
+    ]
+    item = flow.item("inv-1")
+    assert item["reading"]["line_items"][1]["tax_category"] == "exempt"
+    assert item["corrected"] == ["line_items.1.tax_category"]
+
+
+def test_a_reviewer_corrects_a_lines_quantity_price_and_amount(tmp_path: Path) -> None:
+    lines = balanced_read().line_items
+    wrong = lines[0].model_copy(update={"qty": 7, "unit_price": 10.0, "amount": 20.0})
+    reader = FakeReader()
+    flow = workflow(tmp_path, reader)
+    read = balanced_read(line_items=[wrong, lines[1]])
+    first = flow.submit(reader.add(tmp_path / "inv-1.png", read), RECEIVED)
+    assert first.verdict == "flag"
+    fixed = flow.correct(
+        "inv-1",
+        {
+            "line_items.0.qty": 2,
+            "line_items.0.unit_price_cents": 10_000,
+            "line_items.0.amount_cents": 20_000,
+        },
+        request_id=seen(flow, "inv-1"),
+    )
+    assert (fixed.verdict, fixed.failures) == ("accept", [])
+    assert {label["field"]: label["read"] for label in flow.labels("inv-1")} == {
+        "line_items.0.qty": 7,
+        "line_items.0.unit_price_cents": 1_000,
+        "line_items.0.amount_cents": 2_000,
+    }
+
+
+@pytest.mark.parametrize(
+    "bad",
+    [
+        {"line_items.2.qty": 1},  # the page has two lines
+        {"line_items.0.tax_category": "free"},
+        {"line_items.0.tax_category": None},
+        {"line_items.0.qty": "2"},
+        {"line_items.0.qty": True},
+        {"line_items.0.amount_cents": 20.5},
+        {"line_items.0.colour": "red"},
+        {"line_items.-1.qty": 1},
+    ],
+)
+def test_a_line_correction_the_checks_cannot_use_is_refused(
+    tmp_path: Path, bad: dict[str, Any]
+) -> None:
+    flow = misread_mark(tmp_path, FakeReader())
+    shown = seen(flow, "inv-1")
+    with pytest.raises(ValueError):
+        flow.correct("inv-1", bad, request_id=shown)
+    assert flow.decide("inv-1", approve=False, request_id=shown).status == "held"
+
+
+def test_a_label_for_a_line_the_recovery_re_read_records_the_value_shown(tmp_path: Path) -> None:
+    # The first reading found no lines, so a position means nothing in it.
+    lines = balanced_read().line_items
+    taxed = balanced_read(
+        line_items=[lines[0], lines[1].model_copy(update={"tax_category": "standard"})],
+        taxes=[VisionTax(label="Sales tax (6.5%)", rate_percent=6.5, amount=16.25)],
+        total=266.25,
+    )
+    reader = FakeReader()
+    whole = printed(taxed)
+    regions = FakeRegions(ocr=whole, vision=taxed)
+    flow = workflow(tmp_path, reader, regions=regions)
+    read = taxed.model_copy(update={"line_items": []})
+    flow.submit(reader.add(tmp_path / "inv-1.png", read, whole), RECEIVED)
+    assert flow.item("inv-1")["recovery"]["resolved"]
+    flow.correct("inv-1", {"line_items.0.qty": 3}, request_id=seen(flow, "inv-1"))
+    assert flow.labels("inv-1") == [{"field": "line_items.0.qty", "read": 2, "corrected": 3}]
+
+
+ACME = Vendor("Acme Cleaning", "monthly")
+
+
+def test_a_vendor_added_in_the_app_is_known_when_the_invoice_is_checked_again(
+    tmp_path: Path,
+) -> None:
+    reader = FakeReader()
+    flow = workflow(tmp_path, reader)
+    read = balanced_read(vendor_name="Acme Cleaning")
+    first = flow.submit(reader.add(tmp_path / "inv-1.png", read), RECEIVED)
+    assert (first.verdict, first.failures) == ("flag", ["unknown_vendor"])
+
+    flow.set_vendors([*flow.vendors(), ACME], version=flow.vendors_version())
+    assert flow.status("inv-1").verdict == "flag"  # nothing changes until it is asked for
+
+    again = flow.correct("inv-1", {}, request_id=seen(flow, "inv-1"))
+    # A person already had it, so it still needs their approval and stays in their queue.
+    assert (again.verdict, again.tool) == ("accept", "approve_for_payment")
+    assert [s.invoice_id for s in flow.queue()] == ["inv-1"]
+    assert flow.labels("inv-1") == []
+
+
+def test_a_new_billing_cycle_is_used_by_the_recurring_checks(tmp_path: Path) -> None:
+    reader = FakeReader()
+    flow = workflow(tmp_path, reader)
+    flow.set_vendors([Vendor("Ninefold IT Support", "monthly")], version=flow.vendors_version())
+    flow.submit(reader.add(tmp_path / "inv-1.png", balanced_read()), RECEIVED)
+    second = balanced_read(invoice_number="NF01190", issue_date="2026-03-05")
+    status = flow.submit(reader.add(tmp_path / "inv-2.png", second), RECEIVED)
+    assert status.failures == ["recurring_two_in_period"]
+
+
+def test_vendor_changes_are_saved_audited_and_listed(tmp_path: Path) -> None:
+    flow = workflow(tmp_path, FakeReader())
+    flow.set_vendors([Vendor("Ninefold IT Support", "quarterly"), ACME],
+                     version=flow.vendors_version())  # fmt: skip
+    flow.set_vendors([Vendor("Ninefold IT Support", "quarterly")], version=flow.vendors_version())
+    assert [(c["vendor"], c["change"], c["reviewer"]) for c in flow.vendor_changes()] == [
+        ("Acme Cleaning", "removed", REVIEWER),
+        ("Ninefold IT Support", "billing changed from not recurring to quarterly", REVIEWER),
+        ("Acme Cleaning", "added, billed monthly", REVIEWER),
+    ]
+    assert load_vendors(tmp_path / "workbench" / VENDORS) == tuple(flow.vendors())
+    events = AuditLog(tmp_path / "workbench" / AUDIT_LOG).events()
+    assert [e.event for e in events if e.tool == "update_vendors"].count("executed") == 2
+
+
+def test_saving_an_unchanged_list_records_nothing(tmp_path: Path) -> None:
+    flow = workflow(tmp_path, FakeReader())
+    flow.set_vendors(flow.vendors(), version=flow.vendors_version())
+    assert flow.vendor_changes() == []
+    assert not (tmp_path / "workbench" / VENDORS).exists()
+
+
+def test_a_list_changed_since_it_was_shown_is_not_overwritten(tmp_path: Path) -> None:
+    flow = workflow(tmp_path, FakeReader())
+    shown = flow.vendors_version()
+    flow.set_vendors([*flow.vendors(), ACME], version=shown)
+    with pytest.raises(StaleVendors):
+        flow.set_vendors([], version=shown)
+    assert ACME in flow.vendors()

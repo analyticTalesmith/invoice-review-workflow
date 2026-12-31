@@ -449,3 +449,14 @@ def amounts_not_in(used: set[int], lines: Sequence[OcrLine]) -> list[PrintedAmou
                     abs(cents), PrintedAmount(cents, _row_text(line, lines), line.bbox)
                 )
     return list(found.values())
+
+
+# "Net 30", "NET30" or "net 30 days", but not an amount such as "Net 250.00" or "Net 1,250".
+_NET_DAYS = re.compile(r"\bnet\s*(\d{1,3})(?![\d%]|[.,]\d)", re.IGNORECASE)
+
+
+def printed_terms_days(lines: Sequence[OcrLine]) -> int | None:
+    """The days in the payment terms OCR reads ("Net 30" is 30), or None when the page
+    prints none, or prints two that differ."""
+    found = {int(match.group(1)) for line in lines for match in _NET_DAYS.finditer(line.text)}
+    return found.pop() if len(found) == 1 else None

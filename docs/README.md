@@ -36,7 +36,7 @@ Each action has a tier in [config/autonomy.json](../config/autonomy.json), which
 
 | Action | Tier | What that means |
 |---|---:|---|
-| Record a correction as a label, record a re-reading, record a return to the vendor | 1 | Recorded in the audit log; moves no money |
+| Record a correction as a label, record a re-reading, record a return to the vendor, change the vendor list | 1 | Recorded in the audit log; moves no money |
 | Approve a clean invoice automatically | 2 | **Off.** It needs a track record and the owner's consent, and there is no way to give that consent yet, so a person approves clean invoices ([ADR 0016](decisions/0016-clean-invoices-in-a-batch-lane.md)) |
 | Approve for payment, clear a duplicate or billing flag, approve a large payment, override a duplicate | 3 | One person must approve each one ([ADR 0012](decisions/0012-review-workflow-and-autonomy-gate.md)) |
 

@@ -49,3 +49,6 @@ Dated record of decisions made while building. Architectural choices also get an
 | 2026-12-31 | A possible duplicate on an unconfirmed value stays a review, but needs the duplicate override to approve | Claude | [ADR 0010](../docs/decisions/0010-ledger-and-history-checks.md) note |
 | 2026-12-31 | Every test and the type check move to a Linux test image, after Smart App Control blocked the project's Python; it stays on | Jon | [ADR 0013](../docs/decisions/0013-workflow-runs-in-a-linux-container.md) note |
 | 2026-12-31 | An amount on the page that the reading does not use sends the invoice to review, instead of asking the model for more fields | Jon | [ADR 0020](../docs/decisions/0020-unused-amounts-go-to-review.md) |
+| 2026-12-31 | The reviewer edits vendors and billing cycles in the app; the money limits stay read-only | Jon | [ADR 0021](../docs/decisions/0021-vendor-settings-in-the-app.md) |
+| 2026-12-31 | Reviewers can correct line items and tax marks, not only the seven key fields | Jon | [Journal, slice 18](../docs/architecture-journal.md) |
+| 2026-12-31 | Compare the due date with the printed payment terms; a mismatch means review, not a flag | Jon chose the check; review rather than flag was the build's choice | [Journal, slice 18](../docs/architecture-journal.md) |

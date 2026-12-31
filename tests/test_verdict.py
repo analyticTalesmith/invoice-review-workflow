@@ -3,6 +3,8 @@
 from dataclasses import replace
 from datetime import date
 
+import pytest
+
 from invoice_processing.checks import CheckContext, reference_failures
 from invoice_processing.extraction import OcrLine
 from invoice_processing.ledger import LedgerEntry
@@ -394,3 +396,52 @@ def test_an_unused_amount_does_not_soften_a_flag() -> None:
     decision = decide(read, ocr_of(read) + row("Deposit", "$78.90", 500), CONTEXT)
     assert (decision.verdict, decision.failures) == ("flag", ["unknown_vendor"])
     assert len(decision.unused_amounts) == 1
+
+
+def terms_line(text: str) -> OcrLine:
+    return OcrLine(text=text, page=1, bbox=(40, 400, 600, 420), confidence=0.95)
+
+
+def test_a_due_date_that_does_not_fit_the_printed_terms_goes_to_review_not_flag() -> None:
+    read = balanced_read(due_date="2026-03-12")  # ten days after issue
+    decision = decide(read, [*ocr_of(read), terms_line("Terms: Net 30")], CONTEXT)
+    assert (decision.verdict, decision.failures) == ("review", ["due_date_not_terms"])
+
+
+@pytest.mark.parametrize("text", ["Terms: Net 30", "Payment terms Net30", "2% 10, net 30 days"])
+def test_a_due_date_that_fits_the_printed_terms_passes(text: str) -> None:
+    read = balanced_read()  # issued March 2, due April 1
+    assert decide(read, [*ocr_of(read), terms_line(text)], CONTEXT).verdict == "accept"
+
+
+@pytest.mark.parametrize("text", ["Net due $263.00", "Net 250.00", "Net 1,250", "Net 30.5 kg"])
+def test_a_net_amount_is_not_payment_terms(text: str) -> None:
+    read = balanced_read()
+    decision = decide(read, [*ocr_of(read), terms_line(text)], CONTEXT)
+    assert "due_date_not_terms" not in decision.failures
+
+
+def test_two_different_terms_on_a_page_settle_nothing() -> None:
+    read = balanced_read()
+    lines = [*ocr_of(read), terms_line("Terms: Net 10"), terms_line("Contracts: Net 60")]
+    assert decide(read, lines, CONTEXT).verdict == "accept"
+
+
+def test_terms_are_not_compared_with_a_date_ocr_did_not_confirm() -> None:
+    read = balanced_read(due_date="2026-03-12")
+    lines = [line for line in ocr_of(read) if "Due date" not in line.text]
+    decision = decide(read, [*lines, terms_line("Terms: Net 30")], CONTEXT)
+    assert (decision.verdict, decision.failures) == ("review", [])
+
+
+def test_a_due_date_before_the_issue_date_is_reported_once() -> None:
+    read = balanced_read(due_date="2026-02-20")
+    decision = decide(read, [*ocr_of(read), terms_line("Terms: Net 30")], CONTEXT)
+    assert (decision.verdict, decision.failures) == ("flag", ["due_before_issue"])
+
+
+def test_terms_that_do_not_fit_do_not_soften_a_flag() -> None:
+    read = balanced_read(due_date="2026-03-12", total=300.0)
+    decision = decide(read, [*ocr_of(read), terms_line("Terms: Net 30")], CONTEXT)
+    assert decision.verdict == "flag"
+    assert set(decision.failures) == {"total_mismatch", "due_date_not_terms"}

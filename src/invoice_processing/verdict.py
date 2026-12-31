@@ -12,6 +12,8 @@ confirms its key fields (``reconcile``). Then:
 A wrong tax that comes out exactly right if one line's tax mark was misread
 (``tax_category_unclear``) is a doubt about the reading, not an error on the invoice: alone,
 it means review. It never leads to accept.
+So is a due date that does not fit the printed payment terms (``due_date_not_terms``): vendors
+move due dates for weekends and agreements, so only a person can say which one holds.
 
 Two readers that read different amounts for the subtotal or total disagree: the field is
 printed, so the invoice goes to review with both values. ``Decision.confidence`` is the
@@ -40,6 +42,7 @@ from typing import Any, Literal
 from invoice_processing.checks import (
     CheckContext,
     arithmetic_failures,
+    due_date_fits_terms,
     history_failures,
     history_matches,
     invoice_failures,
@@ -58,6 +61,7 @@ from invoice_processing.reconcile import (
     normalize_invoice_number,
     normalize_tax_id,
     normalize_vendor_name,
+    printed_terms_days,
     reconcile,
 )
 from invoice_processing.vision import VisionFields, dollars_to_cents
@@ -91,9 +95,14 @@ _DETAIL_INPUTS = {
     "issue_in_future": {"issue_date"},
     "due_before_issue": {"issue_date", "due_date"},
     "impossible_date": {"issue_date", "due_date"},
+    "due_date_not_terms": {"issue_date", "due_date"},
     "line_sum_mismatch": {"subtotal_cents"},
     "total_mismatch": {"subtotal_cents", "total_cents"},
 }
+
+
+# Failures that are a doubt to settle on the page, not an error: alone, they mean review.
+_DOUBTS = {"tax_category_unclear", "due_date_not_terms"}
 
 
 @dataclass(frozen=True)
@@ -218,6 +227,9 @@ def decide(
         failures = invoice_failures(record, context)
         if arithmetic_failures(record) == ["tax_mismatch"] and tax_fits_a_misread_mark(record):
             failures = ["tax_category_unclear" if f == "tax_mismatch" else f for f in failures]
+        terms_days = printed_terms_days(lines)
+        if terms_days is not None and not due_date_fits_terms(record, terms_days):
+            failures.append("due_date_not_terms")
     else:
         # The arithmetic cannot run, but a copy or double bill is still one.
         failures = missing_field_failures(record or _key_record(read)) + history_failures(
@@ -227,7 +239,7 @@ def decide(
     matches = dict(history_matches(record or _key_record(read), context))
     related = {detail: earlier for detail, earlier in matches.items() if detail in failures}
     suspected = {detail: earlier for detail, earlier in matches.items() if detail not in failures}
-    if set(failures) - {"tax_category_unclear"}:
+    if set(failures) - _DOUBTS:
         verdict: Verdict = "flag"
     elif failures or unconfirmed or unreadable or unused_amounts:
         verdict = "review"

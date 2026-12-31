@@ -446,3 +446,60 @@ def test_an_invoice_decided_before_unused_amounts_existed_still_opens(
     monkeypatch.setattr(flow, "item", old_item)
     client = TestClient(create_app(flow), base_url="http://localhost:8000")
     assert client.get("/api/invoices/inv-1").json()["unused_amounts"] == []
+
+
+def test_the_vendor_settings_are_shown_and_saved(
+    setup: tuple[TestClient, FakeReader, Path],
+) -> None:
+    client, _, _ = setup
+    shown = client.get("/api/vendors").json()
+    assert shown["vendors"] == [{"name": "Ninefold IT Support", "billing": None}]
+    assert shown["changes"] == []
+    body = {
+        "version": shown["version"],
+        "vendors": [*shown["vendors"], {"name": "Acme Cleaning", "billing": "monthly"}],
+    }
+    saved = client.post("/api/vendors", json=body)
+    assert saved.status_code == 200
+    # In name order, so the list is easy to scan.
+    assert [v["name"] for v in saved.json()["vendors"]] == ["Acme Cleaning", "Ninefold IT Support"]
+    assert saved.json()["changes"][0]["change"] == "added, billed monthly"
+    assert client.post("/api/vendors", json=body).status_code == 409  # changed since shown
+
+
+def test_a_bad_vendor_list_is_refused_with_the_reason(
+    setup: tuple[TestClient, FakeReader, Path],
+) -> None:
+    client, _, _ = setup
+    version = client.get("/api/vendors").json()["version"]
+    for vendor in ({"name": "", "billing": None}, {"name": "Acme", "billing": "weekly"}):
+        refused = client.post("/api/vendors", json={"version": version, "vendors": [vendor]})
+        assert refused.status_code == 422
+        assert isinstance(refused.json()["detail"], str)  # words the screen can show
+
+
+def test_another_sites_page_cannot_change_the_vendors(
+    setup: tuple[TestClient, FakeReader, Path],
+) -> None:
+    client, _, _ = setup
+    version = client.get("/api/vendors").json()["version"]
+    refused = client.post(
+        "/api/vendors",
+        json={"version": version, "vendors": []},
+        headers={"origin": "https://example.com"},
+    )
+    assert refused.status_code == 403
+
+
+def test_the_server_starts_from_the_saved_vendor_list_else_the_starting_one(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from invoice_processing.review_server import workflow_settings
+    from invoice_processing.vendors import Vendor, save_vendors
+
+    monkeypatch.setenv("WORKBENCH_DIR", str(tmp_path))
+    assert "Ninefold IT Support" in workflow_settings().known_vendors
+    save_vendors(tmp_path / "vendors.json", [Vendor("Acme  Cleaning", "monthly")])
+    settings = workflow_settings()
+    assert settings.known_vendors == {"Acme Cleaning"}
+    assert settings.cadences == {"acme cleaning": "monthly"}

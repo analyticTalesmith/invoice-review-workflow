@@ -49,9 +49,9 @@ import re
 import sqlite3
 import threading
 import unicodedata
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Mapping, Sequence
 from contextlib import closing, suppress
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass, field, replace
 from datetime import UTC, date, datetime
 from pathlib import Path
 from typing import Any, Literal, Protocol, TypedDict
@@ -70,12 +70,13 @@ from invoice_processing.autonomy import (
     SqliteInbox,
     load_or_create_digest_key,
 )
-from invoice_processing.checks import CheckContext, is_known_vendor
+from invoice_processing.checks import CheckContext, is_known_vendor, vendor_key
 from invoice_processing.extraction import OcrLine
 from invoice_processing.ledger import Ledger
 from invoice_processing.reconcile import reconcile
 from invoice_processing.recovery import RegionReader, changed_values, eligible, recover
 from invoice_processing.redact import scrub
+from invoice_processing.vendors import Vendor, parse_vendors, save_vendors, vendor_changes
 from invoice_processing.verdict import decide, ledger_entry
 from invoice_processing.vision import VisionFields, dollars_to_cents
 
@@ -97,9 +98,10 @@ DUPLICATE_DETAILS = frozenset(
 )
 RETURN_REASON_LIMIT = 500
 AUDIT_LOG = Path("audit") / "audit.sqlite"  # inside the working folder
+VENDORS = Path("vendors.json")  # inside the working folder, once changed in the app
 
-# A reviewer can correct the key fields; each maps to the reading's attribute. Amounts are
-# corrected in cents.
+# A reviewer can correct the key fields, and the lines (below). Each maps to the reading's
+# attribute. Amounts are corrected in cents.
 CORRECTABLE = {
     "vendor_name": "vendor_name",
     "vendor_tax_id": "vendor_tax_id",
@@ -109,6 +111,17 @@ CORRECTABLE = {
     "subtotal_cents": "subtotal",
     "total_cents": "total",
 }
+
+# Each line of the item table is corrected one value at a time, by its position:
+# "line_items.0.qty" is the first line's quantity.
+LINE_CORRECTABLE = {
+    "qty": "qty",
+    "unit_price_cents": "unit_price",
+    "amount_cents": "amount",
+    "tax_category": "tax_category",
+}
+TAX_CATEGORIES = ("standard", "reduced", "exempt")
+_LINE_FIELD = re.compile(r"line_items\.(\d+)\.(\w+)")
 
 
 class NotAwaitingReview(ValueError):
@@ -121,6 +134,10 @@ class NotInCleanList(ValueError):
 
 class StaleRequest(ValueError):
     """The reviewer acted on a request that is no longer the invoice's current one."""
+
+
+class StaleVendors(ValueError):
+    """The vendor list changed after the reviewer opened it."""
 
 
 class RunStopped(RuntimeError):
@@ -166,6 +183,14 @@ class InvoiceStatus:
     vendor_name: str | None = None
     invoice_number: str | None = None
     total_cents: int | None = None
+
+
+def vendor_settings(vendors: Sequence[Vendor]) -> dict[str, Any]:
+    """The vendor list as ``WorkflowSettings`` holds it."""
+    return {
+        "known_vendors": frozenset(vendor.name for vendor in vendors),
+        "cadences": {vendor_key(v.name): v.billing for v in vendors if v.billing is not None},
+    }
 
 
 def payment_tool(facts: Mapping[str, Any], settings: WorkflowSettings) -> str:
@@ -239,6 +264,13 @@ CREATE TABLE IF NOT EXISTS labels (
     field TEXT NOT NULL,
     read_value TEXT NOT NULL,
     corrected_value TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS vendor_changes (
+    seq INTEGER PRIMARY KEY AUTOINCREMENT,
+    at TEXT NOT NULL,
+    reviewer TEXT NOT NULL,
+    vendor TEXT NOT NULL,
+    change TEXT NOT NULL
 );
 """
 
@@ -348,6 +380,23 @@ class _Store:
             for name, read, corrected in rows
         ]
 
+    def add_vendor_changes(self, reviewer: str, changes: Sequence[tuple[str, str]]) -> None:
+        at = datetime.now(UTC).isoformat(timespec="seconds")
+        with closing(self._connect()) as connection, connection:
+            connection.executemany(
+                "INSERT INTO vendor_changes (at, reviewer, vendor, change) VALUES (?, ?, ?, ?)",
+                [(at, reviewer, vendor, change) for vendor, change in changes],
+            )
+
+    def vendor_changes(self, limit: int) -> list[dict[str, str]]:
+        with closing(self._connect()) as connection:
+            connection.row_factory = sqlite3.Row
+            rows = connection.execute(
+                "SELECT at, reviewer, vendor, change FROM vendor_changes ORDER BY seq DESC LIMIT ?",
+                (limit,),
+            ).fetchall()
+        return [dict(row) for row in rows]
+
 
 # Invoice states before a list, and gate events that settle a request.
 _UNROUTED = ("received", "allowed")
@@ -356,15 +405,26 @@ _DECIDED_EVENTS = frozenset({"approved", "rejected", "executed"})
 _ISO_DATE = re.compile(r"\d{4}-\d{2}-\d{2}")
 
 
-def validate_corrections(corrections: Mapping[str, Any]) -> None:
+def _line_field(name: str) -> tuple[int, str] | None:
+    """The line position and column a correction names, or None when it names no line."""
+    match = _LINE_FIELD.fullmatch(name)
+    if match is None or match.group(2) not in LINE_CORRECTABLE:
+        return None
+    return int(match.group(1)), match.group(2)
+
+
+def validate_corrections(corrections: Mapping[str, Any], line_count: int) -> None:
     """Refuse a correction the checks could not use: amounts are integer cents, text is a
-    string or empty, dates are YYYY-MM-DD (an impossible date may be what was printed)."""
-    unknown = set(corrections) - CORRECTABLE.keys()
-    if unknown:
-        raise ValueError(f"{sorted(unknown)} cannot be corrected")
+    string or empty, dates are YYYY-MM-DD (an impossible date may be what was printed), a
+    quantity is a whole number, and a line must be one of the ``line_count`` that were read."""
     for name, value in corrections.items():
-        if name.endswith("_cents"):
+        line = _line_field(name)
+        if name not in CORRECTABLE and (line is None or line[0] >= line_count):
+            raise ValueError(f"{name} cannot be corrected")
+        if name.endswith(("_cents", ".qty")):
             valid = type(value) is int
+        elif name.endswith(".tax_category"):
+            valid = value in TAX_CATEGORIES
         elif name.endswith("_date"):
             valid = value is None or (isinstance(value, str) and bool(_ISO_DATE.fullmatch(value)))
         else:
@@ -374,16 +434,26 @@ def validate_corrections(corrections: Mapping[str, Any]) -> None:
 
 
 def _field_value(read: VisionFields, name: str) -> Any:
-    value = getattr(read, CORRECTABLE[name])
+    line = _line_field(name)
+    if line is None:
+        value = getattr(read, CORRECTABLE[name])
+    else:
+        value = getattr(read.line_items[line[0]], LINE_CORRECTABLE[line[1]])
     return dollars_to_cents(value) if name.endswith("_cents") else value
 
 
 def _apply_corrections(read: VisionFields, corrections: Mapping[str, Any]) -> VisionFields:
-    update = {
-        CORRECTABLE[name]: value / 100 if name.endswith("_cents") else value
-        for name, value in corrections.items()
-    }
-    return read.model_copy(update=update)
+    update: dict[str, Any] = {}
+    items = list(read.line_items)
+    for name, corrected in corrections.items():
+        value = corrected / 100 if name.endswith("_cents") else corrected
+        line = _line_field(name)
+        if line is None:
+            update[CORRECTABLE[name]] = value
+        else:
+            position, column = line
+            items[position] = items[position].model_copy(update={LINE_CORRECTABLE[column]: value})
+    return read.model_copy(update=update | {"line_items": items})
 
 
 def _ocr_lines(raw: list[dict[str, Any]]) -> list[OcrLine]:
@@ -457,6 +527,8 @@ class Workflow:
         self._reader = reader
         self._regions = regions
         self._settings = settings
+        self._identity = identity
+        self._vendors_path = workdir / VENDORS
         self._store = _Store(workdir / "workflow.sqlite")
         self._ledger_path = workdir / "ledger.sqlite"
         self._inbox = SqliteInbox(workdir / "audit" / "inbox.sqlite", identity)
@@ -473,8 +545,51 @@ class Workflow:
 
     @property
     def settings(self) -> WorkflowSettings:
-        """The thresholds this workflow routes by, fixed at start."""
+        """What this workflow routes by. The money limits are fixed at start; the vendors
+        and billing cycles change with ``set_vendors``."""
         return self._settings
+
+    # Vendors and billing cycles (ADR 0021).
+
+    def vendors(self) -> list[Vendor]:
+        """The vendor list in force, by name."""
+        listed = {"vendors": [
+            {"name": name, "billing": self._settings.cadences.get(vendor_key(name))}
+            for name in sorted(self._settings.known_vendors, key=str.casefold)
+        ]}  # fmt: skip
+        return list(parse_vendors(listed))
+
+    def vendors_version(self) -> str:
+        """Names the list in force, so a change made to an older one can be refused."""
+        listed = json.dumps([asdict(vendor) for vendor in self.vendors()])
+        return hashlib.sha256(listed.encode()).hexdigest()
+
+    def set_vendors(self, vendors: Sequence[Vendor], *, version: str) -> None:
+        """Replace the vendor list, save it and record what changed.
+
+        ``version`` is the list the reviewer started from; ``StaleVendors`` when it is no
+        longer in force. Invoices already checked keep their verdict until checked again.
+        """
+        with self._lock:
+            if version != self.vendors_version():
+                raise StaleVendors("the vendor list has changed since it was shown; reload it")
+            changes = vendor_changes(self.vendors(), vendors)
+            if not changes:
+                return
+            reviewer = self._identity().actor_id or "unknown"
+
+            def save() -> None:
+                save_vendors(self._vendors_path, vendors)
+                self._settings = replace(self._settings, **vendor_settings(vendors))
+                self._store.add_vendor_changes(reviewer, changes)
+
+            arguments = {"vendors": [asdict(vendor) for vendor in vendors]}
+            request = self._gate.request("update_vendors", arguments)
+            self._gate.execute(request.request_id, arguments, save)  # Tier 1: audited
+
+    def vendor_changes(self, limit: int = 20) -> list[dict[str, str]]:
+        """The latest changes to the vendor list, newest first."""
+        return self._store.vendor_changes(limit)
 
     # The reviewer's and the intake's operations.
 
@@ -546,10 +661,14 @@ class Workflow:
         """Record corrections as labels and check the page again; it waits for review anew.
 
         On a planted page a correction is a catch: the reviewer saw it was wrong. It ends
-        there, with no label from a fake page and no second seeded request."""
-        validate_corrections(corrections)
+        there, with no label from a fake page and no second seeded request.
+
+        No corrections at all checks the page again as it is, after a settings change."""
         with self._lock:
             row = self._awaiting(invoice_id, request_id)
+            state = self._graph.get_state(self._thread(row["file_sha256"])).values
+            shown, _ = _current(state)
+            validate_corrections(corrections, len(shown.line_items))
             self._inbox.reject(row["request_id"])  # the uncorrected action is not the one
             if row["seeded"]:
                 self._run(row, Command(resume={"action": "decided"}))
@@ -642,6 +761,7 @@ class Workflow:
             "decision": state.get("decision", {}),
             "reading": read.model_dump(),
             "fields": fields,
+            "corrected": list(corrections),
             "labels": self._store.labels(invoice_id),
             "recovery": state.get("recovery"),
             "returned": state.get("returned"),
@@ -887,10 +1007,13 @@ class Workflow:
         invoice_id, decision = state["invoice_id"], state["decision"]
         tool = payment_tool(decision, self._settings)
         recovered = "recovered" in state
-        if (state.get("corrections") or recovered) and tool == "auto_approve_clean":
+        # Once in the review queue, or taken out of the clean list, an invoice stays there.
+        in_review = self._store.row(invoice_id)["lane"] == "review"
+        if (state.get("corrections") or recovered or in_review) and tool == "auto_approve_clean":
             # Saving a correction is not an approval: a corrected page always waits for
-            # the reviewer, even after auto-approval has earned autonomy. Nor does a page
-            # the recovery step re-read (ADR 0014).
+            # the reviewer, even after auto-approval has earned autonomy. So does a page
+            # checked again after a settings change, and one the recovery step re-read
+            # (ADR 0014).
             tool = "approve_for_payment"
         seeded = bool(state.get("seeded"))
         if seeded:
@@ -923,9 +1046,7 @@ class Workflow:
             seeded=seeded,
         )  # fmt: skip
         status = {"pending": "awaiting_review"}.get(result.status, result.status)
-        # Once taken out of the clean list, an invoice stays in the review queue.
-        taken_out = self._store.row(invoice_id)["lane"] == "review"
-        lane = "clean" if tool == "auto_approve_clean" and not taken_out else "review"
+        lane = "clean" if tool == "auto_approve_clean" and not in_review else "review"
         self._store.update(
             invoice_id, status=status, verdict=verdict, tool=tool, lane=lane,
             request_id=result.request_id, reason=result.reason, decision=json.dumps(decision),
@@ -978,13 +1099,17 @@ class Workflow:
     def _correct(self, state: InvoiceState) -> dict[str, Any]:
         invoice_id = state["invoice_id"]
         corrections = state.get("corrections", {})
-        read = VisionFields.model_validate(state["reading"])  # the model's own reading
+        first = VisionFields.model_validate(state["reading"])  # the model's own reading
+        # A line's position holds only in the reading the reviewer saw: a re-read may have
+        # found lines the first reading missed.
+        shown, _ = _current(state)
         for name, value in state["pending_corrections"].items():
             arguments = {"invoice_id": invoice_id, "field": name, "value": value}
+            read = first if name in CORRECTABLE else shown
             request = self._gate.request("record_label", arguments)
             self._gate.execute(
                 request.request_id, arguments,
-                lambda n=name, v=value: self._store.add_label(
+                lambda n=name, v=value, read=read: self._store.add_label(
                     invoice_id, n, _field_value(read, n), v
                 ),
             )  # fmt: skip

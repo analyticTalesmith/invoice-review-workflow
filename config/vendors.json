@@ -1,0 +1,23 @@
+{
+  "vendors": [
+    {"name": "Ashcombe Security Monitoring", "billing": "quarterly"},
+    {"name": "Bluewren Courier Co.", "billing": null},
+    {"name": "Bramblewick Paper & Supply Co.", "billing": null},
+    {"name": "Brightmoor Telecom", "billing": "monthly"},
+    {"name": "Cinderpath Web Studio", "billing": null},
+    {"name": "Cobaltline Cloud Services", "billing": "monthly"},
+    {"name": "Copperline Electronics Depot", "billing": null},
+    {"name": "Fennick & Lowe Bookkeeping", "billing": "monthly"},
+    {"name": "Fernhollow Print Works", "billing": null},
+    {"name": "Harrowgate Cleaning Services", "billing": null},
+    {"name": "Harrowgate Property Management", "billing": "monthly"},
+    {"name": "Larchmere Bookkeeping", "billing": null},
+    {"name": "Ninefold IT Support", "billing": null},
+    {"name": "Oakhaven Facilities Maintenance", "billing": null},
+    {"name": "Pellridge Pest Control", "billing": "quarterly"},
+    {"name": "Quillmore Office Goods", "billing": null},
+    {"name": "Saltmarsh Packaging Co.", "billing": null},
+    {"name": "Tidewell Water & Coffee Service", "billing": "monthly"},
+    {"name": "Tinderbox Hardware Supply", "billing": null}
+  ]
+}

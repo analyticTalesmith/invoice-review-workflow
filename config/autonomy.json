@@ -2,6 +2,7 @@
   "reviewers": ["local-reviewer"],
   "tools": {
     "record_label": { "tier": 1 },
+    "update_vendors": { "tier": 1 },
     "recover_reading": { "tier": 1 },
     "return_to_vendor": { "tier": 1 },
     "auto_approve_clean": {

@@ -9,11 +9,13 @@ import {
   type Item,
   type Limits,
   type Metrics,
-  type Reading,
   type Recovery,
   type ReturnedInvoice,
   type Suspicion,
 } from "./api";
+import { LineItems, lineLabel, TAX_CATEGORY_LABELS } from "./LineItems";
+import { money, toCents } from "./money";
+import { Settings } from "./Settings";
 
 const FIELD_LABELS: Record<string, string> = {
   vendor_name: "Vendor",
@@ -43,26 +45,22 @@ const APPROVE_LABELS: Record<string, string> = {
 
 const VERDICT_LABELS = { accept: "Checks pass", review: "Needs a look", flag: "Flagged" };
 
-function money(cents: number | null | undefined): string {
-  if (cents === null || cents === undefined) return "unread";
-  const sign = cents < 0 ? "-" : "";
-  const abs = Math.abs(cents);
-  const dollars = Math.trunc(abs / 100).toLocaleString("en-US");
-  return `${sign}$${dollars}.${String(abs % 100).padStart(2, "0")}`;
-}
+// Failures a misread line can cause: the lines are opened for the reviewer to compare.
+const AMOUNT_FAILURES = new Set([
+  "line_amount_mismatch",
+  "line_sum_mismatch",
+  "tax_mismatch",
+  "tax_category_unclear",
+  "total_mismatch",
+]);
+
+const fieldLabel = (name: string) => FIELD_LABELS[name] ?? lineLabel(name) ?? name;
 
 function show(name: string, value: Field["value"]): string {
   if (value === null) return "—";
+  if (name.endsWith(".tax_category"))
+    return TAX_CATEGORY_LABELS[value as keyof typeof TAX_CATEGORY_LABELS];
   return name.endsWith("_cents") && typeof value === "number" ? money(value) : String(value);
-}
-
-/** Dollars as typed ("1,130.16") to integer cents, without floating point. */
-function toCents(text: string): number | null {
-  const match = /^\s*(-)?\$?\s*([\d,]+)(?:\.(\d{1,2}))?\s*$/.exec(text);
-  if (!match) return null;
-  const whole = Number(match[2]!.replaceAll(",", ""));
-  const fraction = Number((match[3] ?? "0").padEnd(2, "0"));
-  return (match[1] ? -1 : 1) * (whole * 100 + fraction);
 }
 
 export function App() {
@@ -76,6 +74,7 @@ export function App() {
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [settings, setSettings] = useState(false);
 
   const refresh = useCallback(async (keep?: string | null) => {
     try {
@@ -113,6 +112,11 @@ export function App() {
   useEffect(() => {
     void refresh();
   }, [refresh]);
+
+  function open(id: string) {
+    setSettings(false);
+    setSelected(id);
+  }
 
   /** Approve the clean list exactly as it is on screen; the API refuses it if it changed. */
   async function approveClean() {
@@ -154,6 +158,9 @@ export function App() {
   return (
     <div className="layout">
       <aside className="queue" aria-label="Invoices waiting for review">
+        <button className="open-settings" aria-pressed={settings} onClick={() => setSettings(!settings)}>
+          Settings
+        </button>
         <h1>Review queue</h1>
         <p className="muted">{queue.length} waiting</p>
         {error && <p role="alert" className="error">{error}</p>}
@@ -163,7 +170,7 @@ export function App() {
               <button
                 className={row.invoice_id === selected ? "row selected" : "row"}
                 aria-current={row.invoice_id === selected}
-                onClick={() => setSelected(row.invoice_id)}
+                onClick={() => open(row.invoice_id)}
               >
                 <span className="row-top">
                   <span>{row.vendor_name ?? "Unread vendor"}</span>
@@ -194,7 +201,7 @@ export function App() {
                     </button>
                   )}
                   {row.status === "blocked" && (
-                    <button onClick={() => setSelected(row.invoice_id)}>Open the invoice</button>
+                    <button onClick={() => open(row.invoice_id)}>Open the invoice</button>
                   )}
                 </li>
               ))}
@@ -221,7 +228,7 @@ export function App() {
                 <button
                   className={row.invoice_id === selected ? "row selected" : "row"}
                   aria-current={row.invoice_id === selected}
-                  onClick={() => setSelected(row.invoice_id)}
+                  onClick={() => open(row.invoice_id)}
                 >
                   <span className="row-top">
                     <span>{row.vendor_name ?? "Unread vendor"}</span>
@@ -252,7 +259,7 @@ export function App() {
                   <button
                     className={row.invoice_id === selected ? "row selected" : "row"}
                     aria-current={row.invoice_id === selected}
-                    onClick={() => setSelected(row.invoice_id)}
+                    onClick={() => open(row.invoice_id)}
                   >
                     <span className="row-top">
                       <span>{row.vendor_name ?? "Unread vendor"}</span>
@@ -276,7 +283,9 @@ export function App() {
         )}
       </aside>
       <main>
-        {selected ? (
+        {settings ? (
+          <Settings limits={limits} onClose={() => setSettings(false)} />
+        ) : selected ? (
           <ItemView
             key={selected}
             id={selected}
@@ -325,10 +334,16 @@ function ItemView(props: {
       if (name.endsWith("_cents")) {
         const cents = toCents(text);
         if (cents === null) {
-          setError(`${FIELD_LABELS[name]}: enter an amount such as 1,130.16`);
+          setError(`${fieldLabel(name)}: enter an amount such as 1,130.16`);
           return;
         }
         corrections[name] = cents;
+      } else if (name.endsWith(".qty")) {
+        if (!/^\s*-?\d+\s*$/.test(text)) {
+          setError(`${fieldLabel(name)}: enter a whole number`);
+          return;
+        }
+        corrections[name] = Number(text);
       } else {
         corrections[name] = text.trim() || null;
       }
@@ -339,6 +354,21 @@ function ItemView(props: {
       setEdits({});
       onDone(id); // the queue shows the rechecked verdict too
       setError(null);
+    } catch (e) {
+      setError((e as Error).message);
+      onFailed();
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  /** Check the invoice again as it is, with the vendor settings now in force. */
+  async function checkAgain() {
+    setBusy(true);
+    try {
+      setItem(await api.correct(id, status.request_id ?? "", {}));
+      setError(null);
+      onDone(id);
     } catch (e) {
       setError((e as Error).message);
       onFailed();
@@ -399,6 +429,11 @@ function ItemView(props: {
   const related = [...item.failures, ...item.suspected].find((f) => f.related)?.related ?? null;
   const suspected = item.suspected.length > 0;
   const unused = item.unused_amounts.length > 0;
+  // The checks the vendor settings decide: after changing those, the invoice can be checked again.
+  const usesVendorSettings = item.failures.some(
+    (f) => f.detail === "unknown_vendor" || f.detail.startsWith("recurring_"),
+  );
+  const aboutAmounts = item.failures.some((f) => AMOUNT_FAILURES.has(f.detail));
   return (
     <article className="item">
       <header>
@@ -459,7 +494,6 @@ function ItemView(props: {
       {unused && <UnusedAmountsNote amounts={item.unused_amounts} total={status.total_cents} />}
       {item.recovery && item.recovery.steps.length > 0 && <RecoveryNote recovery={item.recovery} />}
       <Disagreements fields={item.fields} />
-      {(item.failures.length > 0 || unused) && <AmountsRead reading={item.reading} />}
 
       <div className={related ? "pages two" : "pages"}>
         <PageView
@@ -523,6 +557,17 @@ function ItemView(props: {
         </table>
       </section>
 
+      <LineItems
+        reading={item.reading}
+        corrected={item.corrected}
+        edits={edits}
+        onEdit={(name, text) =>
+          setEdits(({ [name]: _, ...rest }) => (text === null ? rest : { ...rest, [name]: text }))
+        }
+        editable={awaiting && !busy}
+        open={aboutAmounts || unused}
+      />
+
       {error && <p role="alert" className="error">{error}</p>}
       {awaiting && returning !== null && (
         <section aria-label="Return to vendor" className="return-form">
@@ -573,6 +618,11 @@ function ItemView(props: {
             decide={(approve) => void decide(approve)}
           />
         )}
+        {!dirty && usesVendorSettings && (
+          <button onClick={() => void checkAgain()} disabled={busy}>
+            Check again with the current vendor settings
+          </button>
+        )}
         {!dirty && inClean && (
           <button onClick={() => void takeOut()} disabled={busy}>
             Take out of the clean list for full review
@@ -591,7 +641,7 @@ function ItemView(props: {
       {item.labels.length > 0 && (
         <p className="muted">
           Corrections recorded:{" "}
-          {item.labels.map((l) => `${FIELD_LABELS[l.field] ?? l.field} ${String(l.read)} → ${String(l.corrected)}`).join("; ")}
+          {item.labels.map((l) => `${fieldLabel(l.field)} ${show(l.field, l.read as Field["value"])} → ${show(l.field, l.corrected as Field["value"])}`).join("; ")}
         </p>
       )}
     </article>
@@ -628,52 +678,6 @@ function seededMessage(result: InvoiceStatus): string | undefined {
   return result.reason === "caught"
     ? `${result.invoice_id} was a planted test invoice with a known error. You caught it.`
     : `${result.invoice_id} was a planted test invoice with a known error. It was not paid.`;
-}
-
-/** Dollars as the vision model read them, for checking an arithmetic flag by eye. */
-function dollars(value: number | null): string {
-  return value === null ? "unread" : money(Math.round(value * 100));
-}
-
-const TAX_CATEGORY_LABELS: Record<Reading["line_items"][number]["tax_category"], string> = {
-  standard: "taxed",
-  reduced: "reduced rate",
-  exempt: "tax exempt",
-};
-
-function AmountsRead({ reading }: { reading: Reading }) {
-  return (
-    <details className="amounts">
-      <summary>Amounts read from the page ({reading.line_items.length} lines)</summary>
-      <table className="fields compact">
-        <tbody>
-          {reading.line_items.map((line, i) => (
-            <tr key={i}>
-              <th scope="row">{line.description ?? "line"}</th>
-              <td className="value">
-                {line.qty ?? "?"} × {dollars(line.unit_price)} = {dollars(line.amount)}{" "}
-                ({TAX_CATEGORY_LABELS[line.tax_category]})
-              </td>
-            </tr>
-          ))}
-          <tr><th scope="row">Subtotal</th><td className="value">{dollars(reading.subtotal)}</td></tr>
-          {reading.taxes.map((tax, i) => (
-            <tr key={`tax-${i}`}>
-              <th scope="row">{tax.label?.includes("%") ? tax.label : `${tax.label ?? "Tax"} (${tax.rate_percent ?? "?"}%)`}</th>
-              <td className="value">{dollars(tax.amount)}</td>
-            </tr>
-          ))}
-          {reading.shipping !== null && (
-            <tr><th scope="row">Shipping</th><td className="value">{dollars(reading.shipping)}</td></tr>
-          )}
-          {reading.discount !== null && (
-            <tr><th scope="row">Discount</th><td className="value">{dollars(reading.discount)}</td></tr>
-          )}
-          <tr><th scope="row">Total</th><td className="value">{dollars(reading.total)}</td></tr>
-        </tbody>
-      </table>
-    </details>
-  );
 }
 
 /** The checks' recommendation is the prominent button: hold a flagged invoice, approve

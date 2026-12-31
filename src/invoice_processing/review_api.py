@@ -23,6 +23,7 @@ from fastapi.responses import FileResponse, JSONResponse
 from pydantic import BaseModel, StrictInt, StrictStr
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
+from invoice_processing.vendors import VendorsError, parse_vendors
 from invoice_processing.verdict import unconfirmed_inputs
 from invoice_processing.workflow import (
     CannotResume,
@@ -31,6 +32,7 @@ from invoice_processing.workflow import (
     NotInCleanList,
     RunStopped,
     StaleRequest,
+    StaleVendors,
     Workflow,
 )
 
@@ -51,6 +53,10 @@ EXPLANATIONS = {
     "due_before_issue": "The due date is before the issue date.",
     "issue_in_future": "The issue date is after the day the invoice arrived.",
     "impossible_date": "A date does not exist on the calendar.",
+    "due_date_not_terms": (
+        "The due date does not match the payment terms printed on the page. Check which one the"
+        " vendor means before scheduling the payment."
+    ),
     "duplicate_invoice_number": "This vendor already used this invoice number for another bill.",
     "malformed_tax_id": "The vendor's tax ID is not in the NN-NNNNNNN form.",
     "unknown_vendor": "The vendor is not on the approved vendor list.",
@@ -98,6 +104,11 @@ class Batch(BaseModel):
 
 class Resume(BaseModel):
     """Empty: a JSON body is required because a cross-site form cannot send one."""
+
+
+class Vendors(BaseModel):
+    vendors: list[dict[str, Any]]
+    version: str  # the list the reviewer started from
 
 
 class Corrections(BaseModel):
@@ -295,6 +306,28 @@ def create_app(workflow: Workflow, origins: frozenset[str] = REVIEW_ORIGINS) -> 
             "clean_list_max_cents": workflow.settings.auto_approve_limit_cents,
             "large_payment_from_cents": workflow.settings.large_payment_cents,
         }
+
+    def vendors_view() -> dict[str, Any]:
+        return {
+            "vendors": [asdict(vendor) for vendor in workflow.vendors()],
+            "version": workflow.vendors_version(),
+            "changes": workflow.vendor_changes(),
+        }
+
+    @app.get("/api/vendors")
+    def vendors() -> dict[str, Any]:  # pyright: ignore[reportUnusedFunction]
+        return vendors_view()
+
+    @app.post("/api/vendors")
+    def save_vendors(body: Vendors) -> dict[str, Any]:  # pyright: ignore[reportUnusedFunction]
+        """The reviewer may change these, unlike the money limits (ADR 0021)."""
+        try:
+            workflow.set_vendors(parse_vendors({"vendors": body.vendors}), version=body.version)
+        except VendorsError as error:
+            raise HTTPException(422, str(error)) from None
+        except StaleVendors as error:
+            raise HTTPException(409, str(error)) from None
+        return vendors_view()
 
     @app.get("/api/metrics")
     def metrics() -> dict[str, Any]:  # pyright: ignore[reportUnusedFunction]

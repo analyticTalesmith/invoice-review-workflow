@@ -42,6 +42,7 @@ services:
       PAGES_DIR: /data/incoming
       POLICY_FILE: /app/config/autonomy.json
       LIMITS_FILE: /app/config/limits.json
+      VENDORS_FILE: /app/config/vendors.json
       INVOICE_REVIEWER: local-reviewer
       OLLAMA_BASE_URL: http://host.docker.internal:11434
       LANGSMITH_TRACING: "false"

@@ -289,6 +289,13 @@ Use one modular monolith with a composition root and cohesive modules. Keep the 
 | Ground-truth JSON schema freeze (split already frozen by ADR 0007) | Project 06 data contract | Before Project 06 starts |
 | OCR engine bake-off on noisy and held-out layouts | Reader selection beyond this pilot baseline | Revisit after generator v1 expands the corpus |
 
+## Slice 18: Reviewer settings and line corrections
+
+- **Status:** done. [ADR 0021](decisions/0021-vendor-settings-in-the-app.md).
+- **Line corrections:** a reviewer can correct each line's quantity, unit price, amount and tax mark. Each correction is a label, and the page is checked again.
+- **Payment terms:** when the page prints "Net N" and the due date is not N days after the issue date, the invoice goes to review. It never flags, because vendors move due dates for weekends and agreements. On 590 saved readings, OCR read the terms on all 488 pages that print them, and the check raised no false doubts. None of those pages has terms that disagree with its due date, so only unit tests show it catching one.
+- **Vendors and billing cycles:** edited in the app, with a record of each change.
+
 ## Decision index
 
 | ADR | Decision | State | Relevant slices |
@@ -317,4 +324,5 @@ Use one modular monolith with a composition root and cohesive modules. Keep the 
 | Project ADR 0018 | A tax that fits a misread mark goes to review, not flag | Accepted | 2026-12-29 fixes |
 | Project ADR 0019 | Confidence is shown to the reviewer, not used as a gate | Accepted | 16 |
 | Project ADR 0020 | An amount the reading does not use goes to review | Accepted | 17 |
+| Project ADR 0021 | The reviewer edits vendors and billing cycles in the app | Accepted | 18 |
 

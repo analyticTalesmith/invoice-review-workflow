@@ -8,6 +8,8 @@ Runs in the container (ADR 0013). Settings come from the environment Docker Comp
 - ``PAGES_DIR``: the folder pages arrive in; runs store page paths relative to it;
 - ``POLICY_FILE``: the trusted tier file, ``config/autonomy.json``;
 - ``LIMITS_FILE``: the money limits, ``config/limits.json`` (ADR 0017);
+- ``VENDORS_FILE``: the starting vendor list, ``config/vendors.json``; a list changed in the
+  app is kept in the working folder and used instead (ADR 0021);
 - ``INVOICE_REVIEWER``: the reviewer's identity. The API answers only on this machine's
   loopback address, so whoever can reach it is the one local reviewer (ADR 0012, decision 6);
 - ``OLLAMA_BASE_URL`` and ``VISION_MODEL``: the local vision reader;
@@ -26,18 +28,20 @@ from pathlib import Path
 
 from invoice_processing.autonomy import ActorIdentity, AuditLog, load_policy_config
 from invoice_processing.extraction import OcrLine
-from invoice_processing.generator_v1 import KNOWN_VENDOR_NAMES, RECURRING_CADENCES
 from invoice_processing.limits import load_limits
 from invoice_processing.ocr import RapidOcrReader
 from invoice_processing.regions import LocalRegionReader
 from invoice_processing.review_api import REVIEW_ORIGINS, create_app
+from invoice_processing.vendors import load_vendors
 from invoice_processing.vision import VisionFields, VisionReader, ollama_client
 from invoice_processing.workflow import (
     AUDIT_LOG,
+    VENDORS,
     RunStopped,
     Workflow,
     WorkflowSettings,
     intake_folder,
+    vendor_settings,
 )
 
 
@@ -61,13 +65,15 @@ def review_origins() -> frozenset[str]:
 
 
 def workflow_settings() -> WorkflowSettings:
-    """Thresholds for routing, with the money limits from ``LIMITS_FILE`` (ADR 0017)."""
+    """What to route by: the money limits from ``LIMITS_FILE`` (ADR 0017), and the vendors
+    last saved in the app, or those in ``VENDORS_FILE`` before any change (ADR 0021)."""
     limits = load_limits(Path(os.environ.get("LIMITS_FILE", "config/limits.json")))
+    saved = workbench_dir() / VENDORS
+    starting = Path(os.environ.get("VENDORS_FILE", "config/vendors.json"))
     return WorkflowSettings(
-        KNOWN_VENDOR_NAMES,
-        RECURRING_CADENCES,
         large_payment_cents=limits.large_payment_from_cents,
         auto_approve_limit_cents=limits.clean_list_max_cents,
+        **vendor_settings(load_vendors(saved if saved.exists() else starting)),
     )
 
 

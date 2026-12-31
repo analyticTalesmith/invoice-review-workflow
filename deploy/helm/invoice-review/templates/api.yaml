@@ -32,6 +32,7 @@ spec:
             - { name: PAGES_DIR, value: /data/incoming }
             - { name: POLICY_FILE, value: /app/config/autonomy.json }
             - { name: LIMITS_FILE, value: /etc/invoice-review/limits.json }
+            - { name: VENDORS_FILE, value: /app/config/vendors.json }
             - { name: INVOICE_REVIEWER, value: {{ .Values.api.reviewer | quote }} }
             - { name: OLLAMA_BASE_URL, value: {{ .Values.api.ollamaBaseUrl | quote }} }
             - { name: VISION_MODEL, value: {{ .Values.api.visionModel | quote }} }

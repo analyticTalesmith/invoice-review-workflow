@@ -76,6 +76,8 @@ export interface Item {
   /** Amounts printed on the page that nothing in the reading accounts for (ADR 0020). */
   unused_amounts: { cents: number; text: string }[];
   labels: { field: string; read: unknown; corrected: unknown }[];
+  /** The names of every value the reviewer corrected, such as "line_items.0.qty". */
+  corrected: string[];
   recovery: Recovery | null;
   /** Set once the reviewer returned the invoice to its vendor (ADR 0015). */
   returned: { reason: string; request_id: string } | null;
@@ -111,6 +113,20 @@ export interface Metrics {
 export interface Limits {
   clean_list_max_cents: number;
   large_payment_from_cents: number;
+}
+
+export interface Vendor {
+  name: string;
+  /** How often a recurring vendor bills; null when it does not. */
+  billing: "monthly" | "quarterly" | null;
+}
+
+/** The vendor list, which the reviewer may change (ADR 0021). */
+export interface VendorSettings {
+  vendors: Vendor[];
+  /** Names this list: the API refuses a change made to an older one. */
+  version: string;
+  changes: { at: string; reviewer: string; vendor: string; change: string }[];
 }
 
 export interface ReturnedInvoice extends InvoiceStatus {
@@ -167,4 +183,7 @@ export const api = {
   resume: (id: string) => call<InvoiceStatus>(`/api/invoices/${encodeURIComponent(id)}/resume`, post({})),
   metrics: () => call<Metrics>("/api/metrics"),
   limits: () => call<Limits>("/api/limits"),
+  vendors: () => call<VendorSettings>("/api/vendors"),
+  saveVendors: (vendors: Vendor[], version: string) =>
+    call<VendorSettings>("/api/vendors", post({ vendors, version })),
 };
