@@ -1,6 +1,6 @@
 """Composition root for the review workflow: ``serve`` the review API, ``intake`` a folder,
-``plant`` known-bad pages in the clean list to measure the reviewer (ADR 0016), or show the
-``backlog`` (runbooks A.7 and A.14, docs/runbooks/).
+``plant`` known-bad pages in the clean list to measure the reviewer (ADR 0016), show the
+``backlog`` (runbooks A.7 and A.14, docs/runbooks/), or ``verify`` the audit log.
 
 Runs in the container (ADR 0013). Settings come from the environment Docker Compose sets:
 
@@ -19,10 +19,12 @@ from __future__ import annotations
 
 import argparse
 import os
+import sys
+from collections.abc import Sequence
 from datetime import date
 from pathlib import Path
 
-from invoice_processing.autonomy import ActorIdentity, load_policy_config
+from invoice_processing.autonomy import ActorIdentity, AuditLog, load_policy_config
 from invoice_processing.extraction import OcrLine
 from invoice_processing.generator_v1 import KNOWN_VENDOR_NAMES, RECURRING_CADENCES
 from invoice_processing.limits import load_limits
@@ -30,7 +32,13 @@ from invoice_processing.ocr import RapidOcrReader
 from invoice_processing.regions import LocalRegionReader
 from invoice_processing.review_api import REVIEW_ORIGINS, create_app
 from invoice_processing.vision import VisionFields, VisionReader, ollama_client
-from invoice_processing.workflow import Workflow, WorkflowSettings, intake_folder
+from invoice_processing.workflow import (
+    AUDIT_LOG,
+    RunStopped,
+    Workflow,
+    WorkflowSettings,
+    intake_folder,
+)
 
 
 class LocalPageReader:
@@ -63,6 +71,22 @@ def workflow_settings() -> WorkflowSettings:
     )
 
 
+def workbench_dir() -> Path:
+    return Path(os.environ.get("WORKBENCH_DIR", ".workbench/state"))
+
+
+def verify_audit_log(path: Path) -> bool:
+    """Check the hash chain of the workflow's audit log, and say what was found. A missing log
+    fails: it must not be created here and then pass as an intact, empty one."""
+    if not path.exists():
+        print(f"no audit log at {path}")
+        return False
+    log = AuditLog(path)
+    intact = log.verify()
+    print(f"audit log {'intact' if intact else 'BROKEN'}, {len(log.events())} events")
+    return intact
+
+
 def build_workflow() -> Workflow:
     reviewer = os.environ.get("INVOICE_REVIEWER", "local-reviewer")
     policy = load_policy_config(Path(os.environ.get("POLICY_FILE", "config/autonomy.json")))
@@ -72,7 +96,7 @@ def build_workflow() -> Workflow:
     ocr = RapidOcrReader()
     vision = VisionReader(ollama_client(), os.environ.get("VISION_MODEL", "qwen3-vl:4b-instruct"))
     return Workflow(
-        Path(os.environ.get("WORKBENCH_DIR", ".workbench/state")),
+        workbench_dir(),
         LocalPageReader(ocr, vision),
         policy,
         identity=lambda: ActorIdentity(reviewer, True),
@@ -83,10 +107,14 @@ def build_workflow() -> Workflow:
 
 
 def print_backlog(workflow: Workflow) -> None:
-    """Counts and oldest arrival per list, then the reviewer's measures (runbook A.14)."""
+    """Counts and oldest arrival per list, why an invoice is stuck or blocked, then the
+    reviewer's measures (runbooks A.7 and A.14)."""
     for name, waiting in workflow.backlog().items():
         oldest = workflow.oldest_arrival(name) or "-"
         print(f"{name:7} {len(waiting):4} waiting, oldest arrived {oldest}")
+        if name in ("stuck", "blocked"):
+            for status in waiting:
+                print(f"  {status.invoice_id}: {status.reason or 'no error recorded'}")
     metrics = workflow.gate_metrics()
     rate = metrics.seeded_catch_rate
     print(
@@ -97,7 +125,7 @@ def print_backlog(workflow: Workflow) -> None:
     )
 
 
-def main() -> None:
+def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="invoice-review")
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("serve", help="serve the review API on port 8000")
@@ -110,28 +138,39 @@ def main() -> None:
     )
     plant.add_argument("folder", type=Path)
     commands.add_parser("backlog", help="what is waiting, by list, and the seeded catch rate")
-    args = parser.parse_args()
+    commands.add_parser("verify", help="check that the audit log has not been altered")
+    args = parser.parse_args(argv)
     if args.command == "serve":
         import uvicorn
 
         # 0.0.0.0 inside the container only; Compose publishes the port on 127.0.0.1.
         uvicorn.run(create_app(build_workflow(), review_origins()), host="0.0.0.0", port=8000)  # noqa: S104
-        return
+        return 0
+    if args.command == "verify":
+        return 0 if verify_audit_log(workbench_dir() / AUDIT_LOG) else 1
     if args.command == "backlog":
         print_backlog(build_workflow())
-        return
+        return 0
     if args.command == "plant":
-        workflow = build_workflow()
+        workflow, failed = build_workflow(), False
         for page in sorted(args.folder.glob("*.png")):
-            result = workflow.plant(page, date.today())
+            try:
+                result = workflow.plant(page, date.today())
+            except RunStopped as stopped:
+                failed = True
+                print(f"{stopped.invoice_id}: failed {type(stopped.__cause__).__name__}")
+                continue
             if result.status == "already_received":
                 print(f"{page.name}: not planted, already received as {result.invoice_id}")
             else:
                 print(f"{result.invoice_id}: planted, {result.status}")
-        return
-    for result in intake_folder(build_workflow(), args.folder, today=date.today()):
-        print(f"{result.invoice_id}: {result.status} {result.verdict or ''} {result.tool or ''}")
+        return 1 if failed else 0
+    results = intake_folder(build_workflow(), args.folder, today=date.today())
+    for result in results:
+        detail = result.reason or f"{result.verdict or ''} {result.tool or ''}"
+        print(f"{result.invoice_id}: {result.status} {detail}".rstrip())
+    return 1 if any(result.status == "failed" for result in results) else 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

@@ -139,7 +139,8 @@ def date_renderings(iso: str) -> list[str]:
 
 # Label words that name a field, matched in the text before a value. "Ref" names the PO in
 # one layout and the invoice number in another, so it names neither; "Net" is left out
-# because "Net 30" means payment terms.
+# because "Net 30" means payment terms. A bare "due" comes before a date ("Due 04/01/2026")
+# or an amount ("Net due $500.00"), so it fits either: see ``_names``.
 _LABELS: tuple[tuple[str, re.Pattern[str]], ...] = tuple(
     # Longer alternatives first: at one position a regex takes the first that matches.
     (name, re.compile(pattern, re.IGNORECASE))
@@ -147,7 +148,7 @@ _LABELS: tuple[tuple[str, re.Pattern[str]], ...] = tuple(
         ("subtotal", r"sub-?\s?total|\bmdse\b"),
         (
             "total",
-            r"total\s+credit|amount\s+(?:now\s+)?due|balance\s+due|please\s+pay"
+            r"total\s+(?:credit|due)|amount\s+(?:now\s+)?due|balance\s+due|please\s+pay"
             r"|\bsum\s+of\b|\bthis\s+invoice\b(?!\s+was)|\btotal\b",
         ),
         ("line_amount", r"line\s+total|ext\.?\s+price"),
@@ -155,10 +156,8 @@ _LABELS: tuple[tuple[str, re.Pattern[str]], ...] = tuple(
         ("tax", r"\btax\b(?!\s*id)"),
         ("shipping", r"shipping\s*&\s*handling|\bshipping\b|\bfreight\b|\bfrt\b|\bdelivery\b"),
         ("discount", r"discount\s+allowed|less\s+discount|discount|\ballow\b|\bcredit\b"),
-        (
-            "due_date",
-            r"payment\s+due|due\s+date|payable\s+(?:by|on)|\bpay\s+by\b|later\s+than|\bdue\b",
-        ),
+        ("due_date", r"due\s+date|payable\s+(?:by|on)|\bpay\s+by\b|later\s+than"),
+        ("due", r"\bdue\b"),
         (
             "issue_date",
             r"date\s+of\s+issue|invoice\s+date|bill\s+date|\bissued\s+on\b|\bdated\b|\bdate\b",
@@ -181,6 +180,11 @@ _FIELD_LABEL = {
 _ADDRESS = re.compile(r"^\d+\s+[A-Za-z]|\b[A-Z]{2}\s+\d{5}(?:-\d{4})?\b|@|^\S+\.[A-Za-z]{2,}$")
 
 Finder = Callable[[str], int | None]
+
+
+def _names(label: str, field: str) -> bool:
+    """Whether a label found before a value may be this key field's own."""
+    return label == _FIELD_LABEL[field] or (label == "due" and field in ("due_date", "total_cents"))
 
 
 def _label_before(text: str) -> str | None:
@@ -311,7 +315,7 @@ def _reading(
             inside_longer = inside_longer or evidence
             continue
         label = _nearest_label(line, start, ordered)
-        if label is not None and field in _FIELD_LABEL and label != _FIELD_LABEL[field]:
+        if label is not None and field in _FIELD_LABEL and not _names(label, field):
             return FieldReading(field, value, "unconfirmed", evidence, f"labelled {label}")
         return FieldReading(field, value, "confirmed", evidence)
     if inside_longer is not None:
@@ -320,7 +324,8 @@ def _reading(
 
 
 def _ocr_amount(field: str, lines: Sequence[OcrLine]) -> tuple[int, OcrLine] | None:
-    """The first amount OCR reads next to this field's own label, and its line."""
+    """The first amount OCR reads next to this field's own label, and its line. A bare "due"
+    does not count: with no value to match, a late fee after a due date would pass for it."""
     ordered = sorted(lines, key=lambda line: (line.bbox[1], line.bbox[0]))
     for line in ordered:
         for match in _AMOUNT.finditer(line.text):
@@ -380,22 +385,67 @@ def reconcile(read: VisionFields, lines: Sequence[OcrLine]) -> dict[str, FieldRe
 def labelled_lines(field: str, lines: Sequence[OcrLine]) -> list[OcrLine]:
     """The lines that end in a label for this key field ("Total $263.00" for the total), in
     reading order. Empty for the vendor name, which has no label."""
-    label = _FIELD_LABEL.get(field)
+    if field not in _FIELD_LABEL:
+        return []
+    labels = {_FIELD_LABEL[field]}
+    if field == "due_date":
+        labels.add("due")
     ordered = sorted(lines, key=lambda line: (line.bbox[1], line.bbox[0]))
-    return [line for line in ordered if label and _label_before(line.text) == label]
+    return [line for line in ordered if _label_before(line.text) in labels]
+
+
+def _amounts_in(line: OcrLine) -> list[int]:
+    """The amounts OCR reads in one line, in cents. Part of a longer number, such as a date
+    printed 03.12.2026, is not an amount, and neither is a rate such as 4.75%."""
+    amounts: list[int] = []
+    for match in _AMOUNT.finditer(line.text):
+        inside = re.search(r"\d\.?$", line.text[: match.start()]) or re.match(
+            r"\.?\d|\s*%", line.text[match.end() :]
+        )
+        cents = money_to_cents(match.group())
+        if not inside and cents is not None:
+            amounts.append(cents)
+    return amounts
 
 
 def printed_amounts(lines: Sequence[OcrLine]) -> Counter[int]:
-    """Every amount OCR reads in these lines, in cents, counted as often as it is printed.
-    Part of a longer number, such as a date printed 03.12.2026, is not an amount, and neither
-    is a rate such as 4.75%."""
-    found: Counter[int] = Counter()
-    for line in lines:
-        for match in _AMOUNT.finditer(line.text):
-            inside = re.search(r"\d\.?$", line.text[: match.start()]) or re.match(
-                r"\.?\d|\s*%", line.text[match.end() :]
-            )
-            cents = money_to_cents(match.group())
-            if not inside and cents is not None:
-                found[cents] += 1
-    return found
+    """Every amount OCR reads in these lines, in cents, counted as often as it is printed."""
+    return Counter(cents for line in lines for cents in _amounts_in(line))
+
+
+@dataclass(frozen=True)
+class PrintedAmount:
+    cents: int
+    text: str  # as OCR reads it, with the words on its row: "Deposit received -$626.69"
+    bbox: tuple[int, int, int, int]
+
+
+def _row_text(line: OcrLine, lines: Sequence[OcrLine]) -> str:
+    """The line's text, with the nearest text to its left on the same row when the line
+    holds no words of its own."""
+    if any(c.isalpha() for c in line.text):
+        return line.text
+    height, center = line.bbox[3] - line.bbox[1], (line.bbox[1] + line.bbox[3]) / 2
+    left = [
+        other
+        for other in lines
+        if other.bbox[2] <= line.bbox[0] + 5
+        and abs((other.bbox[1] + other.bbox[3]) / 2 - center) < height / 2
+        and any(c.isalpha() for c in other.text)
+    ]
+    if not left:
+        return line.text
+    return f"{max(left, key=lambda other: other.bbox[2]).text} {line.text}"
+
+
+def amounts_not_in(used: set[int], lines: Sequence[OcrLine]) -> list[PrintedAmount]:
+    """Every amount OCR reads that is neither zero nor in ``used`` (cents, without a sign),
+    each once, in reading order."""
+    found: dict[int, PrintedAmount] = {}
+    for line in sorted(lines, key=lambda line: (line.bbox[1], line.bbox[0])):
+        for cents in _amounts_in(line):
+            if cents and abs(cents) not in used:
+                found.setdefault(
+                    abs(cents), PrintedAmount(cents, _row_text(line, lines), line.bbox)
+                )
+    return list(found.values())

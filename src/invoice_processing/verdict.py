@@ -4,8 +4,9 @@ The vision model's reading becomes a check record (integer cents, decimal rates)
 confirms its key fields (``reconcile``). Then:
 
 - **flag** when a deterministic check fails, with the failing details;
-- **review** when every check passes but a key field was not confirmed by OCR, or an
-  amount, date or tax ID could not be read, so the checks could not all run;
+- **review** when every check passes but a key field was not confirmed by OCR, an amount,
+  date or tax ID could not be read, so the checks could not all run, or the page prints an
+  amount that the reading does not use;
 - **accept** otherwise.
 
 A wrong tax that comes out exactly right if one line's tax mark was misread
@@ -17,7 +18,13 @@ printed, so the invoice goes to review with both values. ``Decision.confidence``
 calibrated chance that every key field is right (ADR 0011).
 
 History checks compare the record with the ledger rows in the context (ADR 0010); a
-history failure names the earlier invoice in ``Decision.related``.
+history failure names the earlier invoice in ``Decision.related``. A match that rests on a
+value OCR did not confirm is no flag, but it is not dropped: ``Decision.suspected`` names
+the earlier invoice, so the reviewer can compare the two.
+
+An amount the reading does not use, such as a deposit already paid or an earlier balance,
+may mean the total is not what is owed. It is no error, so it never flags; the reviewer is
+shown each one in ``Decision.unused_amounts`` (ADR 0020).
 
 A key value whose nearest label names another field (``reconcile``) is treated as not
 printed: the page's total is missing, not the subtotal's amount. So is a total OCR cannot
@@ -46,6 +53,8 @@ from invoice_processing.ledger import LedgerEntry
 from invoice_processing.reconcile import (
     PART_OF_LINE,
     FieldReading,
+    PrintedAmount,
+    amounts_not_in,
     normalize_invoice_number,
     normalize_tax_id,
     normalize_vendor_name,
@@ -94,12 +103,24 @@ class Decision:
     unconfirmed: list[str] = field(default_factory=list[str])
     unreadable: bool = False
     related: dict[str, str] = field(default_factory=dict[str, str])  # detail -> earlier id
+    # History matches on a value OCR did not confirm: detail -> earlier id. Never a flag.
+    suspected: dict[str, str] = field(default_factory=dict[str, str])
     record: dict[str, Any] | None = None  # the check record; None when amounts were unread
     disagreements: dict[str, tuple[int | str | None, int]] = field(
         default_factory=dict[str, tuple[int | str | None, int]]
     )  # field -> (vision value, OCR value)
     confidence: float = 1.0  # calibrated chance that every key field is right (ADR 0011)
     replaces: str | None = None  # the returned invoice this one reissues (ADR 0015)
+    # Printed amounts that nothing in the reading accounts for (ADR 0020).
+    unused_amounts: list[PrintedAmount] = field(default_factory=list[PrintedAmount])
+
+
+def _amounts_used(read: VisionFields) -> set[int]:
+    """Every amount in the reading, in cents without a sign."""
+    dollars = [read.subtotal, read.total, read.shipping, read.discount]
+    dollars += [tax.amount for tax in read.taxes]
+    dollars += [value for line in read.line_items for value in (line.unit_price, line.amount)]
+    return {abs(cents) for value in dollars if (cents := dollars_to_cents(value)) is not None}
 
 
 def check_record(read: VisionFields) -> dict[str, Any] | None:
@@ -171,6 +192,9 @@ def decide(
         name: FieldReading(name, reading.value, "confirmed", None) if name in confirmed else reading
         for name, reading in reconcile(read, lines).items()
     }
+    # An amount the two readers disagree on is shown as a disagreement, not as unused.
+    disputed = {abs(r.ocr_value) for r in readings.values() if r.ocr_value is not None}
+    unused_amounts = amounts_not_in(_amounts_used(read) | disputed, lines)
     displaced = {
         name
         for name, reading in readings.items()
@@ -200,14 +224,12 @@ def decide(
             record or _key_record(read), context
         )
     failures = [f for f in failures if not _DETAIL_INPUTS.get(f, set()) & set(unconfirmed)]
-    related = {
-        detail: earlier
-        for detail, earlier in history_matches(record or _key_record(read), context)
-        if detail in failures
-    }
+    matches = dict(history_matches(record or _key_record(read), context))
+    related = {detail: earlier for detail, earlier in matches.items() if detail in failures}
+    suspected = {detail: earlier for detail, earlier in matches.items() if detail not in failures}
     if set(failures) - {"tax_category_unclear"}:
         verdict: Verdict = "flag"
-    elif failures or unconfirmed or unreadable:
+    elif failures or unconfirmed or unreadable or unused_amounts:
         verdict = "review"
     else:
         verdict = "accept"
@@ -223,9 +245,14 @@ def decide(
     if not {"vendor_name", "invoice_number"} & set(unconfirmed) and "returned_copy" not in failures:
         replaces = replaced_return(record or _key_record(read), context)
     return Decision(
-        verdict, failures, unconfirmed, unreadable, related, record, disagreements, confidence,
-        replaces,
+        verdict, failures, unconfirmed, unreadable, related, suspected, record, disagreements,
+        confidence, replaces, unused_amounts,
     )  # fmt: skip
+
+
+def unconfirmed_inputs(detail: str, unconfirmed: Sequence[str]) -> list[str]:
+    """The key fields a check rests on that OCR did not confirm."""
+    return [name for name in unconfirmed if name in _DETAIL_INPUTS.get(detail, set())]
 
 
 def _key_record(read: VisionFields) -> dict[str, Any]:

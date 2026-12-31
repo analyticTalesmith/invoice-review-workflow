@@ -14,14 +14,13 @@ services:
     volumes:
       - phoenix_data:/mnt/data
 
-  # The LangGraph workflow and its tests run on Linux (ADR 0013). Source, tests and config
-  # are mounted read-only, so code changes need no rebuild; rebuild after a dependency change.
-  workflow-tests:
-    build: { context: ., target: dev }
-    image: invoice-processing:dev
+  # Every test runs on Linux (ADR 0013). Source, tests and config are mounted read-only, so
+  # code changes need no rebuild; rebuild after a dependency change.
+  tests:
+    build: { context: ., target: test }
+    image: invoice-processing:test
     working_dir: /app
-    # Only the modules that need LangGraph; the rest of the suite runs on Windows.
-    command: ["python", "-m", "pytest", "-q", "-p", "no:cacheprovider", "tests/test_workflow.py", "tests/test_review_api.py"]
+    command: ["python", "-m", "pytest", "-q", "-p", "no:cacheprovider"]
     environment:
       HYPOTHESIS_STORAGE_DIRECTORY: /tmp/hypothesis
     volumes:

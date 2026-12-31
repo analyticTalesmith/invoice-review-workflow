@@ -46,3 +46,5 @@ Milestone 4 adds checks that compare an invoice with earlier ones: the same file
 
 - A legitimate price change in a series is common enough that flagging every amount change costs more review than it saves.
 - The ledger needs concurrent writers (the milestone 6 workflow), which may call for a migrations tool.
+
+**2026-12-31, as built.** A history match that rests on a value OCR did not confirm is still not a flag, but it is no longer dropped. Until this date the reviewer was not told of it, so a double bill with an unconfirmed issue date looked like an ordinary approval. Now the invoice goes to review with the possible match named, the earlier invoice shown beside it, and Hold as the main button. Approving it needs the same gated action as a certain match (`override_duplicate_flag` or `resolve_history_flag`).

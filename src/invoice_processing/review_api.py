@@ -23,9 +23,13 @@ from fastapi.responses import FileResponse, JSONResponse
 from pydantic import BaseModel, StrictInt, StrictStr
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
+from invoice_processing.verdict import unconfirmed_inputs
 from invoice_processing.workflow import (
+    CannotResume,
+    InvoiceStatus,
     NotAwaitingReview,
     NotInCleanList,
+    RunStopped,
     StaleRequest,
     Workflow,
 )
@@ -64,6 +68,16 @@ EXPLANATIONS = {
 }
 
 
+# Why the policy gate refused to put an invoice before a reviewer, in words.
+BLOCKED = {
+    "not_enough_trusted_reviewers": "The policy file names no trusted reviewer.",
+    "inbox_cannot_supply_distinct_identities": "The policy asks for more than one reviewer.",
+    "no_inbox": "There is no review inbox to send it to.",
+    "inbox_submit_failed": "It could not be saved to the review inbox.",
+    "unknown_tool": "The policy file does not cover this kind of payment.",
+}
+
+
 class Decision(BaseModel):
     approve: bool
     request_id: str  # the request the reviewer saw; a newer one is a conflict
@@ -80,6 +94,10 @@ class Seen(BaseModel):
 
 class Batch(BaseModel):
     shown: dict[str, str]  # each invoice in the clean list as shown, with its request
+
+
+class Resume(BaseModel):
+    """Empty: a JSON body is required because a cross-site form cannot send one."""
 
 
 class Corrections(BaseModel):
@@ -104,6 +122,13 @@ def create_app(workflow: Workflow, origins: frozenset[str] = REVIEW_ORIGINS) -> 
             return JSONResponse({"detail": "cross-site request refused"}, status_code=403)
         return await call_next(request)
 
+    @app.exception_handler(RunStopped)
+    async def stopped_partway(  # pyright: ignore[reportUnusedFunction]
+        _: Request, error: RunStopped
+    ) -> JSONResponse:
+        detail = f"{error.invoice_id} stopped partway; it is listed under Needs attention"
+        return JSONResponse({"detail": detail}, status_code=500)
+
     def item_view(invoice_id: str) -> dict[str, Any]:
         try:
             item = workflow.item(invoice_id)
@@ -118,6 +143,17 @@ def create_app(workflow: Workflow, origins: frozenset[str] = REVIEW_ORIGINS) -> 
             }
             for detail in item["status"]["failures"]
         ]
+        item["suspected"] = [
+            {
+                "detail": detail,
+                "explanation": EXPLANATIONS.get(detail, detail),
+                "unconfirmed": unconfirmed_inputs(detail, item["decision"]["unconfirmed"]),
+                "related": _related(workflow, earlier),
+            }
+            for detail, earlier in item["status"]["suspected"].items()
+        ]
+        # Absent on an invoice checked before ADR 0020.
+        item["unused_amounts"] = item["decision"].get("unused_amounts", [])
         recovery: dict[str, Any] = item["recovery"] or {}
         before: dict[str, Any] | None = recovery.get("before")
         if before:
@@ -229,6 +265,29 @@ def create_app(workflow: Workflow, origins: frozenset[str] = REVIEW_ORIGINS) -> 
             for status in workflow.returned()
         ]
 
+    @app.get("/api/attention")
+    def attention() -> list[dict[str, Any]]:  # pyright: ignore[reportUnusedFunction]
+        """Invoices in no other list: runs that stopped partway, and those the gate blocked.
+        A planted one looks like the rest (ADR 0016)."""
+        return [
+            {
+                "invoice_id": status.invoice_id,
+                "status": status.status,
+                "explanation": _attention(status),
+                "can_resume": workflow.can_resume(status.invoice_id),
+            }
+            for status in workflow.stuck() + workflow.blocked()
+        ]
+
+    @app.post("/api/invoices/{invoice_id}/resume")
+    def resume(invoice_id: str, _: Resume) -> dict[str, Any]:  # pyright: ignore[reportUnusedFunction]
+        try:
+            return asdict(workflow.resume(invoice_id))
+        except KeyError:
+            raise HTTPException(404, f"no invoice {invoice_id}") from None
+        except CannotResume as error:
+            raise HTTPException(409, str(error)) from None
+
     @app.get("/api/limits")
     def limits() -> dict[str, int]:  # pyright: ignore[reportUnusedFunction]
         # Read-only: set by whoever runs the service, in config/limits.json (ADR 0017).
@@ -242,6 +301,19 @@ def create_app(workflow: Workflow, origins: frozenset[str] = REVIEW_ORIGINS) -> 
         return asdict(workflow.gate_metrics())
 
     return app
+
+
+def _attention(status: InvoiceStatus) -> str:
+    """Why an invoice needs attention, in the reviewer's words."""
+    if status.status == "blocked":
+        reason = status.reason or ""
+        return f"Blocked by the approval policy. {BLOCKED.get(reason, reason)}"
+    error = f" ({status.reason})" if status.reason else ""
+    if status.status == "awaiting_review":
+        return f"Your decision was recorded, but its result could not be saved{error}."
+    if status.reason:
+        return f"Reading or checking this page failed{error}. Fix the cause, then try again."
+    return "Being read now. If no intake is running, it was cut short: run the intake again."
 
 
 def _related(workflow: Workflow, invoice_id: str) -> dict[str, Any]:

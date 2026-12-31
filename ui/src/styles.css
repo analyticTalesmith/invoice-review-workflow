@@ -130,3 +130,7 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--accent); ou
 .seeded-note { border: 1px solid var(--line); border-radius: 8px; padding: 0.5rem 0.9rem; margin: 0 0 1rem; }
 .seeded-note p { margin: 0.25rem 0; }
 .seeded-score { margin-top: 1.5rem; }
+.attention-list { margin-top: 1.5rem; border-top: 1px solid var(--line); padding-top: 0.75rem; }
+.attention-list h2 { font-size: 1rem; margin: 0; }
+.attention { display: grid; gap: 4px; justify-items: start; border-radius: 8px; padding: 0.5rem 0.65rem; background: var(--warn-bg); color: var(--warn-ink); font-size: 0.85rem; }
+.attention button { font: inherit; padding: 0.3rem 0.7rem; border-radius: 6px; border: 1px solid var(--warn-ink); background: transparent; color: inherit; cursor: pointer; }

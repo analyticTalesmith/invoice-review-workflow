@@ -262,6 +262,26 @@ Use one modular monolith with a composition root and cohesive modules. Keep the 
   - A clean-list limit above the large-payment one crash-looped the API, with the reason in its log.
   - Helm reuses the last values when none are given, so restoring the defaults needed `--reset-values` (in the k3d runbook).
 
+## Slice 16: Gaps found by a code audit
+
+- **Status:** done. [ADR 0019](decisions/0019-confidence-is-shown-not-a-gate.md).
+- **Where it came from:** a read of the code against the docs in another session. Each gap was confirmed with a failing test first.
+- **Fixed:**
+  - a possible duplicate resting on an unconfirmed value was hidden from the reviewer;
+  - one failing page stopped the whole intake;
+  - an approval whose result could not be saved left the invoice awaiting review for good;
+  - nothing checked the workflow's own audit log;
+  - blocked invoices were in no list;
+  - the 0.95 confidence threshold could never act, so it is gone.
+- **Pattern:** anything not finished is in a list with its reason. The policy gate still grants each action once; finishing saves what it granted.
+
+## Slice 17: Amounts nothing accounts for
+
+- **Status:** done. [ADR 0020](decisions/0020-unused-amounts-go-to-review.md).
+- **Where it came from:** Jon asked whether a fixed list of fields misses what real invoices print: earlier balances, commissions, gross and net. A [trial](../evidence/other-amounts-v1.md) showed that it does.
+- **Built:** an amount OCR reads that the reading does not use sends the invoice to review, and the screen shows it with its label.
+- **Also fixed:** a total labelled "Net due", "Total due" or "Payment due" was thrown away, because "due" always counted as a due-date label. It now fits a date or a total.
+
 ## Open questions
 
 | Question | What depends on it | Owner / revisit trigger |
@@ -295,4 +315,6 @@ Use one modular monolith with a composition root and cohesive modules. Keep the 
 | Project ADR 0016 | Clean invoices go to a batch lane a person approves; no auto-approval in the demo | Accepted | 13 onward |
 | Project ADR 0017 | The money limits live in a settings file the reviewer cannot change | Accepted | 15 onward |
 | Project ADR 0018 | A tax that fits a misread mark goes to review, not flag | Accepted | 2026-12-29 fixes |
+| Project ADR 0019 | Confidence is shown to the reviewer, not used as a gate | Accepted | 16 |
+| Project ADR 0020 | An amount the reading does not use goes to review | Accepted | 17 |
 

@@ -289,3 +289,30 @@ def test_a_vendor_name_printed_alone_somewhere_is_confirmed_despite_a_longer_lin
     ]
     vendor = reconcile(VisionFields(vendor_name="Larchmere Bookkeeping"), lines)["vendor_name"]
     assert vendor.status == "confirmed"
+
+
+@pytest.mark.parametrize("label", ["Net due", "Total due", "Payment due", "Due"])
+def test_a_due_label_before_an_amount_names_the_total(label: str) -> None:
+    fields = reconcile(VisionFields(total=1318.61), [at(f"{label} $1,318.61", 700, 900, 1100)])
+    assert fields["total_cents"].status == "confirmed"
+
+
+@pytest.mark.parametrize("label", ["Net due", "Due", "Payment due"])
+def test_a_due_label_before_a_date_still_names_the_due_date(label: str) -> None:
+    fields = reconcile(
+        VisionFields(due_date="2026-04-01"), [at(f"{label} 04/01/2026", 40, 80, 600)]
+    )
+    assert fields["due_date"].status == "confirmed"
+
+
+def test_a_due_label_does_not_name_a_subtotal() -> None:
+    fields = reconcile(VisionFields(subtotal=263.0), [at("Net due $263.00", 700, 900, 1100)])
+    assert fields["subtotal_cents"].status == "unconfirmed"
+
+
+def test_an_amount_after_a_due_date_is_not_taken_as_a_total_the_page_prints() -> None:
+    # The page prints no total, so the model summed one up; the fee is not that total.
+    fields = reconcile(
+        VisionFields(total=263.0), [at("Due 04/01/2026, late fee $5.00", 40, 900, 900)]
+    )
+    assert fields["total_cents"].reason == "not read by OCR"

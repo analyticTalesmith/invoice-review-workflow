@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import {
   api,
+  type Attention,
   type CleanInvoice,
   type Field,
   type Failure,
@@ -11,6 +12,7 @@ import {
   type Reading,
   type Recovery,
   type ReturnedInvoice,
+  type Suspicion,
 } from "./api";
 
 const FIELD_LABELS: Record<string, string> = {
@@ -67,6 +69,7 @@ export function App() {
   const [queue, setQueue] = useState<InvoiceStatus[]>([]);
   const [returned, setReturned] = useState<ReturnedInvoice[]>([]);
   const [clean, setClean] = useState<CleanInvoice[]>([]);
+  const [attention, setAttention] = useState<Attention[]>([]);
   const [metrics, setMetrics] = useState<Metrics | null>(null);
   const [limits, setLimits] = useState<Limits | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
@@ -76,17 +79,21 @@ export function App() {
 
   const refresh = useCallback(async (keep?: string | null) => {
     try {
-      const [rows, disputes, ready, measured] = await Promise.all([
+      const [rows, disputes, ready, unfinished, measured] = await Promise.all([
         api.queue(),
         api.returned(),
         api.clean(),
+        api.attention(),
         api.metrics(),
       ]);
       setQueue(rows);
       setReturned(disputes);
       setClean(ready);
+      setAttention(unfinished);
       setMetrics(measured);
-      const known = [...rows, ...disputes, ...ready];
+      // A stopped run may have no reading to show yet; a blocked invoice always has one.
+      const blocked = unfinished.filter((r) => r.status === "blocked");
+      const known = [...rows, ...disputes, ...ready, ...blocked];
       setSelected((current) => {
         const want = keep === undefined ? current : keep;
         if (known.some((r) => r.invoice_id === want)) return want;
@@ -129,6 +136,21 @@ export function App() {
     }
   }
 
+  /** Carry on an invoice whose run stopped partway. */
+  async function resume(id: string) {
+    setBusy(true);
+    let failure: string | null = null;
+    try {
+      const result = await api.resume(id);
+      setNotice(`${id} finished: ${result.status.replaceAll("_", " ")}.`);
+    } catch (e) {
+      failure = `Could not finish ${id}: ${(e as Error).message}`;
+    }
+    setBusy(false);
+    await refresh();
+    if (failure) setError(failure); // refresh clears the last error, so this comes after it
+  }
+
   return (
     <div className="layout">
       <aside className="queue" aria-label="Invoices waiting for review">
@@ -157,6 +179,28 @@ export function App() {
             </li>
           ))}
         </ul>
+        {attention.length > 0 && (
+          <section aria-label="Needs attention" className="attention-list">
+            <h2>Needs attention</h2>
+            <p className="muted">{attention.length} not finished</p>
+            <ul>
+              {attention.map((row) => (
+                <li key={row.invoice_id} className="attention">
+                  <strong>{row.invoice_id}</strong>
+                  <span>{row.explanation}</span>
+                  {row.can_resume && (
+                    <button onClick={() => void resume(row.invoice_id)} disabled={busy}>
+                      {row.status === "awaiting_review" ? "Finish saving it" : "Try again"}
+                    </button>
+                  )}
+                  {row.status === "blocked" && (
+                    <button onClick={() => setSelected(row.invoice_id)}>Open the invoice</button>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
         <section aria-label="Clean, ready to approve" className="clean-list">
           <h2>Clean, ready to approve</h2>
           {limits && (
@@ -241,6 +285,7 @@ export function App() {
               if (message) setNotice(message);
               void refresh(next);
             }}
+            onFailed={() => void refresh()}
           />
         ) : (
           <p className="empty">Nothing is waiting for review.</p>
@@ -255,8 +300,10 @@ function ItemView(props: {
   inClean: boolean;
   /** next: the invoice to show after this one; message: a notice for the sidebar. */
   onDone: (next: string | null, message?: string) => void;
+  /** A decision failed: the invoice may have moved to another list. */
+  onFailed: () => void;
 }) {
-  const { id, inClean, onDone } = props;
+  const { id, inClean, onDone, onFailed } = props;
   const [item, setItem] = useState<Item | null>(null);
   const [edits, setEdits] = useState<Record<string, string>>({});
   const [focus, setFocus] = useState<string | null>(null);
@@ -294,6 +341,7 @@ function ItemView(props: {
       setError(null);
     } catch (e) {
       setError((e as Error).message);
+      onFailed();
     } finally {
       setBusy(false);
     }
@@ -307,6 +355,7 @@ function ItemView(props: {
       onDone(result.status === "awaiting_review" ? id : null, seededMessage(result));
     } catch (e) {
       setError((e as Error).message);
+      onFailed();
       // The invoice may have changed since it was shown: show its current state.
       setItem(await api.item(id).catch(() => item));
       setBusy(false);
@@ -321,6 +370,7 @@ function ItemView(props: {
       onDone(id); // stays selected, now in the review queue
     } catch (e) {
       setError((e as Error).message);
+      onFailed();
       setItem(await api.item(id).catch(() => item));
     } finally {
       setBusy(false);
@@ -337,6 +387,7 @@ function ItemView(props: {
       onDone(id, seededMessage(returned.status)); // stays selected, under "Returned to vendor"
     } catch (e) {
       setError((e as Error).message);
+      onFailed();
       setItem(await api.item(id).catch(() => item));
     } finally {
       setBusy(false);
@@ -345,7 +396,9 @@ function ItemView(props: {
 
   const awaiting = status.status === "awaiting_review";
   const dirty = Object.keys(edits).length > 0;
-  const related = item.failures.find((f) => f.related)?.related ?? null;
+  const related = [...item.failures, ...item.suspected].find((f) => f.related)?.related ?? null;
+  const suspected = item.suspected.length > 0;
+  const unused = item.unused_amounts.length > 0;
   return (
     <article className="item">
       <header>
@@ -396,9 +449,17 @@ function ItemView(props: {
           ))}
         </section>
       )}
+      {suspected && (
+        <section aria-label="Possible matches with an earlier invoice" className="failures">
+          {item.suspected.map((s) => (
+            <SuspicionNote key={s.detail} suspicion={s} />
+          ))}
+        </section>
+      )}
+      {unused && <UnusedAmountsNote amounts={item.unused_amounts} total={status.total_cents} />}
       {item.recovery && item.recovery.steps.length > 0 && <RecoveryNote recovery={item.recovery} />}
       <Disagreements fields={item.fields} />
-      {item.failures.length > 0 && <AmountsRead reading={item.reading} />}
+      {(item.failures.length > 0 || unused) && <AmountsRead reading={item.reading} />}
 
       <div className={related ? "pages two" : "pages"}>
         <PageView
@@ -500,8 +561,14 @@ function ItemView(props: {
           </>
         ) : (
           <DecisionButtons
-            flagged={status.verdict === "flag"}
-            approveLabel={APPROVE_LABELS[status.tool ?? ""] ?? "Approve"}
+            flagged={status.verdict === "flag" || suspected}
+            approveLabel={
+              suspected && item.failures.length === 0
+                ? "Approve despite the possible match"
+                : unused && item.failures.length === 0 && status.total_cents !== null
+                  ? `Approve paying ${money(status.total_cents)}`
+                  : (APPROVE_LABELS[status.tool ?? ""] ?? "Approve")
+            }
             busy={busy}
             decide={(approve) => void decide(approve)}
           />
@@ -528,6 +595,30 @@ function ItemView(props: {
         </p>
       )}
     </article>
+  );
+}
+
+/** Amounts on the page that the reading does not account for, such as a deposit already paid. */
+function UnusedAmountsNote({ amounts, total }: { amounts: Item["unused_amounts"]; total: number | null }) {
+  return (
+    <section aria-label="Amounts not accounted for" className="failures">
+      <div className="failure disagree" role="note">
+        <p>
+          <strong>
+            {amounts.length === 1
+              ? "The page shows an amount the checks did not use."
+              : "The page shows amounts the checks did not use."}
+          </strong>{" "}
+          The total read is {total === null ? "missing" : money(total)}. Check on the page what is
+          owed for this invoice: a deposit, a payment or an earlier balance can change it.
+        </p>
+        <ul>
+          {amounts.map((a) => (
+            <li key={a.cents}>{a.text}</li>
+          ))}
+        </ul>
+      </div>
+    </section>
   );
 }
 
@@ -679,6 +770,18 @@ function FailureNote({ failure }: { failure: Failure }) {
     <p className="failure" role="note">
       <strong>{failure.explanation}</strong>
       {failure.related && <> Compare with {failure.related.invoice_id}, shown beside this one.</>}
+    </p>
+  );
+}
+
+/** The match rests on a value OCR could not find, so it may be a misread: say which. */
+function SuspicionNote({ suspicion }: { suspicion: Suspicion }) {
+  const fields = suspicion.unconfirmed.map((name) => (FIELD_LABELS[name] ?? name).toLowerCase());
+  return (
+    <p className="failure disagree" role="note">
+      <strong>Possible match: {suspicion.explanation}</strong> This isn't certain, because OCR
+      could not confirm the {fields.join(" and ")}. Check the page
+      {suspicion.related && <> and compare with {suspicion.related.invoice_id}</>}.
     </p>
   );
 }

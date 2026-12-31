@@ -66,3 +66,5 @@ Another 46 erroneous invoices sit in the same verdicts. Recovery must never clea
 4. **The audit record:** `recover_reading` binds a hash of the adopted reading, and the state keeps its request id. If the gate refuses the record, the recovery does not count.
 
 On the same 85 pages the stricter guard resolves the same 19 correct pages and clears none of the 46 erroneous ones.
+
+**2026-12-31, correction.** Decision 1 says each tool runs at most once per invoice. In the code each tool runs at most once **per field** (`recovery.next_step`), so the field re-read can run for several unconfirmed fields. The limit of 3 tool calls per invoice holds.

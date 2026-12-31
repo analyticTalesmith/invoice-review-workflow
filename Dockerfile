@@ -17,6 +17,21 @@ COPY src ./src
 RUN uv sync --frozen --all-groups
 USER 10001:10001
 
+# Every test and the type check (ADR 0013). Adds what the app does not need:
+# Chromium's headless shell, which draws the synthetic invoices; Node.js, which runs pyright
+# (fetched by its first run here); and a named account, which the policy gate's CLI looks up.
+FROM dev AS test
+USER root
+ENV PLAYWRIGHT_BROWSERS_PATH=/opt/playwright
+# libatomic1 first: Playwright's own Node.js needs it to install anything.
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends libatomic1 \
+    && playwright install --with-deps --only-shell chromium \
+    && rm -rf /var/lib/apt/lists/* \
+    && useradd --uid 10001 --create-home tester
+USER 10001:10001
+RUN pyright --version
+
 FROM base AS runtime
 COPY pyproject.toml uv.lock README.md ./
 COPY src ./src

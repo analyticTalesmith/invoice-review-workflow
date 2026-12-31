@@ -2,7 +2,7 @@
 
 **Reading an invoice is the easy part. Knowing which readings to trust is the job.** This accounts-payable workflow reads scanned invoices on your own machine, checks them, and sends each one to a person with the reason it needs attention.
 
-**Result: on 456 synthetic invoices, it accepted none of the 179 that contained an error.** It passed 92% of the correct ones without a warning.
+**Result: on 456 synthetic invoices, it accepted none of the 179 that contained an error.** It passed 91% of the correct ones without a warning.
 
 ![The review screen: an invoice flagged because its line amounts do not add up to its subtotal, with the fields it read outlined on the page](docs/images/review-flagged.png)
 
@@ -47,7 +47,7 @@ flowchart LR
   person --> status["Approve, hold or<br/>return to vendor"]
 ```
 
-- **Two readers, not one.** The vision model reads each field, and OCR has to find the same value on the page. A value OCR can't confirm is marked for a person instead of being trusted.
+- **Two readers, not one.** The vision model reads the whole invoice. OCR then has to find seven of its values on the page: vendor, tax ID, invoice number, issue date, due date, subtotal and total. One it can't confirm is marked for a person instead of being trusted. Line items, taxes, shipping and discounts come from the vision model alone; the arithmetic checks are what catch a misreading there.
 - **Ordinary code decides, not a model.** Arithmetic, dates, vendors and duplicates are checked by tested rules, so every flag has a reason a reviewer can read.
 - **A doubtful reading gets a second look.** Fixed rules choose at most three re-reading steps, and none of them can clear a duplicate warning.
 - **A person approves every invoice.** Clean, small invoices wait in a list that can be approved together. Known-bad invoices can be planted in it to test whether anyone is still looking.

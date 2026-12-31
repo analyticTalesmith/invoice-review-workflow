@@ -41,3 +41,12 @@ LangGraph 1.3 imports `meteorjson`, a native JSON library, from its SDK, its SQL
 - Two test runs, on Linux and on Windows, and "it works" has to hold on both.
 - Milestone 8 (k3d + Helm) starts from an image that already runs the workflow.
 - Revisit if `meteorjson` gains a signature or reputation that Smart App Control accepts, or if development moves to WSL2.
+
+## Notes
+
+**2026-12-31: every test now runs on Linux** (Jon's call). Smart App Control began blocking the project's own unsigned `python.exe`, a file unchanged since 2026-12-13, so nothing in Python started on Windows. This replaces decision 2 for the tests and the type check.
+
+- **The `test` image** adds to `dev` what only the tests need: Chromium's headless shell, Node.js for pyright, and a named account. The Compose service is `tests`, and it replaces `workflow-tests`.
+- **Smart App Control stays on.**
+- **One test fails there,** because Linux substitutes another font for Georgia (see [development](../development.md)). It is left failing, not loosened.
+- **Pages drawn on Linux are not the ones the evidence was measured on,** since the fonts differ. Don't compare results across the two.

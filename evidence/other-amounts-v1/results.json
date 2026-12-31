@@ -1,0 +1,1755 @@
+{
+ "drawn": [
+  {
+   "id": "commission_box-0",
+   "kind": "commission_box",
+   "today": {
+    "verdict": "flag",
+    "failures": [
+     "missing_total"
+    ],
+    "unconfirmed": [],
+    "total": "both are the same"
+   },
+   "wider": {
+    "verdict": "flag",
+    "failures": [
+     "missing_total"
+    ],
+    "unconfirmed": [],
+    "total": "both are the same"
+   },
+   "other_printed": 1,
+   "wider_found": 1,
+   "wider_found_with_label": 1,
+   "wider_not_printed": 0,
+   "leftover_found": 0,
+   "leftover_any": false
+  },
+  {
+   "id": "commission_box-1",
+   "kind": "commission_box",
+   "today": {
+    "verdict": "flag",
+    "failures": [
+     "missing_total"
+    ],
+    "unconfirmed": [],
+    "total": "both are the same"
+   },
+   "wider": {
+    "verdict": "flag",
+    "failures": [
+     "missing_total"
+    ],
+    "unconfirmed": [],
+    "total": "both are the same"
+   },
+   "other_printed": 1,
+   "wider_found": 1,
+   "wider_found_with_label": 1,
+   "wider_not_printed": 0,
+   "leftover_found": 0,
+   "leftover_any": false
+  },
+  {
+   "id": "commission_box-2",
+   "kind": "commission_box",
+   "today": {
+    "verdict": "flag",
+    "failures": [
+     "missing_total"
+    ],
+    "unconfirmed": [],
+    "total": "both are the same"
+   },
+   "wider": {
+    "verdict": "flag",
+    "failures": [
+     "missing_total"
+    ],
+    "unconfirmed": [],
+    "total": "both are the same"
+   },
+   "other_printed": 1,
+   "wider_found": 1,
+   "wider_found_with_label": 1,
+   "wider_not_printed": 0,
+   "leftover_found": 0,
+   "leftover_any": false
+  },
+  {
+   "id": "commission_box-3",
+   "kind": "commission_box",
+   "today": {
+    "verdict": "flag",
+    "failures": [
+     "missing_total"
+    ],
+    "unconfirmed": [],
+    "total": "both are the same"
+   },
+   "wider": {
+    "verdict": "flag",
+    "failures": [
+     "missing_total"
+    ],
+    "unconfirmed": [],
+    "total": "both are the same"
+   },
+   "other_printed": 1,
+   "wider_found": 1,
+   "wider_found_with_label": 1,
+   "wider_not_printed": 0,
+   "leftover_found": 0,
+   "leftover_any": false
+  },
+  {
+   "id": "commission_box-4",
+   "kind": "commission_box",
+   "today": {
+    "verdict": "flag",
+    "failures": [
+     "missing_total"
+    ],
+    "unconfirmed": [],
+    "total": "both are the same"
+   },
+   "wider": {
+    "verdict": "flag",
+    "failures": [
+     "missing_total"
+    ],
+    "unconfirmed": [],
+    "total": "both are the same"
+   },
+   "other_printed": 1,
+   "wider_found": 1,
+   "wider_found_with_label": 1,
+   "wider_not_printed": 0,
+   "leftover_found": 0,
+   "leftover_any": false
+  },
+  {
+   "id": "commission_box-5",
+   "kind": "commission_box",
+   "today": {
+    "verdict": "flag",
+    "failures": [
+     "missing_total"
+    ],
+    "unconfirmed": [],
+    "total": "both are the same"
+   },
+   "wider": {
+    "verdict": "flag",
+    "failures": [
+     "missing_total"
+    ],
+    "unconfirmed": [],
+    "total": "both are the same"
+   },
+   "other_printed": 1,
+   "wider_found": 1,
+   "wider_found_with_label": 1,
+   "wider_not_printed": 0,
+   "leftover_found": 0,
+   "leftover_any": false
+  },
+  {
+   "id": "commission_box-6",
+   "kind": "commission_box",
+   "today": {
+    "verdict": "flag",
+    "failures": [
+     "missing_total"
+    ],
+    "unconfirmed": [],
+    "total": "both are the same"
+   },
+   "wider": {
+    "verdict": "flag",
+    "failures": [
+     "missing_total"
+    ],
+    "unconfirmed": [
+     "subtotal_cents"
+    ],
+    "total": "both are the same"
+   },
+   "other_printed": 1,
+   "wider_found": 1,
+   "wider_found_with_label": 1,
+   "wider_not_printed": 0,
+   "leftover_found": 0,
+   "leftover_any": false
+  },
+  {
+   "id": "commission_box-7",
+   "kind": "commission_box",
+   "today": {
+    "verdict": "flag",
+    "failures": [
+     "missing_total"
+    ],
+    "unconfirmed": [],
+    "total": "both are the same"
+   },
+   "wider": {
+    "verdict": "flag",
+    "failures": [
+     "missing_total"
+    ],
+    "unconfirmed": [],
+    "total": "both are the same"
+   },
+   "other_printed": 1,
+   "wider_found": 1,
+   "wider_found_with_label": 1,
+   "wider_not_printed": 0,
+   "leftover_found": 0,
+   "leftover_any": false
+  },
+  {
+   "id": "commission_list-0",
+   "kind": "commission_list",
+   "today": {
+    "verdict": "accept",
+    "failures": [],
+    "unconfirmed": [],
+    "total": "both are the same"
+   },
+   "wider": {
+    "verdict": "accept",
+    "failures": [],
+    "unconfirmed": [],
+    "total": "both are the same"
+   },
+   "other_printed": 1,
+   "wider_found": 1,
+   "wider_found_with_label": 1,
+   "wider_not_printed": 0,
+   "leftover_found": 0,
+   "leftover_any": false
+  },
+  {
+   "id": "commission_list-1",
+   "kind": "commission_list",
+   "today": {
+    "verdict": "accept",
+    "failures": [],
+    "unconfirmed": [],
+    "total": "both are the same"
+   },
+   "wider": {
+    "verdict": "flag",
+    "failures": [
+     "total_mismatch"
+    ],
+    "unconfirmed": [],
+    "total": "both are the same"
+   },
+   "other_printed": 1,
+   "wider_found": 1,
+   "wider_found_with_label": 1,
+   "wider_not_printed": 0,
+   "leftover_found": 0,
+   "leftover_any": false
+  },
+  {
+   "id": "commission_list-2",
+   "kind": "commission_list",
+   "today": {
+    "verdict": "accept",
+    "failures": [],
+    "unconfirmed": [],
+    "total": "both are the same"
+   },
+   "wider": {
+    "verdict": "accept",
+    "failures": [],
+    "unconfirmed": [],
+    "total": "both are the same"
+   },
+   "other_printed": 1,
+   "wider_found": 1,
+   "wider_found_with_label": 1,
+   "wider_not_printed": 0,
+   "leftover_found": 0,
+   "leftover_any": false
+  },
+  {
+   "id": "commission_list-3",
+   "kind": "commission_list",
+   "today": {
+    "verdict": "accept",
+    "failures": [],
+    "unconfirmed": [],
+    "total": "both are the same"
+   },
+   "wider": {
+    "verdict": "flag",
+    "failures": [
+     "total_mismatch"
+    ],
+    "unconfirmed": [],
+    "total": "both are the same"
+   },
+   "other_printed": 1,
+   "wider_found": 1,
+   "wider_found_with_label": 1,
+   "wider_not_printed": 0,
+   "leftover_found": 0,
+   "leftover_any": false
+  },
+  {
+   "id": "commission_list-4",
+   "kind": "commission_list",
+   "today": {
+    "verdict": "accept",
+    "failures": [],
+    "unconfirmed": [],
+    "total": "both are the same"
+   },
+   "wider": {
+    "verdict": "accept",
+    "failures": [],
+    "unconfirmed": [],
+    "total": "both are the same"
+   },
+   "other_printed": 1,
+   "wider_found": 1,
+   "wider_found_with_label": 1,
+   "wider_not_printed": 0,
+   "leftover_found": 0,
+   "leftover_any": false
+  },
+  {
+   "id": "commission_list-5",
+   "kind": "commission_list",
+   "today": {
+    "verdict": "accept",
+    "failures": [],
+    "unconfirmed": [],
+    "total": "both are the same"
+   },
+   "wider": {
+    "verdict": "accept",
+    "failures": [],
+    "unconfirmed": [],
+    "total": "both are the same"
+   },
+   "other_printed": 1,
+   "wider_found": 1,
+   "wider_found_with_label": 1,
+   "wider_not_printed": 0,
+   "leftover_found": 0,
+   "leftover_any": false
+  },
+  {
+   "id": "commission_list-6",
+   "kind": "commission_list",
+   "today": {
+    "verdict": "accept",
+    "failures": [],
+    "unconfirmed": [],
+    "total": "both are the same"
+   },
+   "wider": {
+    "verdict": "accept",
+    "failures": [],
+    "unconfirmed": [],
+    "total": "both are the same"
+   },
+   "other_printed": 1,
+   "wider_found": 1,
+   "wider_found_with_label": 1,
+   "wider_not_printed": 0,
+   "leftover_found": 0,
+   "leftover_any": false
+  },
+  {
+   "id": "commission_list-7",
+   "kind": "commission_list",
+   "today": {
+    "verdict": "accept",
+    "failures": [],
+    "unconfirmed": [],
+    "total": "both are the same"
+   },
+   "wider": {
+    "verdict": "flag",
+    "failures": [
+     "total_mismatch"
+    ],
+    "unconfirmed": [],
+    "total": "both are the same"
+   },
+   "other_printed": 1,
+   "wider_found": 1,
+   "wider_found_with_label": 1,
+   "wider_not_printed": 0,
+   "leftover_found": 0,
+   "leftover_any": false
+  },
+  {
+   "id": "deposit-0",
+   "kind": "deposit",
+   "today": {
+    "verdict": "accept",
+    "failures": [],
+    "unconfirmed": [],
+    "total": "this invoice"
+   },
+   "wider": {
+    "verdict": "accept",
+    "failures": [],
+    "unconfirmed": [],
+    "total": "this invoice"
+   },
+   "other_printed": 1,
+   "wider_found": 1,
+   "wider_found_with_label": 1,
+   "wider_not_printed": 0,
+   "leftover_found": 1,
+   "leftover_any": true
+  },
+  {
+   "id": "deposit-1",
+   "kind": "deposit",
+   "today": {
+    "verdict": "accept",
+    "failures": [],
+    "unconfirmed": [],
+    "total": "this invoice"
+   },
+   "wider": {
+    "verdict": "accept",
+    "failures": [],
+    "unconfirmed": [],
+    "total": "this invoice"
+   },
+   "other_printed": 1,
+   "wider_found": 1,
+   "wider_found_with_label": 1,
+   "wider_not_printed": 0,
+   "leftover_found": 1,
+   "leftover_any": true
+  },
+  {
+   "id": "deposit-2",
+   "kind": "deposit",
+   "today": {
+    "verdict": "accept",
+    "failures": [],
+    "unconfirmed": [],
+    "total": "this invoice"
+   },
+   "wider": {
+    "verdict": "accept",
+    "failures": [],
+    "unconfirmed": [],
+    "total": "this invoice"
+   },
+   "other_printed": 1,
+   "wider_found": 1,
+   "wider_found_with_label": 1,
+   "wider_not_printed": 0,
+   "leftover_found": 1,
+   "leftover_any": true
+  },
+  {
+   "id": "deposit-3",
+   "kind": "deposit",
+   "today": {
+    "verdict": "flag",
+    "failures": [
+     "total_mismatch"
+    ],
+    "unconfirmed": [],
+    "total": "this invoice"
+   },
+   "wider": {
+    "verdict": "accept",
+    "failures": [],
+    "unconfirmed": [],
+    "total": "this invoice"
+   },
+   "other_printed": 1,
+   "wider_found": 1,
+   "wider_found_with_label": 1,
+   "wider_not_printed": 0,
+   "leftover_found": 0,
+   "leftover_any": true
+  },
+  {
+   "id": "deposit-4",
+   "kind": "deposit",
+   "today": {
+    "verdict": "accept",
+    "failures": [],
+    "unconfirmed": [],
+    "total": "this invoice"
+   },
+   "wider": {
+    "verdict": "accept",
+    "failures": [],
+    "unconfirmed": [],
+    "total": "this invoice"
+   },
+   "other_printed": 1,
+   "wider_found": 1,
+   "wider_found_with_label": 1,
+   "wider_not_printed": 0,
+   "leftover_found": 1,
+   "leftover_any": true
+  },
+  {
+   "id": "deposit-5",
+   "kind": "deposit",
+   "today": {
+    "verdict": "review",
+    "failures": [],
+    "unconfirmed": [
+     "subtotal_cents"
+    ],
+    "total": "this invoice"
+   },
+   "wider": {
+    "verdict": "review",
+    "failures": [],
+    "unconfirmed": [
+     "subtotal_cents"
+    ],
+    "total": "this invoice"
+   },
+   "other_printed": 1,
+   "wider_found": 1,
+   "wider_found_with_label": 1,
+   "wider_not_printed": 0,
+   "leftover_found": 1,
+   "leftover_any": true
+  },
+  {
+   "id": "deposit-6",
+   "kind": "deposit",
+   "today": {
+    "verdict": "flag",
+    "failures": [
+     "total_mismatch"
+    ],
+    "unconfirmed": [],
+    "total": "this invoice"
+   },
+   "wider": {
+    "verdict": "accept",
+    "failures": [],
+    "unconfirmed": [],
+    "total": "this invoice"
+   },
+   "other_printed": 1,
+   "wider_found": 1,
+   "wider_found_with_label": 1,
+   "wider_not_printed": 0,
+   "leftover_found": 0,
+   "leftover_any": true
+  },
+  {
+   "id": "deposit-7",
+   "kind": "deposit",
+   "today": {
+    "verdict": "accept",
+    "failures": [],
+    "unconfirmed": [],
+    "total": "this invoice"
+   },
+   "wider": {
+    "verdict": "accept",
+    "failures": [],
+    "unconfirmed": [],
+    "total": "this invoice"
+   },
+   "other_printed": 1,
+   "wider_found": 1,
+   "wider_found_with_label": 1,
+   "wider_not_printed": 0,
+   "leftover_found": 1,
+   "leftover_any": true
+  },
+  {
+   "id": "statement_box-0",
+   "kind": "statement_box",
+   "today": {
+    "verdict": "accept",
+    "failures": [],
+    "unconfirmed": [],
+    "total": "this invoice"
+   },
+   "wider": {
+    "verdict": "accept",
+    "failures": [],
+    "unconfirmed": [],
+    "total": "this invoice"
+   },
+   "other_printed": 2,
+   "wider_found": 2,
+   "wider_found_with_label": 2,
+   "wider_not_printed": 0,
+   "leftover_found": 2,
+   "leftover_any": true
+  },
+  {
+   "id": "statement_box-1",
+   "kind": "statement_box",
+   "today": {
+    "verdict": "accept",
+    "failures": [],
+    "unconfirmed": [],
+    "total": "this invoice"
+   },
+   "wider": {
+    "verdict": "accept",
+    "failures": [],
+    "unconfirmed": [],
+    "total": "this invoice"
+   },
+   "other_printed": 2,
+   "wider_found": 2,
+   "wider_found_with_label": 2,
+   "wider_not_printed": 0,
+   "leftover_found": 2,
+   "leftover_any": true
+  },
+  {
+   "id": "statement_box-2",
+   "kind": "statement_box",
+   "today": {
+    "verdict": "flag",
+    "failures": [
+     "total_mismatch"
+    ],
+    "unconfirmed": [],
+    "total": "amount due"
+   },
+   "wider": {
+    "verdict": "accept",
+    "failures": [],
+    "unconfirmed": [],
+    "total": "this invoice"
+   },
+   "other_printed": 2,
+   "wider_found": 2,
+   "wider_found_with_label": 2,
+   "wider_not_printed": 0,
+   "leftover_found": 2,
+   "leftover_any": true
+  },
+  {
+   "id": "statement_box-3",
+   "kind": "statement_box",
+   "today": {
+    "verdict": "accept",
+    "failures": [],
+    "unconfirmed": [],
+    "total": "this invoice"
+   },
+   "wider": {
+    "verdict": "accept",
+    "failures": [],
+    "unconfirmed": [],
+    "total": "this invoice"
+   },
+   "other_printed": 2,
+   "wider_found": 2,
+   "wider_found_with_label": 2,
+   "wider_not_printed": 0,
+   "leftover_found": 2,
+   "leftover_any": true
+  },
+  {
+   "id": "statement_box-4",
+   "kind": "statement_box",
+   "today": {
+    "verdict": "flag",
+    "failures": [
+     "total_mismatch"
+    ],
+    "unconfirmed": [],
+    "total": "amount due"
+   },
+   "wider": {
+    "verdict": "flag",
+    "failures": [
+     "total_mismatch"
+    ],
+    "unconfirmed": [],
+    "total": "amount due"
+   },
+   "other_printed": 1,
+   "wider_found": 1,
+   "wider_found_with_label": 1,
+   "wider_not_printed": 0,
+   "leftover_found": 1,
+   "leftover_any": true
+  },
+  {
+   "id": "statement_box-5",
+   "kind": "statement_box",
+   "today": {
+    "verdict": "accept",
+    "failures": [],
+    "unconfirmed": [],
+    "total": "this invoice"
+   },
+   "wider": {
+    "verdict": "accept",
+    "failures": [],
+    "unconfirmed": [],
+    "total": "this invoice"
+   },
+   "other_printed": 1,
+   "wider_found": 1,
+   "wider_found_with_label": 1,
+   "wider_not_printed": 0,
+   "leftover_found": 1,
+   "leftover_any": true
+  },
+  {
+   "id": "statement_box-6",
+   "kind": "statement_box",
+   "today": {
+    "verdict": "review",
+    "failures": [],
+    "unconfirmed": [
+     "total_cents"
+    ],
+    "total": "neither"
+   },
+   "wider": {
+    "verdict": "accept",
+    "failures": [],
+    "unconfirmed": [],
+    "total": "this invoice"
+   },
+   "other_printed": 1,
+   "wider_found": 1,
+   "wider_found_with_label": 1,
+   "wider_not_printed": 0,
+   "leftover_found": 1,
+   "leftover_any": true
+  },
+  {
+   "id": "statement_box-7",
+   "kind": "statement_box",
+   "today": {
+    "verdict": "accept",
+    "failures": [],
+    "unconfirmed": [],
+    "total": "this invoice"
+   },
+   "wider": {
+    "verdict": "accept",
+    "failures": [],
+    "unconfirmed": [],
+    "total": "this invoice"
+   },
+   "other_printed": 2,
+   "wider_found": 2,
+   "wider_found_with_label": 2,
+   "wider_not_printed": 0,
+   "leftover_found": 2,
+   "leftover_any": true
+  },
+  {
+   "id": "statement_list-0",
+   "kind": "statement_list",
+   "today": {
+    "verdict": "flag",
+    "failures": [
+     "total_mismatch"
+    ],
+    "unconfirmed": [],
+    "total": "amount due"
+   },
+   "wider": {
+    "verdict": "accept",
+    "failures": [],
+    "unconfirmed": [],
+    "total": "this invoice"
+   },
+   "other_printed": 2,
+   "wider_found": 2,
+   "wider_found_with_label": 2,
+   "wider_not_printed": 0,
+   "leftover_found": 2,
+   "leftover_any": true
+  },
+  {
+   "id": "statement_list-1",
+   "kind": "statement_list",
+   "today": {
+    "verdict": "flag",
+    "failures": [
+     "total_mismatch"
+    ],
+    "unconfirmed": [],
+    "total": "amount due"
+   },
+   "wider": {
+    "verdict": "flag",
+    "failures": [
+     "total_mismatch"
+    ],
+    "unconfirmed": [],
+    "total": "amount due"
+   },
+   "other_printed": 1,
+   "wider_found": 1,
+   "wider_found_with_label": 1,
+   "wider_not_printed": 1,
+   "leftover_found": 1,
+   "leftover_any": true
+  },
+  {
+   "id": "statement_list-2",
+   "kind": "statement_list",
+   "today": {
+    "verdict": "flag",
+    "failures": [
+     "total_mismatch"
+    ],
+    "unconfirmed": [],
+    "total": "amount due"
+   },
+   "wider": {
+    "verdict": "flag",
+    "failures": [
+     "total_mismatch"
+    ],
+    "unconfirmed": [],
+    "total": "amount due"
+   },
+   "other_printed": 2,
+   "wider_found": 2,
+   "wider_found_with_label": 2,
+   "wider_not_printed": 0,
+   "leftover_found": 1,
+   "leftover_any": true
+  },
+  {
+   "id": "statement_list-3",
+   "kind": "statement_list",
+   "today": {
+    "verdict": "flag",
+    "failures": [
+     "total_mismatch"
+    ],
+    "unconfirmed": [],
+    "total": "amount due"
+   },
+   "wider": {
+    "verdict": "flag",
+    "failures": [
+     "total_mismatch"
+    ],
+    "unconfirmed": [],
+    "total": "amount due"
+   },
+   "other_printed": 1,
+   "wider_found": 1,
+   "wider_found_with_label": 1,
+   "wider_not_printed": 0,
+   "leftover_found": 1,
+   "leftover_any": true
+  },
+  {
+   "id": "statement_list-4",
+   "kind": "statement_list",
+   "today": {
+    "verdict": "flag",
+    "failures": [
+     "total_mismatch"
+    ],
+    "unconfirmed": [],
+    "total": "amount due"
+   },
+   "wider": {
+    "verdict": "flag",
+    "failures": [
+     "total_mismatch"
+    ],
+    "unconfirmed": [],
+    "total": "amount due"
+   },
+   "other_printed": 2,
+   "wider_found": 2,
+   "wider_found_with_label": 2,
+   "wider_not_printed": 0,
+   "leftover_found": 2,
+   "leftover_any": true
+  },
+  {
+   "id": "statement_list-5",
+   "kind": "statement_list",
+   "today": {
+    "verdict": "flag",
+    "failures": [
+     "total_mismatch"
+    ],
+    "unconfirmed": [],
+    "total": "amount due"
+   },
+   "wider": {
+    "verdict": "flag",
+    "failures": [
+     "total_mismatch"
+    ],
+    "unconfirmed": [],
+    "total": "amount due"
+   },
+   "other_printed": 1,
+   "wider_found": 1,
+   "wider_found_with_label": 1,
+   "wider_not_printed": 0,
+   "leftover_found": 1,
+   "leftover_any": true
+  },
+  {
+   "id": "statement_list-6",
+   "kind": "statement_list",
+   "today": {
+    "verdict": "flag",
+    "failures": [
+     "total_mismatch"
+    ],
+    "unconfirmed": [],
+    "total": "amount due"
+   },
+   "wider": {
+    "verdict": "flag",
+    "failures": [
+     "total_mismatch"
+    ],
+    "unconfirmed": [],
+    "total": "amount due"
+   },
+   "other_printed": 1,
+   "wider_found": 1,
+   "wider_found_with_label": 1,
+   "wider_not_printed": 0,
+   "leftover_found": 1,
+   "leftover_any": true
+  },
+  {
+   "id": "statement_list-7",
+   "kind": "statement_list",
+   "today": {
+    "verdict": "flag",
+    "failures": [
+     "total_mismatch"
+    ],
+    "unconfirmed": [],
+    "total": "amount due"
+   },
+   "wider": {
+    "verdict": "flag",
+    "failures": [
+     "total_mismatch"
+    ],
+    "unconfirmed": [],
+    "total": "amount due"
+   },
+   "other_printed": 1,
+   "wider_found": 1,
+   "wider_found_with_label": 1,
+   "wider_not_printed": 0,
+   "leftover_found": 1,
+   "leftover_any": true
+  }
+ ],
+ "plain": [
+  {
+   "id": "inv-000001",
+   "case_type": "correct",
+   "today": {
+    "wrong_fields": [],
+    "lines_right": true,
+    "verdict": "accept"
+   },
+   "wider": {
+    "wrong_fields": [],
+    "lines_right": true,
+    "verdict": "accept"
+   },
+   "wider_extra": [],
+   "leftover_any": false
+  },
+  {
+   "id": "inv-000002",
+   "case_type": "correct",
+   "today": {
+    "wrong_fields": [],
+    "lines_right": true,
+    "verdict": "accept"
+   },
+   "wider": {
+    "wrong_fields": [],
+    "lines_right": true,
+    "verdict": "accept"
+   },
+   "wider_extra": [],
+   "leftover_any": false
+  },
+  {
+   "id": "inv-000003",
+   "case_type": "error",
+   "today": {
+    "wrong_fields": [],
+    "lines_right": true,
+    "verdict": "flag"
+   },
+   "wider": {
+    "wrong_fields": [],
+    "lines_right": true,
+    "verdict": "flag"
+   },
+   "wider_extra": [],
+   "leftover_any": false
+  },
+  {
+   "id": "inv-000004",
+   "case_type": "correct",
+   "today": {
+    "wrong_fields": [],
+    "lines_right": true,
+    "verdict": "accept"
+   },
+   "wider": {
+    "wrong_fields": [],
+    "lines_right": true,
+    "verdict": "accept"
+   },
+   "wider_extra": [],
+   "leftover_any": false
+  },
+  {
+   "id": "inv-000005",
+   "case_type": "correct",
+   "today": {
+    "wrong_fields": [],
+    "lines_right": true,
+    "verdict": "accept"
+   },
+   "wider": {
+    "wrong_fields": [],
+    "lines_right": true,
+    "verdict": "accept"
+   },
+   "wider_extra": [
+    [
+     "Amount now due:",
+     670300
+    ]
+   ],
+   "leftover_any": false
+  },
+  {
+   "id": "inv-000006",
+   "case_type": "error",
+   "today": {
+    "wrong_fields": [],
+    "lines_right": true,
+    "verdict": "flag"
+   },
+   "wider": {
+    "wrong_fields": [],
+    "lines_right": true,
+    "verdict": "flag"
+   },
+   "wider_extra": [
+    [
+     "Amount now due:",
+     300749
+    ]
+   ],
+   "leftover_any": false
+  },
+  {
+   "id": "inv-000007",
+   "case_type": "error",
+   "today": {
+    "wrong_fields": [],
+    "lines_right": true,
+    "verdict": "flag"
+   },
+   "wider": {
+    "wrong_fields": [],
+    "lines_right": true,
+    "verdict": "flag"
+   },
+   "wider_extra": [],
+   "leftover_any": false
+  },
+  {
+   "id": "inv-000008",
+   "case_type": "correct",
+   "today": {
+    "wrong_fields": [],
+    "lines_right": true,
+    "verdict": "accept"
+   },
+   "wider": {
+    "wrong_fields": [],
+    "lines_right": true,
+    "verdict": "accept"
+   },
+   "wider_extra": [
+    [
+     "Net",
+     353939
+    ],
+    [
+     "Balance due",
+     376945
+    ]
+   ],
+   "leftover_any": false
+  },
+  {
+   "id": "inv-000009",
+   "case_type": "tricky_correct",
+   "today": {
+    "wrong_fields": [],
+    "lines_right": true,
+    "verdict": "accept"
+   },
+   "wider": {
+    "wrong_fields": [],
+    "lines_right": true,
+    "verdict": "accept"
+   },
+   "wider_extra": [],
+   "leftover_any": false
+  },
+  {
+   "id": "inv-000010",
+   "case_type": "error",
+   "today": {
+    "wrong_fields": [
+     "total_cents"
+    ],
+    "lines_right": true,
+    "verdict": "flag"
+   },
+   "wider": {
+    "wrong_fields": [
+     "total_cents"
+    ],
+    "lines_right": true,
+    "verdict": "flag"
+   },
+   "wider_extra": [],
+   "leftover_any": false
+  },
+  {
+   "id": "inv-000011",
+   "case_type": "correct",
+   "today": {
+    "wrong_fields": [],
+    "lines_right": true,
+    "verdict": "accept"
+   },
+   "wider": {
+    "wrong_fields": [],
+    "lines_right": true,
+    "verdict": "accept"
+   },
+   "wider_extra": [],
+   "leftover_any": false
+  },
+  {
+   "id": "inv-000012",
+   "case_type": "error",
+   "today": {
+    "wrong_fields": [],
+    "lines_right": true,
+    "verdict": "flag"
+   },
+   "wider": {
+    "wrong_fields": [],
+    "lines_right": true,
+    "verdict": "flag"
+   },
+   "wider_extra": [],
+   "leftover_any": false
+  },
+  {
+   "id": "inv-000014",
+   "case_type": "error",
+   "today": {
+    "wrong_fields": [],
+    "lines_right": true,
+    "verdict": "flag"
+   },
+   "wider": {
+    "wrong_fields": [],
+    "lines_right": true,
+    "verdict": "flag"
+   },
+   "wider_extra": [],
+   "leftover_any": false
+  },
+  {
+   "id": "inv-000017",
+   "case_type": "tricky_correct",
+   "today": {
+    "wrong_fields": [],
+    "lines_right": true,
+    "verdict": "accept"
+   },
+   "wider": {
+    "wrong_fields": [],
+    "lines_right": false,
+    "verdict": "review"
+   },
+   "wider_extra": [
+    [
+     "This invoice",
+     250553
+    ],
+    [
+     "Balance due",
+     250553
+    ],
+    [
+     "Amount due",
+     250553
+    ]
+   ],
+   "leftover_any": false
+  },
+  {
+   "id": "inv-000018",
+   "case_type": "error",
+   "today": {
+    "wrong_fields": [],
+    "lines_right": true,
+    "verdict": "flag"
+   },
+   "wider": {
+    "wrong_fields": [],
+    "lines_right": true,
+    "verdict": "flag"
+   },
+   "wider_extra": [],
+   "leftover_any": false
+  },
+  {
+   "id": "inv-000022",
+   "case_type": "tricky_correct",
+   "today": {
+    "wrong_fields": [],
+    "lines_right": true,
+    "verdict": "accept"
+   },
+   "wider": {
+    "wrong_fields": [],
+    "lines_right": true,
+    "verdict": "accept"
+   },
+   "wider_extra": [],
+   "leftover_any": false
+  },
+  {
+   "id": "inv-000023",
+   "case_type": "error",
+   "today": {
+    "wrong_fields": [],
+    "lines_right": true,
+    "verdict": "flag"
+   },
+   "wider": {
+    "wrong_fields": [],
+    "lines_right": true,
+    "verdict": "flag"
+   },
+   "wider_extra": [
+    [
+     "This invoice",
+     222431
+    ],
+    [
+     "Amount due",
+     222431
+    ]
+   ],
+   "leftover_any": false
+  },
+  {
+   "id": "inv-000026",
+   "case_type": "error",
+   "today": {
+    "wrong_fields": [],
+    "lines_right": true,
+    "verdict": "flag"
+   },
+   "wider": {
+    "wrong_fields": [],
+    "lines_right": true,
+    "verdict": "flag"
+   },
+   "wider_extra": [],
+   "leftover_any": false
+  },
+  {
+   "id": "inv-000027",
+   "case_type": "error",
+   "today": {
+    "wrong_fields": [],
+    "lines_right": true,
+    "verdict": "accept"
+   },
+   "wider": {
+    "wrong_fields": [],
+    "lines_right": true,
+    "verdict": "accept"
+   },
+   "wider_extra": [
+    [
+     "Purchase order:",
+     2303600
+    ],
+    [
+     "Payment terms:",
+     3000
+    ]
+   ],
+   "leftover_any": false
+  },
+  {
+   "id": "inv-000028",
+   "case_type": "correct",
+   "today": {
+    "wrong_fields": [],
+    "lines_right": true,
+    "verdict": "accept"
+   },
+   "wider": {
+    "wrong_fields": [],
+    "lines_right": true,
+    "verdict": "accept"
+   },
+   "wider_extra": [
+    [
+     "Please pay",
+     56676
+    ]
+   ],
+   "leftover_any": false
+  },
+  {
+   "id": "inv-000029",
+   "case_type": "error",
+   "today": {
+    "wrong_fields": [],
+    "lines_right": true,
+    "verdict": "flag"
+   },
+   "wider": {
+    "wrong_fields": [],
+    "lines_right": true,
+    "verdict": "flag"
+   },
+   "wider_extra": [],
+   "leftover_any": false
+  },
+  {
+   "id": "inv-000030",
+   "case_type": "tricky_correct",
+   "today": {
+    "wrong_fields": [],
+    "lines_right": true,
+    "verdict": "accept"
+   },
+   "wider": {
+    "wrong_fields": [],
+    "lines_right": true,
+    "verdict": "accept"
+   },
+   "wider_extra": [
+    [
+     "Please pay",
+     157679
+    ]
+   ],
+   "leftover_any": false
+  },
+  {
+   "id": "inv-000033",
+   "case_type": "error",
+   "today": {
+    "wrong_fields": [
+     "vendor_name"
+    ],
+    "lines_right": true,
+    "verdict": "flag"
+   },
+   "wider": {
+    "wrong_fields": [
+     "vendor_name"
+    ],
+    "lines_right": true,
+    "verdict": "flag"
+   },
+   "wider_extra": [
+    [
+     "Amount now due",
+     465343
+    ]
+   ],
+   "leftover_any": false
+  },
+  {
+   "id": "inv-000034",
+   "case_type": "error",
+   "today": {
+    "wrong_fields": [],
+    "lines_right": true,
+    "verdict": "flag"
+   },
+   "wider": {
+    "wrong_fields": [],
+    "lines_right": true,
+    "verdict": "flag"
+   },
+   "wider_extra": [],
+   "leftover_any": false
+  },
+  {
+   "id": "inv-000035",
+   "case_type": "correct",
+   "today": {
+    "wrong_fields": [],
+    "lines_right": true,
+    "verdict": "accept"
+   },
+   "wider": {
+    "wrong_fields": [],
+    "lines_right": true,
+    "verdict": "accept"
+   },
+   "wider_extra": [],
+   "leftover_any": false
+  },
+  {
+   "id": "inv-000036",
+   "case_type": "correct",
+   "today": {
+    "wrong_fields": [],
+    "lines_right": true,
+    "verdict": "accept"
+   },
+   "wider": {
+    "wrong_fields": [],
+    "lines_right": true,
+    "verdict": "accept"
+   },
+   "wider_extra": [
+    [
+     "Amount now due:",
+     258165
+    ]
+   ],
+   "leftover_any": false
+  },
+  {
+   "id": "inv-000037",
+   "case_type": "error",
+   "today": {
+    "wrong_fields": [],
+    "lines_right": true,
+    "verdict": "flag"
+   },
+   "wider": {
+    "wrong_fields": [],
+    "lines_right": true,
+    "verdict": "flag"
+   },
+   "wider_extra": [],
+   "leftover_any": false
+  },
+  {
+   "id": "inv-000040",
+   "case_type": "error",
+   "today": {
+    "wrong_fields": [
+     "vendor_name"
+    ],
+    "lines_right": true,
+    "verdict": "flag"
+   },
+   "wider": {
+    "wrong_fields": [
+     "vendor_name"
+    ],
+    "lines_right": true,
+    "verdict": "flag"
+   },
+   "wider_extra": [
+    [
+     "Amount now due: USD 7,596.88, payable by February 03, 2026 (Net 15). Goods remain the property of the seller until paid in full.",
+     759688
+    ]
+   ],
+   "leftover_any": false
+  },
+  {
+   "id": "inv-000041",
+   "case_type": "correct",
+   "today": {
+    "wrong_fields": [],
+    "lines_right": true,
+    "verdict": "accept"
+   },
+   "wider": {
+    "wrong_fields": [],
+    "lines_right": true,
+    "verdict": "accept"
+   },
+   "wider_extra": [
+    [
+     "This invoice",
+     422063
+    ],
+    [
+     "Balance due",
+     422063
+    ],
+    [
+     "Amount due",
+     422063
+    ]
+   ],
+   "leftover_any": true
+  },
+  {
+   "id": "inv-000045",
+   "case_type": "error",
+   "today": {
+    "wrong_fields": [],
+    "lines_right": true,
+    "verdict": "flag"
+   },
+   "wider": {
+    "wrong_fields": [],
+    "lines_right": true,
+    "verdict": "flag"
+   },
+   "wider_extra": [],
+   "leftover_any": false
+  },
+  {
+   "id": "inv-000048",
+   "case_type": "error",
+   "today": {
+    "wrong_fields": [],
+    "lines_right": true,
+    "verdict": "flag"
+   },
+   "wider": {
+    "wrong_fields": [],
+    "lines_right": true,
+    "verdict": "flag"
+   },
+   "wider_extra": [
+    [
+     "This invoice",
+     335687
+    ],
+    [
+     "Amount due",
+     335687
+    ],
+    [
+     "Amount enclosed",
+     335687
+    ]
+   ],
+   "leftover_any": false
+  },
+  {
+   "id": "inv-000049",
+   "case_type": "error",
+   "today": {
+    "wrong_fields": [],
+    "lines_right": true,
+    "verdict": "flag"
+   },
+   "wider": {
+    "wrong_fields": [],
+    "lines_right": true,
+    "verdict": "flag"
+   },
+   "wider_extra": [],
+   "leftover_any": false
+  },
+  {
+   "id": "inv-000050",
+   "case_type": "error",
+   "today": {
+    "wrong_fields": [],
+    "lines_right": true,
+    "verdict": "flag"
+   },
+   "wider": {
+    "wrong_fields": [],
+    "lines_right": true,
+    "verdict": "flag"
+   },
+   "wider_extra": [],
+   "leftover_any": false
+  },
+  {
+   "id": "inv-000051",
+   "case_type": "error",
+   "today": {
+    "wrong_fields": [
+     "invoice_number"
+    ],
+    "lines_right": true,
+    "verdict": "accept"
+   },
+   "wider": {
+    "wrong_fields": [
+     "invoice_number"
+    ],
+    "lines_right": true,
+    "verdict": "accept"
+   },
+   "wider_extra": [],
+   "leftover_any": false
+  },
+  {
+   "id": "inv-000053",
+   "case_type": "error",
+   "today": {
+    "wrong_fields": [],
+    "lines_right": true,
+    "verdict": "flag"
+   },
+   "wider": {
+    "wrong_fields": [],
+    "lines_right": true,
+    "verdict": "flag"
+   },
+   "wider_extra": [
+    [
+     "This invoice",
+     61536
+    ],
+    [
+     "Please pay",
+     61536
+    ],
+    [
+     "Amount due",
+     61536
+    ]
+   ],
+   "leftover_any": false
+  },
+  {
+   "id": "inv-000057",
+   "case_type": "tricky_correct",
+   "today": {
+    "wrong_fields": [],
+    "lines_right": true,
+    "verdict": "accept"
+   },
+   "wider": {
+    "wrong_fields": [],
+    "lines_right": true,
+    "verdict": "accept"
+   },
+   "wider_extra": [],
+   "leftover_any": false
+  },
+  {
+   "id": "inv-000060",
+   "case_type": "error",
+   "today": {
+    "wrong_fields": [],
+    "lines_right": true,
+    "verdict": "accept"
+   },
+   "wider": {
+    "wrong_fields": [],
+    "lines_right": true,
+    "verdict": "accept"
+   },
+   "wider_extra": [],
+   "leftover_any": false
+  },
+  {
+   "id": "inv-000061",
+   "case_type": "error",
+   "today": {
+    "wrong_fields": [
+     "vendor_name"
+    ],
+    "lines_right": true,
+    "verdict": "flag"
+   },
+   "wider": {
+    "wrong_fields": [
+     "vendor_name"
+    ],
+    "lines_right": true,
+    "verdict": "flag"
+   },
+   "wider_extra": [],
+   "leftover_any": false
+  },
+  {
+   "id": "inv-000067",
+   "case_type": "error",
+   "today": {
+    "wrong_fields": [],
+    "lines_right": true,
+    "verdict": "accept"
+   },
+   "wider": {
+    "wrong_fields": [],
+    "lines_right": true,
+    "verdict": "accept"
+   },
+   "wider_extra": [],
+   "leftover_any": false
+  },
+  {
+   "id": "inv-000068",
+   "case_type": "correct",
+   "today": {
+    "wrong_fields": [],
+    "lines_right": true,
+    "verdict": "accept"
+   },
+   "wider": {
+    "wrong_fields": [],
+    "lines_right": true,
+    "verdict": "review"
+   },
+   "wider_extra": [
+    [
+     "Amount now due: $7,845.69, payable by 13 Feb 2026 (Net 15). Goods remain the property of the seller until paid in full.",
+     784569
+    ]
+   ],
+   "leftover_any": false
+  }
+ ],
+ "failed_replies": {
+  "today": 0,
+  "wider": 0
+ }
+}

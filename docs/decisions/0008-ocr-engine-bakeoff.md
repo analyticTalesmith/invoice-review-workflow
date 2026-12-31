@@ -63,3 +63,10 @@ This is a two-way door: the engine sits behind the reader adapter, so replacing 
 - Field accuracy after normalization and the vision cross-check misses the milestone-2 target on clean pages because of OCR errors. Then try RapidOCR with PP-OCRv6 medium ONNX models, then PaddleOCR.
 - A GPU path becomes part of the deployment, which changes the speed trade-off.
 - Real (non-synthetic) invoices enter scope.
+
+## Notes
+
+**2026-12-31, as built.** Two statements above don't match the code:
+
+- **The letter O is read as zero in invoice numbers and tax IDs only,** not in amounts (`reconcile`). An amount OCR reads with a letter O is not matched, so the field is marked unconfirmed.
+- **A tax flag is not treated as low confidence,** because OCR never checks tax marks. [ADR 0018](0018-misread-tax-marks-go-to-review.md) covers what happens when a mark may have been misread.

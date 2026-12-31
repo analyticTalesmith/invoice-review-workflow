@@ -90,3 +90,8 @@ No payment is ever made: "approve for payment" sets a status.
 5. **Corrected pages never auto-approve,** even after `auto_approve_clean` has earned autonomy: saving a correction is not an approval.
 
 **Consent:** there is no consent command yet, so Tier 2 cannot graduate (see the inbox).
+
+**2026-12-31, corrections.**
+
+- **Item 7 is superseded** by as-built note 4. Card and bank numbers are scrubbed from the review summary and from return-to-vendor reasons, not from every log and trace line.
+- **A grant is used once, and its result can be finished.** The gate logs `executed` before the action runs. If saving the result then failed, the invoice stayed "awaiting review" and every retry changed nothing. Such an invoice now shows under "Needs attention", refuses a second decision, and can be finished. Finishing saves the status the gate already granted and logs `execution_finished`; it does not ask the gate again.

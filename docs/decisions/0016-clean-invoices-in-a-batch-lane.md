@@ -34,3 +34,7 @@ Jon's view: the system is there to catch problems. Invoices are money, so the on
 - One click approves many invoices, so a reviewer can approve without looking. That risk is the reason for seeding, and its catch rate is reported, not assumed.
 - The clean lane depends on the confidence calibration; its known weakness (unconfirmed fields under-predicted, in the inbox) applies here too.
 - **Revisit:** if the seeded catch rate in the lane is low, or when Jon turns on auto-approval with consent.
+
+## Notes
+
+**2026-12-31.** The definition of clean no longer includes a confidence of at least 0.95, which no accepted invoice could fail ([ADR 0019](0019-confidence-is-shown-not-a-gate.md)). The same invoices are clean as before.

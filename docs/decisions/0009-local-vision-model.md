@@ -51,3 +51,7 @@ This is a two-way door: the model is one configuration string behind `VisionRead
 - Field accuracy after normalization misses the milestone-2 target on clean pages because of vision reads. Then try the 8B with nothing else loaded.
 - A new local vision model fits in about 4 GB and reads documents better.
 - Real invoices enter scope (the local boundary already covers them).
+
+## Notes
+
+**2026-12-31, as built.** The model returns text fields as printed, but amounts as numbers (`vision.VisionFields`), which `vision.dollars_to_cents` turns into integer cents. Asked for amounts as text, the 4B model returned none on pages that print them without a currency sign. `money_to_cents` parses the amounts OCR reads.

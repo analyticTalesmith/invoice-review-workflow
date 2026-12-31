@@ -2,6 +2,8 @@
 // what the API confirms: every change re-renders from the server's answer.
 
 export type Status =
+  | "received" // being read, or stopped before it was routed
+  | "allowed"
   | "awaiting_review"
   | "approved_for_payment"
   | "held"
@@ -45,6 +47,11 @@ export interface Failure {
   related: Related | null;
 }
 
+/** A history match on a value OCR did not confirm: possible, not a flag. */
+export interface Suspicion extends Failure {
+  unconfirmed: string[];
+}
+
 export interface Reading {
   line_items: {
     description: string | null;
@@ -65,6 +72,9 @@ export interface Item {
   reading: Reading;
   fields: Record<string, Field>;
   failures: Failure[];
+  suspected: Suspicion[];
+  /** Amounts printed on the page that nothing in the reading accounts for (ADR 0020). */
+  unused_amounts: { cents: number; text: string }[];
   labels: { field: string; read: unknown; corrected: unknown }[];
   recovery: Recovery | null;
   /** Set once the reviewer returned the invoice to its vendor (ADR 0015). */
@@ -81,6 +91,14 @@ export interface CleanInvoice {
   vendor_name: string | null;
   invoice_number: string | null;
   total_cents: number | null;
+}
+
+/** An invoice in no other list: its run stopped partway, or the approval policy blocked it. */
+export interface Attention {
+  invoice_id: string;
+  status: Status;
+  explanation: string;
+  can_resume: boolean;
 }
 
 export interface Metrics {
@@ -145,6 +163,8 @@ export const api = {
     call<InvoiceStatus[]>("/api/clean/approve", post({ shown })),
   takeOut: (id: string, request_id: string) =>
     call<Item>(`/api/invoices/${encodeURIComponent(id)}/take-out`, post({ request_id })),
+  attention: () => call<Attention[]>("/api/attention"),
+  resume: (id: string) => call<InvoiceStatus>(`/api/invoices/${encodeURIComponent(id)}/resume`, post({})),
   metrics: () => call<Metrics>("/api/metrics"),
   limits: () => call<Limits>("/api/limits"),
 };

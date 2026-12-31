@@ -14,8 +14,10 @@
 
 | You see | It means |
 |---|---|
-| `invoice-review backlog` shows `stuck` above 0 | Runs stopped before routing: the page was received, but never reached a list |
-| The intake ends with a traceback naming Ollama or a connection error | The vision model was not reachable; the page it was on is stuck |
+| `invoice-review backlog` shows `stuck` above 0 | Runs stopped partway: a page never reached a list, or a decision's result was not saved. Each is listed with its error. A page being read right now also counts, without an error |
+| The intake prints `failed` for a page, with an error such as `ConnectionError`, and exits with 1 | That page failed; the others were still processed. `ConnectionError` or a timeout usually means the vision model was not reachable |
+| `backlog` shows `blocked` above 0 | The approval policy refused the invoice, for the reason shown |
+| "Needs attention" appears on the review screen | The same stuck and blocked invoices |
 | Pages in the incoming folder are not in any list | The intake has not reached them yet, or has not been run since they arrived |
 | Intake time per page well above 6 s, or above about 50 s on pages that need recovery | The GPU is shared or busy (see evidence/recovery-v1.md for the normal times) |
 
@@ -41,8 +43,12 @@
    docker compose run --rm review-api python -m invoice_processing.review_server intake /data/incoming
    ```
 
+   One page can also be resumed with "Try again" on the review screen.
+
 4. **Check that `stuck` is 0** with the backlog command.
 5. **If one page stays stuck** after the cause is fixed, the page itself fails every time. Move it out of the incoming folder, and record it in the inbox with the error.
+6. **If a decision was not saved,** press "Finish saving it" on the review screen. The intake does not do this. The decision already given stands, and it can't be changed there.
+7. **If an invoice is blocked,** fix the reason in `config/autonomy.json` and restart the API for later invoices. The blocked one stays listed: it can't be sent again yet ([known issues](../known-issues.md)).
 
 ## What not to do
 
@@ -51,4 +57,4 @@
 
 ## Drill
 
-Proved by `test_a_run_that_stopped_partway_resumes_when_the_page_is_sent_again`, and by a live drill with Ollama made unreachable.
+Proved by `test_a_run_that_stopped_partway_resumes_when_the_page_is_sent_again`, and by a live drill with Ollama made unreachable. `test_one_failing_page_does_not_stop_the_intake` and `test_an_approval_that_could_not_be_saved_is_visible_and_can_be_finished` cover the rest.

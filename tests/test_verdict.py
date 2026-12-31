@@ -188,6 +188,9 @@ def test_a_copy_matched_on_a_date_ocr_did_not_confirm_goes_to_review() -> None:
     decision = decide(read, lines, copy_context(read))
     assert decision.verdict == "review"
     assert decision.unconfirmed == ["issue_date"]
+    # Not a flag on an unconfirmed value, but the reviewer is told which invoice it may copy.
+    assert (decision.failures, decision.related) == ([], {})
+    assert decision.suspected == {"duplicate_copy": "inv-7"}
     assert decision.related == {}
 
 
@@ -335,3 +338,59 @@ def test_a_shortened_lookalike_vendor_is_not_accepted_as_the_known_one() -> None
     ]
     decision = decide(read, lines, CONTEXT)
     assert (decision.verdict, decision.unconfirmed) == ("review", ["vendor_name"])
+
+
+def row(text: str, amount: str, y: int) -> list[OcrLine]:
+    """A label and its amount as OCR reads a wide table row: two lines, side by side."""
+    return [
+        OcrLine(text=text, page=1, bbox=(700, y, 900, y + 20), confidence=0.95),
+        OcrLine(text=amount, page=1, bbox=(1000, y, 1100, y + 20), confidence=0.95),
+    ]
+
+
+def test_an_amount_the_reading_does_not_use_sends_a_clean_invoice_to_review() -> None:
+    read = balanced_read()
+    lines = ocr_of(read) + row("Deposit received", "-$78.90", 500) + row("Left", "$184.10", 530)
+    decision = decide(read, lines, CONTEXT)
+    assert (decision.verdict, decision.failures) == ("review", [])
+    assert [(a.cents, a.text) for a in decision.unused_amounts] == [
+        (-7890, "Deposit received -$78.90"),
+        (18410, "Left $184.10"),
+    ]
+
+
+def test_amounts_the_reading_uses_are_not_raised() -> None:
+    read = balanced_read(discount=-10.0, total=253.0)
+    printed = ["Laptop setup 2 $100.00 $200.00", "Tax $13.00", "Less $10.00", "Please pay $253.00"]
+    lines = ocr_of(read) + [
+        OcrLine(text=t, page=1, bbox=(40, 500 + 30 * i, 900, 520 + 30 * i), confidence=0.95)
+        for i, t in enumerate(printed)
+    ]
+    decision = decide(read, lines, CONTEXT)
+    assert (decision.verdict, decision.unused_amounts) == ("accept", [])
+
+
+def test_a_zero_balance_is_not_raised() -> None:
+    read = balanced_read()
+    decision = decide(read, ocr_of(read) + row("Previous balance", "$0.00", 500), CONTEXT)
+    assert (decision.verdict, decision.unused_amounts) == ("accept", [])
+
+
+def test_an_unused_amount_printed_twice_is_raised_once() -> None:
+    read = balanced_read()
+    lines = ocr_of(read) + row("Deposit", "$78.90", 500) + row("Deposit", "$78.90", 530)
+    assert len(decide(read, lines, CONTEXT).unused_amounts) == 1
+
+
+def test_a_total_the_readers_disagree_on_is_not_raised_again_as_unused() -> None:
+    read = balanced_read()
+    decision = decide(read, ocr_of(balanced_read(total=268.0)), CONTEXT)
+    assert "total_cents" in decision.disagreements
+    assert decision.unused_amounts == []
+
+
+def test_an_unused_amount_does_not_soften_a_flag() -> None:
+    read = balanced_read(vendor_name="Unknown Traders")
+    decision = decide(read, ocr_of(read) + row("Deposit", "$78.90", 500), CONTEXT)
+    assert (decision.verdict, decision.failures) == ("flag", ["unknown_vendor"])
+    assert len(decision.unused_amounts) == 1

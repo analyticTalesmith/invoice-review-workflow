@@ -23,6 +23,9 @@ from invoice_processing.autonomy import ActorIdentity, parse_policy_config  # no
 from invoice_processing.extraction import OcrLine  # noqa: E402
 from invoice_processing.vision import VisionFields, VisionTax  # noqa: E402
 from invoice_processing.workflow import (  # noqa: E402
+    CannotResume,
+    NotAwaitingReview,
+    RunStopped,
     StaleRequest,
     Workflow,
     WorkflowSettings,
@@ -214,7 +217,15 @@ def decision(**changes: Any) -> dict[str, Any]:
         ({}, "auto_approve_clean"),
         ({"verdict": "review"}, "approve_for_payment"),
         ({"vendor_known": False}, "approve_for_payment"),
-        ({"confidence": 0.9}, "approve_for_payment"),
+        ({"confidence": 0.9}, "auto_approve_clean"),  # shown, never a gate (ADR 0019)
+        (
+            {"verdict": "review", "suspected": {"double_billing": "inv-1"}},
+            "override_duplicate_flag",
+        ),
+        (
+            {"verdict": "review", "suspected": {"recurring_two_in_period": "inv-1"}},
+            "resolve_history_flag",
+        ),
         ({"disagreements": {"total_cents": [1, 2]}}, "approve_for_payment"),
         ({"total_cents": 150_000}, "approve_for_payment"),
         ({"total_cents": None, "verdict": "review"}, "approve_for_payment"),
@@ -662,8 +673,9 @@ def test_a_run_that_stopped_partway_resumes_when_the_page_is_sent_again(
     reader = CrashingReader()
     flow = workflow(tmp_path, reader)
     page = reader.add(tmp_path / "inv-1.png", balanced_read())
-    with pytest.raises(ConnectionError):
+    with pytest.raises(RunStopped) as stopped:
         flow.submit(page, RECEIVED)
+    assert isinstance(stopped.value.__cause__, ConnectionError)
     assert flow.status("inv-1").status == "received"  # stuck: read but never routed
     assert [s.invoice_id for s in flow.backlog()["stuck"]] == ["inv-1"]
 
@@ -693,3 +705,245 @@ def test_a_vendor_name_printed_in_capitals_is_a_known_vendor_for_the_clean_list(
     flow.submit(reader.add(tmp_path / "inv-1.png", shouted), RECEIVED)
     assert flow.status("inv-1").verdict == "accept"
     assert [item.invoice_id for item in flow.clean()] == ["inv-1"]
+
+
+# A history match on a value OCR did not confirm (ADR 0010): told, but not a flag.
+
+
+def unconfirmed_rebill(flow: Workflow, reader: FakeReader, tmp_path: Path) -> None:
+    """inv-1, then the same charge again as inv-2 with an issue date OCR cannot find."""
+    flow.submit(reader.add(tmp_path / "inv-1.png", balanced_read()), RECEIVED)
+    rebill = balanced_read(invoice_number="NF01190", issue_date="2026-03-05")
+    lines = [line for line in ocr_of(rebill) if not line.text.startswith("Date ")]
+    flow.submit(reader.add(tmp_path / "inv-2.png", rebill, lines), RECEIVED)
+
+
+def test_a_possible_double_bill_reaches_the_reviewer_and_needs_the_override(
+    tmp_path: Path,
+) -> None:
+    reader = FakeReader()
+    flow = workflow(tmp_path, reader)
+    unconfirmed_rebill(flow, reader, tmp_path)
+    status = flow.status("inv-2")
+    assert (status.verdict, status.failures) == ("review", [])  # still not a hard flag
+    assert status.suspected == {"double_billing": "inv-1"}
+    assert status.tool == "override_duplicate_flag"
+
+
+# A page that fails, and a decision whose result could not be saved.
+
+
+class OneBadPage(FakeReader):
+    """Fails on one page every time, until it is mended."""
+
+    broken = True
+
+    def read(self, path: Path) -> tuple[VisionFields, list[OcrLine]]:
+        if self.broken and path.name == "inv-1.png":
+            raise ConnectionError("vision model unavailable")
+        return super().read(path)
+
+
+def test_one_failing_page_does_not_stop_the_intake(tmp_path: Path) -> None:
+    from invoice_processing.workflow import intake_folder
+
+    reader = OneBadPage()
+    flow = workflow(tmp_path, reader)
+    inbox = tmp_path / "incoming"
+    reader.add(inbox / "inv-1.png", balanced_read())
+    reader.add(inbox / "inv-2.png", balanced_read(invoice_number="NF02000"))
+    results = intake_folder(flow, inbox, today=RECEIVED)
+    assert [(r.invoice_id, r.status, r.reason) for r in results] == [
+        ("inv-1", "failed", "ConnectionError"),
+        ("inv-2", "awaiting_review", None),
+    ]
+    [stuck] = flow.backlog()["stuck"]
+    assert (stuck.invoice_id, stuck.reason) == ("inv-1", "ConnectionError")
+
+    reader.broken = False
+    assert flow.resume("inv-1").status == "awaiting_review"
+    assert flow.status("inv-1").reason is None
+    assert flow.backlog()["stuck"] == []
+
+
+def test_a_page_with_an_unreadable_date_file_does_not_stop_the_intake(tmp_path: Path) -> None:
+    from invoice_processing.workflow import intake_folder
+
+    reader = FakeReader()
+    flow = workflow(tmp_path, reader)
+    inbox = tmp_path / "incoming"
+    reader.add(inbox / "inv-1.png", balanced_read())
+    (inbox / "inv-1.json").write_text("not json", encoding="utf-8")
+    reader.add(inbox / "inv-2.png", balanced_read(invoice_number="NF02000"))
+    results = intake_folder(flow, inbox, today=RECEIVED)
+    assert [(r.invoice_id, r.status) for r in results] == [
+        ("inv-1", "failed"),
+        ("inv-2", "awaiting_review"),
+    ]
+
+
+def test_a_page_that_may_still_be_being_read_is_not_resumed_by_the_reviewer(
+    tmp_path: Path,
+) -> None:
+    # An intake in another process shows as received until its page is routed.
+    flow = workflow(tmp_path, FakeReader())
+    flow._store.add("inv-1", "a", "2026-03-09", seeded=False)  # pyright: ignore[reportPrivateUsage]
+    assert [s.invoice_id for s in flow.backlog()["stuck"]] == ["inv-1"]
+    with pytest.raises(CannotResume):
+        flow.resume("inv-1")
+
+
+def fail_to_save(flow: Workflow, monkeypatch: pytest.MonkeyPatch, status: str) -> None:
+    """The next write of ``status`` fails, as a full disk or a locked file would."""
+    import sqlite3
+
+    store = flow._store  # pyright: ignore[reportPrivateUsage]
+    update, failed = store.update, False
+
+    def flaky(invoice_id: str, **columns: Any) -> None:
+        nonlocal failed
+        if columns.get("status") == status and not failed:
+            failed = True
+            raise sqlite3.OperationalError("disk is full")
+        update(invoice_id, **columns)
+
+    monkeypatch.setattr(store, "update", flaky)
+
+
+def events(tmp_path: Path, request_id: str | None) -> list[str]:
+    from invoice_processing.autonomy import AuditLog
+
+    log = AuditLog(tmp_path / "workbench" / "audit" / "audit.sqlite")
+    return [e.event for e in log.events() if e.request_id == request_id]
+
+
+def test_an_approval_that_could_not_be_saved_is_visible_and_can_be_finished(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    flow, _ = two_clean(tmp_path)
+    request_id = seen(flow, "inv-1")
+    fail_to_save(flow, monkeypatch, "approved_for_payment")
+    with pytest.raises(RunStopped):
+        flow.decide("inv-1", approve=True, request_id=request_id)
+    # It leaves the list it can no longer be decided from, and shows as stopped.
+    assert [s.invoice_id for s in flow.clean()] == ["inv-2"]
+    assert [s.invoice_id for s in flow.backlog()["stuck"]] == ["inv-1"]
+    # The approval stands: a second decision is refused, not silently ignored.
+    with pytest.raises(NotAwaitingReview, match="already decided"):
+        flow.decide("inv-1", approve=False, request_id=request_id)
+
+    assert flow.resume("inv-1").status == "approved_for_payment"
+    assert flow.backlog()["stuck"] == []
+    log = events(tmp_path, request_id)
+    assert log.count("executed") == 1  # the action was granted once
+    assert "execution_finished" in log
+    with pytest.raises(CannotResume):
+        flow.resume("inv-1")
+
+
+def test_a_hold_that_could_not_be_saved_is_finished_as_a_hold(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    flow, _ = two_clean(tmp_path)
+    fail_to_save(flow, monkeypatch, "held")
+    with pytest.raises(RunStopped):
+        flow.decide("inv-1", approve=False, request_id=seen(flow, "inv-1"))
+    assert flow.resume("inv-1").status == "held"
+
+
+def test_a_return_that_could_not_be_saved_is_finished_as_a_return(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    flow, _ = two_clean(tmp_path)
+    fail_to_save(flow, monkeypatch, "returned_to_vendor")
+    with pytest.raises(RunStopped):
+        flow.return_to_vendor("inv-1", reason=REASON, request_id=seen(flow, "inv-1"))
+    assert flow.resume("inv-1").status == "returned_to_vendor"
+    assert flow.item("inv-1")["returned"]["reason"] == REASON
+
+
+def test_a_decision_stuck_by_the_earlier_version_can_be_finished(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # That version, retried, put the run back at the review step with its approval used up.
+    flow, _ = two_clean(tmp_path)
+    row = flow._store.row("inv-1")  # pyright: ignore[reportPrivateUsage]
+    fail_to_save(flow, monkeypatch, "approved_for_payment")
+    with pytest.raises(RunStopped):
+        flow.decide("inv-1", approve=True, request_id=row["request_id"])
+    thread = flow._thread(row["file_sha256"])  # pyright: ignore[reportPrivateUsage]
+    flow._graph.update_state(thread, {"status": "pending"}, as_node="apply")  # pyright: ignore[reportPrivateUsage]
+    flow._graph.invoke(None, thread)  # pyright: ignore[reportPrivateUsage]
+    assert flow._graph.get_state(thread).next == ("await_review",)  # pyright: ignore[reportPrivateUsage]
+    assert flow.resume("inv-1").status == "approved_for_payment"
+
+
+def test_finishing_a_correction_records_its_labels_once(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    flow, _ = two_clean(tmp_path)
+    store = flow._store  # pyright: ignore[reportPrivateUsage]
+    add_label, calls = store.add_label, 0
+
+    def second_fails(*label: Any) -> None:
+        nonlocal calls
+        calls += 1
+        if calls == 2:
+            raise OSError("disk is full")
+        add_label(*label)
+
+    monkeypatch.setattr(store, "add_label", second_fails)
+    changes = {"invoice_number": "NF01115", "due_date": "2026-04-02"}
+    with pytest.raises(RunStopped):
+        flow.correct("inv-1", changes, request_id=seen(flow, "inv-1"))
+    assert flow.resume("inv-1").status == "awaiting_review"
+    assert [label["field"] for label in flow.labels("inv-1")] == ["invoice_number", "due_date"]
+
+
+def test_a_blocked_invoice_is_listed_with_its_reason(tmp_path: Path) -> None:
+    reader = FakeReader()
+    flow = workflow(tmp_path, reader, reviewers=[])
+    flow.submit(reader.add(tmp_path / "inv-1.png", balanced_read()), RECEIVED)
+    [blocked] = flow.backlog()["blocked"]
+    assert (blocked.invoice_id, blocked.reason) == ("inv-1", "not_enough_trusted_reviewers")
+
+
+def test_verify_checks_the_workflows_own_audit_log(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    import sqlite3
+
+    from invoice_processing.review_server import main
+
+    monkeypatch.setenv("WORKBENCH_DIR", str(tmp_path / "workbench"))
+    assert main(["verify"]) == 1  # no log is not an intact log
+    assert not (tmp_path / "workbench").exists()
+
+    two_clean(tmp_path)
+    assert main(["verify"]) == 0
+    assert "intact" in capsys.readouterr().out
+
+    log = sqlite3.connect(tmp_path / "workbench" / "audit" / "audit.sqlite")
+    log.execute("DROP TRIGGER audit_events_no_update")
+    log.execute("UPDATE audit_events SET tool = 'approve_for_payment' WHERE seq = 1")
+    log.commit()
+    log.close()
+    assert main(["verify"]) == 1
+    assert "BROKEN" in capsys.readouterr().out
+
+
+def deposit_page(reader: FakeReader, tmp_path: Path) -> Path:
+    """A balanced invoice that also prints a deposit already paid."""
+    read = balanced_read()
+    deposit = OcrLine("Deposit received -$78.90", 1, (40, 500, 600, 520), 0.95)
+    return reader.add(tmp_path / "inv-1.png", read, [*ocr_of(read), deposit])
+
+
+def test_an_invoice_with_an_unused_amount_is_kept_off_the_clean_list(tmp_path: Path) -> None:
+    reader = FakeReader()
+    flow = workflow(tmp_path, reader)
+    waiting = flow.submit(deposit_page(reader, tmp_path), RECEIVED)
+    assert (waiting.verdict, waiting.tool) == ("review", "approve_for_payment")
+    assert flow.clean() == []
+    [unused] = flow.item("inv-1")["decision"]["unused_amounts"]
+    assert (unused["cents"], unused["text"]) == (-7890, "Deposit received -$78.90")

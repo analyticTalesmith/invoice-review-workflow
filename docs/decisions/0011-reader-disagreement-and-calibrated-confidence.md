@@ -38,3 +38,7 @@ On the 134 cached dev pages (938 key-field readings), a field OCR confirmed was 
 
 - Auto-approval (tier 2) needs a threshold finer than the three groups allow.
 - A reader change (the milestone 7 re-read, a fine-tuned model from project 06) shifts the rates: refit on dev.
+
+## Notes
+
+**2026-12-31.** Confidence no longer gates anything: every accepted invoice has the same score, so a threshold could not act ([ADR 0019](0019-confidence-is-shown-not-a-gate.md)). It is still shown to the reviewer.

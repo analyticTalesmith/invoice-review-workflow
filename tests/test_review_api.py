@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from datetime import date
 from pathlib import Path
-from typing import cast
+from typing import Any, cast
 
 import pytest
 
@@ -22,7 +22,14 @@ from invoice_processing.checks import REASON_BY_DETAIL  # noqa: E402
 from invoice_processing.review_api import EXPLANATIONS, REVIEW_ORIGINS, create_app  # noqa: E402
 from invoice_processing.workflow import Workflow  # noqa: E402
 from test_verdict import balanced_read  # noqa: E402
-from test_workflow import FakeReader, workflow  # noqa: E402
+from test_workflow import (  # noqa: E402
+    FakeReader,
+    OneBadPage,
+    deposit_page,
+    fail_to_save,
+    unconfirmed_rebill,
+    workflow,
+)
 
 RECEIVED = date(2026, 3, 9)
 UI = "http://localhost:5173"
@@ -358,3 +365,84 @@ def test_the_screen_can_show_the_limits_in_force(tmp_path: Path) -> None:
 
 def test_every_failure_is_explained_to_the_reviewer() -> None:
     assert set(REASON_BY_DETAIL) == set(EXPLANATIONS)
+
+
+def test_a_possible_double_bill_is_explained_beside_the_earlier_invoice(tmp_path: Path) -> None:
+    reader = FakeReader()
+    flow = workflow(tmp_path, reader)
+    unconfirmed_rebill(flow, reader, tmp_path)
+    client = TestClient(create_app(flow), base_url="http://localhost:8000")
+    item = client.get("/api/invoices/inv-2").json()
+    assert item["failures"] == []
+    [suspicion] = item["suspected"]
+    assert "same line amounts" in suspicion["explanation"]
+    assert suspicion["unconfirmed"] == ["issue_date"]
+    assert suspicion["related"]["invoice_id"] == "inv-1"
+
+
+def test_what_needs_attention_lists_stopped_and_blocked_invoices(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from invoice_processing.workflow import intake_folder
+
+    reader = OneBadPage()
+    flow = workflow(tmp_path, reader)
+    inbox = tmp_path / "incoming"
+    reader.add(inbox / "inv-1.png", balanced_read())
+    reader.add(inbox / "inv-2.png", balanced_read(invoice_number="NF02000"))
+    intake_folder(flow, inbox, today=RECEIVED)
+    client = TestClient(create_app(flow), base_url="http://localhost:8000")
+    fail_to_save(flow, monkeypatch, "approved_for_payment")
+    failed = client.post(
+        "/api/invoices/inv-2/decision", json={"approve": True, "request_id": seen(client, "inv-2")}
+    )
+    assert failed.status_code == 500
+    assert "Needs attention" in failed.json()["detail"]
+
+    rows = {row["invoice_id"]: row for row in client.get("/api/attention").json()}
+    assert rows["inv-1"]["can_resume"] and "ConnectionError" in rows["inv-1"]["explanation"]
+    assert rows["inv-2"]["can_resume"] and "decision" in rows["inv-2"]["explanation"]
+
+    finished = client.post("/api/invoices/inv-2/resume", json={})
+    assert finished.json()["status"] == "approved_for_payment"
+    assert client.post("/api/invoices/inv-2/resume", json={}).status_code == 409
+    assert client.post("/api/invoices/inv-9/resume", json={}).status_code == 404
+    assert client.post("/api/invoices/inv-1/resume", json={}).status_code == 500  # still broken
+
+
+def test_a_blocked_invoice_needs_attention_with_its_reason_in_words(tmp_path: Path) -> None:
+    reader = FakeReader()
+    flow = workflow(tmp_path, reader, reviewers=[])
+    flow.submit(reader.add(tmp_path / "inv-1.png", balanced_read()), RECEIVED)
+    client = TestClient(create_app(flow), base_url="http://localhost:8000")
+    [row] = client.get("/api/attention").json()
+    assert (row["invoice_id"], row["can_resume"]) == ("inv-1", False)
+    assert "reviewer" in row["explanation"]
+
+
+def test_an_unused_amount_is_shown_to_the_reviewer_with_its_label(tmp_path: Path) -> None:
+    reader = FakeReader()
+    flow = workflow(tmp_path, reader)
+    flow.submit(deposit_page(reader, tmp_path), RECEIVED)
+    client = TestClient(create_app(flow), base_url="http://localhost:8000")
+    item = client.get("/api/invoices/inv-1").json()
+    assert item["unused_amounts"] == [
+        {"cents": -7890, "text": "Deposit received -$78.90", "bbox": [40, 500, 600, 520]}
+    ]
+
+
+def test_an_invoice_decided_before_unused_amounts_existed_still_opens(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    reader = FakeReader()
+    flow = workflow(tmp_path, reader)
+    flow.submit(deposit_page(reader, tmp_path), RECEIVED)
+    item = flow.item("inv-1")
+    del item["decision"]["unused_amounts"]
+
+    def old_item(invoice_id: str) -> dict[str, Any]:
+        return item
+
+    monkeypatch.setattr(flow, "item", old_item)
+    client = TestClient(create_app(flow), base_url="http://localhost:8000")
+    assert client.get("/api/invoices/inv-1").json()["unused_amounts"] == []
