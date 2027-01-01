@@ -789,12 +789,16 @@ def test_a_page_with_an_unreadable_date_file_does_not_stop_the_intake(tmp_path: 
 def test_a_page_that_may_still_be_being_read_is_not_resumed_by_the_reviewer(
     tmp_path: Path,
 ) -> None:
-    # An intake in another process shows as received until its page is routed.
+    # An intake in another process shows as received, and claims its page, until it is routed.
     flow = workflow(tmp_path, FakeReader())
-    flow._store.add("inv-1", "a", "2026-03-09", seeded=False)  # pyright: ignore[reportPrivateUsage]
-    assert [s.invoice_id for s in flow.backlog()["stuck"]] == ["inv-1"]
-    with pytest.raises(CannotResume):
-        flow.resume("inv-1")
+    flow._store.add("inv-1", "a", "2026-03-09", seeded=False, path="inv-1.png")  # pyright: ignore[reportPrivateUsage]
+    intake = workflow(tmp_path, FakeReader())
+    with intake._claim("a"):  # pyright: ignore[reportPrivateUsage]
+        assert [s.invoice_id for s in flow.backlog()["stuck"]] == ["inv-1"]
+        assert not flow.can_resume("inv-1")
+        with pytest.raises(CannotResume, match="being worked on"):
+            flow.resume("inv-1")
+    assert flow.can_resume("inv-1")
 
 
 def fail_to_save(flow: Workflow, monkeypatch: pytest.MonkeyPatch, status: str) -> None:

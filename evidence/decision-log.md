@@ -52,3 +52,4 @@ Dated record of decisions made while building. Architectural choices also get an
 | 2026-12-31 | The reviewer edits vendors and billing cycles in the app; the money limits stay read-only | Jon | [ADR 0021](../docs/decisions/0021-vendor-settings-in-the-app.md) |
 | 2026-12-31 | Reviewers can correct line items and tax marks, not only the seven key fields | Jon | [Journal, slice 18](../docs/architecture-journal.md) |
 | 2026-12-31 | Compare the due date with the printed payment terms; a mismatch means review, not a flag | Jon chose the check; review rather than flag was the build's choice | [Journal, slice 18](../docs/architecture-journal.md) |
+| 2027-01-01 | No invoice is lost, and each takes effect exactly once | Jon set the requirement and accepted how it is met | [ADR 0022](../docs/decisions/0022-no-invoice-is-lost.md) |

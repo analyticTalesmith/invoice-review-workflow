@@ -101,6 +101,21 @@ export interface Attention {
   status: Status;
   explanation: string;
   can_resume: boolean;
+  /** Blocked by the approval policy: it can be sent again once the policy is fixed. */
+  can_reopen: boolean;
+}
+
+/** An invoice the reviewer held instead of approving, with why in words. */
+export interface HeldInvoice extends InvoiceStatus {
+  explanation: string;
+}
+
+/** A file in an intake folder that is not an invoice. */
+export interface UnreadFile {
+  folder: string;
+  name: string;
+  reason: string;
+  explanation: string;
 }
 
 export interface Metrics {
@@ -181,6 +196,9 @@ export const api = {
     call<Item>(`/api/invoices/${encodeURIComponent(id)}/take-out`, post({ request_id })),
   attention: () => call<Attention[]>("/api/attention"),
   resume: (id: string) => call<InvoiceStatus>(`/api/invoices/${encodeURIComponent(id)}/resume`, post({})),
+  held: () => call<HeldInvoice[]>("/api/held"),
+  reopen: (id: string) => call<InvoiceStatus>(`/api/invoices/${encodeURIComponent(id)}/reopen`, post({})),
+  unread: () => call<UnreadFile[]>("/api/unread"),
   metrics: () => call<Metrics>("/api/metrics"),
   limits: () => call<Limits>("/api/limits"),
   vendors: () => call<VendorSettings>("/api/vendors"),

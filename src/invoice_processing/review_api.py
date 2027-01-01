@@ -26,6 +26,8 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 from invoice_processing.vendors import VendorsError, parse_vendors
 from invoice_processing.verdict import unconfirmed_inputs
 from invoice_processing.workflow import (
+    RETURN_NOT_RECORDED,
+    CannotReopen,
     CannotResume,
     InvoiceStatus,
     NotAwaitingReview,
@@ -84,6 +86,14 @@ BLOCKED = {
 }
 
 
+# Why a file in the intake folder is not an invoice, in words.
+UNREAD = {
+    "waiting": "Waiting to be read. If no intake is running, run it again.",
+    "not_a_page": "Not read: the intake reads PNG pages only. Convert it, then run the intake.",
+    "subfolder": "A folder with files the intake has not read: it does not look inside folders.",
+}
+
+
 class Decision(BaseModel):
     approve: bool
     request_id: str  # the request the reviewer saw; a newer one is a conflict
@@ -102,7 +112,7 @@ class Batch(BaseModel):
     shown: dict[str, str]  # each invoice in the clean list as shown, with its request
 
 
-class Resume(BaseModel):
+class Confirm(BaseModel):
     """Empty: a JSON body is required because a cross-site form cannot send one."""
 
 
@@ -137,7 +147,9 @@ def create_app(workflow: Workflow, origins: frozenset[str] = REVIEW_ORIGINS) -> 
     async def stopped_partway(  # pyright: ignore[reportUnusedFunction]
         _: Request, error: RunStopped
     ) -> JSONResponse:
-        detail = f"{error.invoice_id} stopped partway; it is listed under Needs attention"
+        on_hold = workflow.status(error.invoice_id).status == "held"
+        where = "On hold" if on_hold else "Needs attention"
+        detail = f"{error.invoice_id} stopped partway; it is listed under {where}"
         return JSONResponse({"detail": detail}, status_code=500)
 
     def item_view(invoice_id: str) -> dict[str, Any]:
@@ -284,20 +296,44 @@ def create_app(workflow: Workflow, origins: frozenset[str] = REVIEW_ORIGINS) -> 
             {
                 "invoice_id": status.invoice_id,
                 "status": status.status,
-                "explanation": _attention(status),
+                "explanation": _attention(status, workflow.in_progress(status.invoice_id)),
                 "can_resume": workflow.can_resume(status.invoice_id),
+                "can_reopen": status.status == "blocked",
             }
             for status in workflow.stuck() + workflow.blocked()
         ]
 
     @app.post("/api/invoices/{invoice_id}/resume")
-    def resume(invoice_id: str, _: Resume) -> dict[str, Any]:  # pyright: ignore[reportUnusedFunction]
+    def resume(invoice_id: str, _: Confirm) -> dict[str, Any]:  # pyright: ignore[reportUnusedFunction]
         try:
             return asdict(workflow.resume(invoice_id))
         except KeyError:
             raise HTTPException(404, f"no invoice {invoice_id}") from None
         except CannotResume as error:
             raise HTTPException(409, str(error)) from None
+
+    @app.get("/api/held")
+    def held() -> list[dict[str, Any]]:  # pyright: ignore[reportUnusedFunction]
+        return [asdict(status) | {"explanation": _held(status)} for status in workflow.held()]
+
+    @app.post("/api/invoices/{invoice_id}/reopen")
+    def reopen(invoice_id: str, _: Confirm) -> dict[str, Any]:  # pyright: ignore[reportUnusedFunction]
+        """Check and route a held or blocked invoice again."""
+        try:
+            return asdict(workflow.reopen(invoice_id))
+        except KeyError:
+            raise HTTPException(404, f"no invoice {invoice_id}") from None
+        except (CannotReopen, NotAwaitingReview) as error:
+            raise HTTPException(409, str(error)) from None
+
+    @app.get("/api/unread")
+    def unread() -> list[dict[str, str]]:  # pyright: ignore[reportUnusedFunction]
+        """Files in the intake folders that are not invoices."""
+        return [
+            asdict(file)
+            | {"explanation": UNREAD.get(file.reason, f"It could not be read ({file.reason}).")}
+            for file in workflow.unread_files()
+        ]
 
     @app.get("/api/limits")
     def limits() -> dict[str, int]:  # pyright: ignore[reportUnusedFunction]
@@ -336,17 +372,28 @@ def create_app(workflow: Workflow, origins: frozenset[str] = REVIEW_ORIGINS) -> 
     return app
 
 
-def _attention(status: InvoiceStatus) -> str:
+def _held(status: InvoiceStatus) -> str:
+    """Why an invoice is on hold, in the reviewer's words."""
+    if status.reason is None:
+        return "You held it instead of approving it."
+    if status.reason == RETURN_NOT_RECORDED:
+        return "You returned it to the vendor, but the approval policy refused to record that."
+    return f"Putting it back in review failed ({status.reason}). Fix the cause, then try again."
+
+
+def _attention(status: InvoiceStatus, in_progress: bool) -> str:
     """Why an invoice needs attention, in the reviewer's words."""
     if status.status == "blocked":
         reason = status.reason or ""
         return f"Blocked by the approval policy. {BLOCKED.get(reason, reason)}"
+    if in_progress:
+        return "Being read or saved right now."
     error = f" ({status.reason})" if status.reason else ""
     if status.status == "awaiting_review":
         return f"Your decision was recorded, but its result could not be saved{error}."
     if status.reason:
         return f"Reading or checking this page failed{error}. Fix the cause, then try again."
-    return "Being read now. If no intake is running, it was cut short: run the intake again."
+    return "Reading this page was cut short. Try again, or run the intake again."
 
 
 def _related(workflow: Workflow, invoice_id: str) -> dict[str, Any]:

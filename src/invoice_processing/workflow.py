@@ -32,10 +32,15 @@ Seeding (ADR 0016): ``plant`` puts a known-bad page in the clean list as a gate-
 request. It never enters the ledger, and the gate never executes it: approving it is a miss,
 rejecting or returning it is a catch.
 
-A run can stop partway: a reader fails, or a decision's result cannot be saved. It then
-shows in the ``stuck`` backlog list and ``resume`` carries on from its last checkpoint. The
+A run can stop partway: a reader fails, a decision's result cannot be saved, or the process
+dies. It then shows in the ``stuck`` backlog list, and ``resume`` carries on from its last
+checkpoint; ``resume_stopped`` does so for every such run, at each start and intake (ADR 0022).
+What the reviewer asked for is saved before it is acted on, so it is finished as asked. The
 gate grants each payment action once. If saving its result then fails, ``resume`` saves the
-result the gate already granted; it asks for nothing new.
+result the gate already granted; it asks for nothing new. Whoever works on an invoice claims it
+first, so two processes never work on one at once.
+
+``held`` and ``blocked`` invoices stay listed, and ``reopen`` checks and routes them again.
 
 LangGraph runs in the Linux container (ADR 0013). Text sent to the review inbox is scrubbed
 of card and bank numbers first.
@@ -49,8 +54,8 @@ import re
 import sqlite3
 import threading
 import unicodedata
-from collections.abc import Callable, Mapping, Sequence
-from contextlib import closing, suppress
+from collections.abc import Callable, Collection, Generator, Mapping, Sequence
+from contextlib import closing, contextmanager, suppress
 from dataclasses import asdict, dataclass, field, replace
 from datetime import UTC, date, datetime
 from pathlib import Path
@@ -97,8 +102,14 @@ DUPLICATE_DETAILS = frozenset(
     {"duplicate_copy", "returned_copy", "duplicate_invoice_number", "double_billing"}
 )
 RETURN_REASON_LIMIT = 500
+RETURN_NOT_RECORDED = "return_not_recorded"  # why an invoice meant for its vendor is held
 AUDIT_LOG = Path("audit") / "audit.sqlite"  # inside the working folder
 VENDORS = Path("vendors.json")  # inside the working folder, once changed in the app
+CLAIMS = Path("claims")  # inside the working folder: one lock file per invoice being worked on
+CLAIM_WAIT_SECONDS = 5.0
+# A page that kills the process must not kill it at every start: after this many kills in a
+# row, only a person's "Try again" runs it.
+AUTOMATIC_TRIES = 3
 
 # A reviewer can correct the key fields, and the lines (below). Each maps to the reading's
 # attribute. Amounts are corrected in cents.
@@ -152,6 +163,18 @@ class CannotResume(ValueError):
     """The invoice did not stop partway, or an intake may still be reading it."""
 
 
+class InvoiceBusy(NotAwaitingReview):
+    """Another process is working on the invoice right now."""
+
+
+class CannotReopen(ValueError):
+    """Only a held or blocked invoice can be put back."""
+
+
+class PageChanged(RuntimeError):
+    """The file at a page's path is no longer the one that arrived."""
+
+
 class PageReader(Protocol):
     def read(self, path: Path) -> tuple[VisionFields, list[OcrLine]]: ...
 
@@ -183,6 +206,15 @@ class InvoiceStatus:
     vendor_name: str | None = None
     invoice_number: str | None = None
     total_cents: int | None = None
+
+
+@dataclass(frozen=True)
+class UnreadFile:
+    """Something in an intake folder that has not become an invoice."""
+
+    folder: str
+    name: str
+    reason: str  # "waiting", "not_a_page", "subfolder", or the type of the error
 
 
 def vendor_settings(vendors: Sequence[Vendor]) -> dict[str, Any]:
@@ -256,7 +288,16 @@ CREATE TABLE IF NOT EXISTS invoices (
     reason TEXT,
     decision TEXT,
     lane TEXT,
-    seeded INTEGER NOT NULL DEFAULT 0
+    seeded INTEGER NOT NULL DEFAULT 0,
+    path TEXT,
+    intent TEXT,
+    automatic_tries INTEGER NOT NULL DEFAULT 0
+);
+CREATE TABLE IF NOT EXISTS unread_files (
+    folder TEXT NOT NULL,
+    name TEXT NOT NULL,
+    reason TEXT NOT NULL,
+    PRIMARY KEY (folder, name)
 );
 CREATE TABLE IF NOT EXISTS labels (
     seq INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -295,16 +336,24 @@ class _Store:
                     "UPDATE invoices SET lane = CASE tool WHEN 'auto_approve_clean'"
                     " THEN 'clean' ELSE 'review' END"
                 )
+            if "intent" not in columns:  # a workbench from before ADR 0022
+                for column in (
+                    "path TEXT", "intent TEXT", "automatic_tries INTEGER NOT NULL DEFAULT 0"
+                ):  # fmt: skip
+                    connection.execute(f"ALTER TABLE invoices ADD COLUMN {column}")
 
     def _connect(self) -> sqlite3.Connection:
         return sqlite3.connect(self._path, timeout=10)
 
-    def add(self, invoice_id: str, file_sha256: str, received_date: str, seeded: bool) -> None:
+    def add(
+        self, invoice_id: str, file_sha256: str, received_date: str, *, seeded: bool, path: str
+    ) -> None:
         with closing(self._connect()) as connection, connection:
             connection.execute(
-                "INSERT INTO invoices (invoice_id, file_sha256, received_date, status, seeded)"
-                " VALUES (?, ?, ?, 'received', ?)",
-                (invoice_id, file_sha256, received_date, int(seeded)),
+                "INSERT INTO invoices"
+                " (invoice_id, file_sha256, received_date, status, seeded, path)"
+                " VALUES (?, ?, ?, 'received', ?, ?)",
+                (invoice_id, file_sha256, received_date, int(seeded), path),
             )
 
     def update(self, invoice_id: str, **columns: Any) -> None:
@@ -380,6 +429,34 @@ class _Store:
             for name, read, corrected in rows
         ]
 
+    def set_unread(self, folder: str, files: Mapping[str, str]) -> None:
+        """Replace what is known of a folder: each name with why it is unread."""
+        with closing(self._connect()) as connection, connection:
+            connection.execute("DELETE FROM unread_files WHERE folder = ?", (folder,))
+            connection.executemany(
+                "INSERT INTO unread_files (folder, name, reason) VALUES (?, ?, ?)",
+                [(folder, name, reason) for name, reason in files.items()],
+            )
+
+    def update_unread(self, folder: str, name: str, reason: str | None) -> None:
+        """Say why a file could not be read; without a reason, it is an invoice now."""
+        with closing(self._connect()) as connection, connection:
+            connection.execute(
+                "DELETE FROM unread_files WHERE folder = ? AND name = ?", (folder, name)
+            )
+            if reason is not None:
+                connection.execute(
+                    "INSERT INTO unread_files (folder, name, reason) VALUES (?, ?, ?)",
+                    (folder, name, reason),
+                )
+
+    def unread(self) -> list[UnreadFile]:
+        with closing(self._connect()) as connection:
+            rows = connection.execute(
+                "SELECT folder, name, reason FROM unread_files ORDER BY folder, name"
+            ).fetchall()
+        return [UnreadFile(*row) for row in rows]
+
     def add_vendor_changes(self, reviewer: str, changes: Sequence[tuple[str, str]]) -> None:
         at = datetime.now(UTC).isoformat(timespec="seconds")
         with closing(self._connect()) as connection, connection:
@@ -400,6 +477,7 @@ class _Store:
 
 # Invoice states before a list, and gate events that settle a request.
 _UNROUTED = ("received", "allowed")
+_REOPENABLE = ("held", "blocked")
 _DECIDED_EVENTS = frozenset({"approved", "rejected", "executed"})
 
 _ISO_DATE = re.compile(r"\d{4}-\d{2}-\d{2}")
@@ -531,6 +609,8 @@ class Workflow:
         self._vendors_path = workdir / VENDORS
         self._store = _Store(workdir / "workflow.sqlite")
         self._ledger_path = workdir / "ledger.sqlite"
+        self._claims = workdir / CLAIMS
+        self._claims.mkdir(exist_ok=True)
         self._inbox = SqliteInbox(workdir / "audit" / "inbox.sqlite", identity)
         self._audit = AuditLog(workdir / AUDIT_LOG)
         self._gate = PolicyGate(
@@ -616,44 +696,121 @@ class Workflow:
             raise ValueError(f"{path} is not inside the pages folder") from None
         file_sha256 = hashlib.sha256(path.read_bytes()).hexdigest()
         with self._lock:
-            existing = self._store.by_sha(file_sha256)
-            if existing is not None:
-                row = self._store.row(existing)
-                if row["status"] not in _UNROUTED:
-                    return InvoiceStatus(existing, "already_received")
-                if self._has_checkpoint(row):
-                    # The run stopped partway (runbook A.7): carry on from there.
-                    self._carry_on(row)
-                    return self.status(existing)
-            else:
-                invoice_id = path.stem
-                if self._store.exists(invoice_id):  # another file with the same name
-                    invoice_id = f"{path.stem}-{file_sha256[:8]}"
-                self._store.add(invoice_id, file_sha256, received.isoformat(), seeded)
-                row = self._store.row(invoice_id)
-            start: dict[str, Any] = {
-                "invoice_id": row["invoice_id"],
-                "path": relative,
-                "file_sha256": file_sha256,
-                "received_date": row["received_date"],
-                "corrections": {},
-                "seeded": bool(row["seeded"]),
-            }
-            self._run(row, start)
-        return self.status(row["invoice_id"])
+            try:
+                with self._claim(file_sha256):
+                    return self._start_claimed(path, relative, file_sha256, received, seeded)
+            except InvoiceBusy:
+                existing = self._store.by_sha(file_sha256)
+                if existing is None:
+                    raise
+                return InvoiceStatus(existing, "already_received")  # being read elsewhere
+
+    def _start_claimed(
+        self, path: Path, relative: str, file_sha256: str, received: date, seeded: bool
+    ) -> InvoiceStatus:
+        invoice_id = self._store.by_sha(file_sha256)
+        if invoice_id is None:
+            invoice_id = path.stem
+            if self._store.exists(invoice_id):  # another file with the same name
+                invoice_id = f"{path.stem}-{file_sha256[:8]}"
+            self._store.add(
+                invoice_id, file_sha256, received.isoformat(), seeded=seeded, path=relative
+            )
+        elif self._store.row(invoice_id)["status"] not in _UNROUTED:
+            return InvoiceStatus(invoice_id, "already_received")
+        else:  # the run stopped partway; the page may have been moved since
+            self._store.update(invoice_id, path=relative)
+        self.file_done(path.parent, path.name)  # from here on it is listed as an invoice
+        self._carry_on(self._store.row(invoice_id))
+        return self.status(invoice_id)
 
     def resume(self, invoice_id: str) -> InvoiceStatus:
         """Carry on a run that stopped partway, from its last checkpoint. A decision already
         given stands: its result is saved, and it is not asked for again."""
         with self._lock:
             row = self._store.row(invoice_id)
-            if not self._resumable(row, self._decided_requests()):
-                raise CannotResume(f"{invoice_id} has nothing to finish ({row['status']})")
-            self._carry_on(row)
+            try:
+                with self._claim(row["file_sha256"]):
+                    row = self._store.row(invoice_id)
+                    if not self._stopped(row, self._decided_requests()):
+                        raise CannotResume(f"{invoice_id} has nothing to finish ({row['status']})")
+                    self._carry_on(row)
+                    self._store.update(invoice_id, automatic_tries=0)
+            except InvoiceBusy as busy:
+                raise CannotResume(str(busy)) from None
         return self.status(invoice_id)
 
     def can_resume(self, invoice_id: str) -> bool:
-        return self._resumable(self._store.row(invoice_id), self._decided_requests())
+        row = self._store.row(invoice_id)
+        return self._stopped(row, self._decided_requests()) and not self.in_progress(invoice_id)
+
+    def in_progress(self, invoice_id: str) -> bool:
+        """Whether a process, this one included, is working on the invoice right now."""
+        try:
+            with self._claim(self._store.row(invoice_id)["file_sha256"], wait=0):
+                return False
+        except InvoiceBusy:
+            return True
+
+    def resume_stopped(self, skip: Collection[str] = ()) -> list[InvoiceStatus]:
+        """Carry on every run that stopped partway, except those in ``skip``, those another
+        process is working on, and those that have killed the process ``AUTOMATIC_TRIES`` times
+        in a row. One that fails again is reported as ``failed``, and the rest still run."""
+        results: list[InvoiceStatus] = []
+        unfinished = [i for name in (*_UNROUTED, "awaiting_review") for i in self._store.ids(name)]
+        for invoice_id in unfinished:
+            if invoice_id in skip:
+                continue
+            # The lock is taken per invoice, so a reviewer waits for one page at most.
+            with self._lock, suppress(InvoiceBusy):
+                result = self._resume_unattended(invoice_id)
+                if result is not None:
+                    results.append(result)
+        return results
+
+    def _resume_unattended(self, invoice_id: str) -> InvoiceStatus | None:
+        with self._claim(self._store.row(invoice_id)["file_sha256"], wait=0):
+            row = self._store.row(invoice_id)
+            tries = row["automatic_tries"]
+            if tries >= AUTOMATIC_TRIES or not self._stopped(row, self._decided_requests()):
+                return None
+            self._store.update(invoice_id, automatic_tries=tries + 1)
+            try:
+                self._carry_on(row)
+                result = self.status(invoice_id)
+            except RunStopped as stopped:
+                result = _failed(stopped)
+            self._store.update(invoice_id, automatic_tries=0)  # only a kill leaves it counted
+            return result
+
+    def reopen(self, invoice_id: str) -> InvoiceStatus:
+        """Check and route a held or blocked invoice again, with its corrections kept.
+
+        A held one goes to the full review, wherever it was held from. A blocked one was never
+        put before a reviewer, so it is routed as if it had just arrived."""
+        with self._lock:
+            file_sha256 = self._store.row(invoice_id)["file_sha256"]
+            thread = self._thread(file_sha256)
+            with self._claim(file_sha256):
+                row = self._store.row(invoice_id)
+                if row["status"] not in _REOPENABLE:
+                    raise CannotReopen(f"{invoice_id} is not held or blocked ({row['status']})")
+                if self._graph.get_state(thread).next:
+                    # A kill left the last step, or an earlier reopening, unfinished.
+                    self._run(row, None)
+                    row = self._store.row(invoice_id)
+                if row["status"] in _REOPENABLE:
+                    if row["status"] == "held":
+                        self._store.update(invoice_id, lane="review")
+                    actor = self._identity()
+                    self._audit.append(
+                        "reopened", datetime.now(UTC), request_id=row["request_id"],
+                        tool=row["tool"], actor_id=actor.actor_id if actor.authenticated else None,
+                    )  # fmt: skip
+                    # Onward from where a correction goes: the checks, then routing.
+                    self._graph.update_state(thread, {"pending_corrections": {}}, as_node="correct")
+                    self._run(row, None)
+        return self.status(invoice_id)
 
     def correct(
         self, invoice_id: str, corrections: Mapping[str, Any], *, request_id: str
@@ -664,44 +821,32 @@ class Workflow:
         there, with no label from a fake page and no second seeded request.
 
         No corrections at all checks the page again as it is, after a settings change."""
-        with self._lock:
-            row = self._awaiting(invoice_id, request_id)
+        with self._awaiting(invoice_id, request_id) as row:
             state = self._graph.get_state(self._thread(row["file_sha256"])).values
             shown, _ = _current(state)
             validate_corrections(corrections, len(shown.line_items))
-            self._inbox.reject(row["request_id"])  # the uncorrected action is not the one
-            if row["seeded"]:
-                self._run(row, Command(resume={"action": "decided"}))
-                return self.status(invoice_id)
-            self._gate.status(row["request_id"])
-            self._run(row, Command(resume={"action": "correct", "corrections": dict(corrections)}))
+            action = {"action": "correct", "corrections": dict(corrections)}
+            # The uncorrected action is not the one to approve.
+            self._act(row, {"action": "decided"} if row["seeded"] else action, approve=False)
         return self.status(invoice_id)
 
     def decide(self, invoice_id: str, *, approve: bool, request_id: str) -> InvoiceStatus:
         """Decide the request the reviewer saw; a newer one raises ``StaleRequest``."""
-        with self._lock:
-            row = self._awaiting(invoice_id, request_id)
-            if approve:
-                self._inbox.approve(row["request_id"])
-            else:
-                self._inbox.reject(row["request_id"])
-            self._run(row, Command(resume={"action": "decided"}))
+        with self._awaiting(invoice_id, request_id) as row:
+            self._act(row, {"action": "decided"}, approve=approve)
         return self.status(invoice_id)
 
     def return_to_vendor(self, invoice_id: str, *, reason: str, request_id: str) -> InvoiceStatus:
         """The invoice itself is wrong (ADR 0015): reject its payment request and record the
         return, with the reason, for the vendor to correct."""
         cleaned = clean_reason(reason)
-        with self._lock:
-            row = self._awaiting(invoice_id, request_id)
-            self._inbox.reject(row["request_id"])
-            self._run(row, Command(resume={"action": "return", "reason": cleaned}))
+        with self._awaiting(invoice_id, request_id) as row:
+            self._act(row, {"action": "return", "reason": cleaned}, approve=False)
         return self.status(invoice_id)
 
     def take_out(self, invoice_id: str, *, request_id: str) -> InvoiceStatus:
         """Move an invoice from the clean list to the review queue, for the full review."""
-        with self._lock:
-            self._in_clean_list(invoice_id, request_id)
+        with self._in_clean_list(invoice_id, request_id):
             self._store.update(invoice_id, lane="review")
         return self.status(invoice_id)
 
@@ -712,13 +857,38 @@ class Workflow:
         through the gate on its own, so the audit trail is per invoice, and each approval is
         final once given: an error partway leaves the earlier ones approved.
         """
-        with self._lock:
-            rows = [self._in_clean_list(invoice_id, request_id)
-                    for invoice_id, request_id in shown.items()]  # fmt: skip
-            for row in rows:
-                self._inbox.approve(row["request_id"])
-                self._run(row, Command(resume={"action": "decided"}))
+        for invoice_id, request_id in shown.items():
+            with self._in_clean_list(invoice_id, request_id):
+                pass
+        for invoice_id, request_id in shown.items():
+            with self._in_clean_list(invoice_id, request_id) as row:
+                self._act(row, {"action": "decided"}, approve=True)
         return [self.status(invoice_id) for invoice_id in shown]
+
+    # What an intake found, including what it could not read.
+
+    def expect_files(self, folder: Path, files: Mapping[str, str]) -> None:
+        """Record what an intake is about to work through, by name, with why each is unread.
+        It replaces what the last intake of the folder found."""
+        self._store.set_unread(self._folder_name(folder), files)
+
+    def file_done(self, folder: Path, name: str, reason: str | None = None) -> None:
+        """A file became an invoice, or could not, for ``reason``."""
+        self._store.update_unread(self._folder_name(folder), name, reason)
+
+    def unread_files(self) -> list[UnreadFile]:
+        """Files the intakes have seen that are not invoices: each needs a person, except
+        those ``waiting`` in an intake that is still running."""
+        return self._store.unread()
+
+    def has_received(self, path: Path) -> bool:
+        """Whether this exact file is already an invoice."""
+        return self._store.by_sha(hashlib.sha256(path.read_bytes()).hexdigest()) is not None
+
+    def _folder_name(self, folder: Path) -> str:
+        resolved, pages = folder.resolve(), self._pages_dir.resolve()
+        inside = resolved.is_relative_to(pages)
+        return resolved.relative_to(pages).as_posix() if inside else str(resolved)
 
     def status(self, invoice_id: str) -> InvoiceStatus:
         row = self._store.row(invoice_id)
@@ -788,30 +958,35 @@ class Workflow:
 
     def _waiting(self, lane: str) -> list[InvoiceStatus]:
         decided = self._decided_requests()
-        waiting = [self.status(i) for i in self._store.ids("awaiting_review", lane=lane)]
-        return [status for status in waiting if status.request_id not in decided]
+        rows = [self._store.row(i) for i in self._store.ids("awaiting_review", lane=lane)]
+        return [self.status(r["invoice_id"]) for r in rows if not self._settled(r, decided)]
 
     def backlog(self) -> dict[str, list[InvoiceStatus]]:
         """What is not finished, by list (runbooks A.7 and A.14): the clean list, the review
-        queue, runs that stopped partway, and invoices the policy gate refused."""
+        queue, runs that stopped partway, invoices the policy gate refused, and those on hold."""
         return {
             "clean": self.clean(),
             "review": self.queue(),
             "stuck": self.stuck(),
             "blocked": self.blocked(),
+            "held": self.held(),
         }
 
     def stuck(self) -> list[InvoiceStatus]:
         """Runs not routed yet, then decisions whose result was not saved. A page an intake
-        is reading right now is among the first, without a reason."""
+        is reading right now is among the first (``in_progress``)."""
         decided = self._decided_requests()
         unrouted = [self.status(i) for name in _UNROUTED for i in self._store.ids(name)]
-        waiting = [self.status(i) for i in self._store.ids("awaiting_review")]
-        return unrouted + [status for status in waiting if status.request_id in decided]
+        rows = [self._store.row(i) for i in self._store.ids("awaiting_review")]
+        return unrouted + [self.status(r["invoice_id"]) for r in rows if self._settled(r, decided)]
 
     def blocked(self) -> list[InvoiceStatus]:
         """Invoices the policy gate refused to put before a reviewer, with its reason."""
         return [self.status(invoice_id) for invoice_id in self._store.ids("blocked")]
+
+    def held(self) -> list[InvoiceStatus]:
+        """Invoices a reviewer held instead of approving. ``reopen`` puts one back."""
+        return [self.status(invoice_id) for invoice_id in self._store.ids("held")]
 
     def oldest_arrival(self, name: str) -> str | None:
         """The earliest arrival date in a backlog list, or None when it is empty."""
@@ -828,53 +1003,137 @@ class Workflow:
     def gate_metrics(self, tool: str | None = None) -> GateMetrics:
         return self._gate.metrics(tool)
 
-    def _awaiting(self, invoice_id: str, request_id: str) -> dict[str, Any]:
-        row = self._store.row(invoice_id)
-        if row["status"] != "awaiting_review":
-            raise NotAwaitingReview(f"{invoice_id} is not awaiting review ({row['status']})")
-        if row["request_id"] != request_id:
-            raise StaleRequest(f"{invoice_id} has changed since it was shown; reload it")
-        if request_id in self._decided_requests():
-            raise NotAwaitingReview(
-                f"{invoice_id} was already decided, but the result was not saved: finish it"
-            )
-        return row
+    @contextmanager
+    def _claim(self, file_sha256: str, wait: float = CLAIM_WAIT_SECONDS) -> Generator[None]:
+        """Be the only process working on this invoice, or raise ``InvoiceBusy``.
+
+        The claim is an open transaction on a file of its own, so the system drops it if the
+        process dies. It works wherever the workbench's other SQLite files do."""
+        path = self._claims / f"{file_sha256}.sqlite"
+        with closing(sqlite3.connect(path, timeout=wait, isolation_level=None)) as connection:
+            try:
+                connection.execute("BEGIN EXCLUSIVE")
+            except sqlite3.OperationalError as error:
+                if error.sqlite_errorcode != sqlite3.SQLITE_BUSY:
+                    raise
+                raise InvoiceBusy("it is being worked on right now; try again shortly") from None
+            yield  # closing the connection ends the transaction
+
+    @contextmanager
+    def _awaiting(self, invoice_id: str, request_id: str) -> Generator[dict[str, Any]]:
+        """Claim an invoice to act on the request the reviewer saw."""
+        with self._lock:
+            row = self._store.row(invoice_id)
+            with self._claim(row["file_sha256"]):
+                row = self._store.row(invoice_id)
+                if row["status"] == "awaiting_review" and not self._at_review(row):
+                    decided = self._decided_requests()
+                    if not self._settled(row, decided):
+                        # Killed between listing it and waiting: get there first. It is asked
+                        # anew, so the reviewer's request is stale.
+                        self._carry_on(row)
+                        row = self._store.row(invoice_id)
+                if row["status"] != "awaiting_review":
+                    raise NotAwaitingReview(
+                        f"{invoice_id} is not awaiting review ({row['status']})"
+                    )
+                if row["request_id"] != request_id:
+                    raise StaleRequest(f"{invoice_id} has changed since it was shown; reload it")
+                if self._settled(row, self._decided_requests()):
+                    raise NotAwaitingReview(
+                        f"{invoice_id} was already decided, but the result was not saved: finish it"
+                    )
+                yield row
+
+    def _act(self, row: Mapping[str, Any], action: Mapping[str, Any], *, approve: bool) -> None:
+        """Give the reviewer's decision to the gate's inbox and finish what they asked for.
+
+        What they asked for is saved first. If the process dies after the inbox has the
+        decision, the run is finished as asked; before, the invoice still waits for them."""
+        request_id = row["request_id"]
+        intent = json.dumps({"request_id": request_id, "action": action})
+        self._store.update(row["invoice_id"], intent=intent)
+        if approve:
+            self._inbox.approve(request_id)
+        else:
+            self._inbox.reject(request_id)
+        self._finish(row, action)
+
+    def _finish(self, row: Mapping[str, Any], action: Mapping[str, Any]) -> None:
+        if action["action"] == "correct":
+            self._gate.status(row["request_id"])  # collects the rejection of the old request
+        self._run(row, Command(resume=dict(action)))
+        self._store.update(row["invoice_id"], intent=None)
+
+    def _intended(self, row: Mapping[str, Any]) -> dict[str, Any] | None:
+        """What the reviewer asked for on the invoice's current request, if they decided it."""
+        intent = json.loads(row["intent"]) if row["intent"] else None
+        if intent is None or intent["request_id"] != row["request_id"]:
+            return None
+        return intent["action"] if self._inbox.decisions(row["request_id"]) else None
 
     def _decided_requests(self) -> set[str | None]:
         """Requests the gate has a final decision for. An invoice still awaiting review on
         one of them stopped before its result was saved."""
         return {e.request_id for e in self._audit.events() if e.event in _DECIDED_EVENTS}
 
-    def _resumable(self, row: Mapping[str, Any], decided: set[str | None]) -> bool:
-        if row["status"] in _UNROUTED:
-            # Without a recorded error, an intake in another process may be reading it.
-            return row["reason"] is not None and self._has_checkpoint(row)
-        return row["status"] == "awaiting_review" and row["request_id"] in decided
+    def _settled(self, row: Mapping[str, Any], decided: set[str | None]) -> bool:
+        """Whether the reviewer has decided the current request, so it only needs finishing."""
+        return row["request_id"] in decided or self._intended(row) is not None
 
-    def _has_checkpoint(self, row: Mapping[str, Any]) -> bool:
-        return bool(self._graph.get_state(self._thread(row["file_sha256"])).next)
+    def _stopped(self, row: Mapping[str, Any], decided: set[str | None]) -> bool:
+        """Whether the run ended somewhere other than where it should wait. One being worked on
+        looks the same: claim it before asking."""
+        if row["status"] in _UNROUTED:
+            return row["path"] is not None or bool(self._next(row))
+        if row["status"] != "awaiting_review":
+            return False
+        return self._settled(row, decided) or not self._at_review(row)
+
+    def _next(self, row: Mapping[str, Any]) -> tuple[str, ...]:
+        """The steps the run's last checkpoint leads to; none before the first checkpoint."""
+        return self._graph.get_state(self._thread(row["file_sha256"])).next
+
+    def _at_review(self, row: Mapping[str, Any]) -> bool:
+        return "await_review" in self._next(row)
 
     def _carry_on(self, row: Mapping[str, Any]) -> None:
-        """Run on from the last checkpoint; one at the review step goes on as decided."""
-        at = self._graph.get_state(self._thread(row["file_sha256"])).next
+        """Run on from the last checkpoint, or from the start when nothing has been read. One
+        at the review step goes on as the reviewer asked."""
         self._store.update(row["invoice_id"], reason=None)
-        self._run(row, Command(resume={"action": "decided"}) if "await_review" in at else None)
+        at = self._next(row)
+        unread = row["status"] in _UNROUTED and (not at or "read" in at)
+        if unread and row["path"] is not None:
+            start: dict[str, Any] = {
+                "invoice_id": row["invoice_id"],
+                "path": row["path"],
+                "file_sha256": row["file_sha256"],
+                "received_date": row["received_date"],
+                "corrections": {},
+                "seeded": bool(row["seeded"]),
+            }
+            self._run(row, start)
+        elif "await_review" in at:
+            self._finish(row, self._intended(row) or {"action": "decided"})
+        else:
+            self._run(row, None)
 
     def _run(self, row: Mapping[str, Any], step: Any) -> None:
-        """Run the graph on. An error is recorded by its type only, since a message could
-        quote the page, and raised as ``RunStopped``."""
+        """Run the graph on, saving each checkpoint before the next step. An error is recorded
+        by its type only, since a message could quote the page, and raised as ``RunStopped``."""
         try:
-            self._graph.invoke(step, self._thread(row["file_sha256"]))
+            self._graph.invoke(step, self._thread(row["file_sha256"]), durability="sync")
         except Exception as error:
             with suppress(sqlite3.Error):  # the store itself may be what failed
                 self._store.update(row["invoice_id"], reason=type(error).__name__)
             raise RunStopped(row["invoice_id"]) from error
 
-    def _in_clean_list(self, invoice_id: str, request_id: str) -> dict[str, Any]:
-        row = self._awaiting(invoice_id, request_id)
-        if row["lane"] != "clean":
-            raise NotInCleanList(f"{invoice_id} is not in the clean list")
-        return row
+    @contextmanager
+    def _in_clean_list(self, invoice_id: str, request_id: str) -> Generator[dict[str, Any]]:
+        with self._awaiting(invoice_id, request_id) as row:
+            if row["lane"] != "clean":
+                raise NotInCleanList(f"{invoice_id} is not in the clean list")
+            yield row
 
     def _page(self, stored: str) -> Path:
         """The page a run names, inside the current pages folder."""
@@ -909,7 +1168,11 @@ class Workflow:
         return graph
 
     def _read(self, state: InvoiceState) -> dict[str, Any]:
-        read, lines = self._reader.read(self._page(state["path"]))
+        page = self._page(state["path"])
+        if hashlib.sha256(page.read_bytes()).hexdigest() != state["file_sha256"]:
+            # Another invoice saved under the same name: that one is a run of its own.
+            raise PageChanged(state["invoice_id"])
+        read, lines = self._reader.read(page)
         return {"reading": read.model_dump(), "lines": [asdict(line) for line in lines]}
 
     def _check(self, state: InvoiceState) -> dict[str, Any]:
@@ -1087,9 +1350,9 @@ class Workflow:
 
         try:
             self._gate.execute(request.request_id, arguments, mark_returned)  # Tier 1: audited
-        except ActionBlocked as blocked:
+        except ActionBlocked:
             # Unrecorded, it is not a return; the payment was still rejected, so it is held.
-            self._store.update(invoice_id, status="held", reason=str(blocked))
+            self._store.update(invoice_id, status="held", reason=RETURN_NOT_RECORDED)
             return {"status": "held", "returned": {}}
         return {
             "status": "returned_to_vendor",
@@ -1158,24 +1421,57 @@ class Workflow:
         return {"status": "seeded"}
 
 
+def _failed(stopped: RunStopped) -> InvoiceStatus:
+    return InvoiceStatus(stopped.invoice_id, "failed", reason=type(stopped.__cause__).__name__)
+
+
 def intake_folder(workflow: Workflow, folder: Path, *, today: date) -> list[InvoiceStatus]:
-    """Submit every PNG page in ``folder`` in name order (the watched-folder intake).
+    """Submit every PNG page in ``folder`` in name order (the watched-folder intake), then carry
+    on any other run that stopped partway.
 
     A page's arrival date comes from ``received_date`` in a JSON file beside it, when the
     mailroom recorded one; otherwise it is ``today``. Nothing else in that file is read.
 
     A page that fails is reported as ``failed`` with the error's type, and the rest still run.
+    Everything that did not become an invoice is in ``workflow.unread_files()``: other kinds of
+    file, subfolders, and pages that failed first or that a killed intake never reached.
     """
+    pages, others = _sort_files(workflow, folder)
+    workflow.expect_files(folder, {page.name: "waiting" for page in pages} | others)
     results: list[InvoiceStatus] = []
-    for page in sorted(folder.glob("*.png")):
+    for page in pages:
+        unread = None
         try:
             results.append(workflow.submit(page, _arrival_date(page) or today))
         except RunStopped as stopped:
-            cause = type(stopped.__cause__).__name__
-            results.append(InvoiceStatus(stopped.invoice_id, "failed", reason=cause))
+            results.append(_failed(stopped))  # it is an invoice, listed as stuck
         except Exception as error:  # it never became a run: the next intake tries it again
-            results.append(InvoiceStatus(page.stem, "failed", reason=type(error).__name__))
-    return results
+            unread = type(error).__name__
+            results.append(InvoiceStatus(page.stem, "failed", reason=unread))
+        workflow.file_done(folder, page.name, unread)
+    return results + workflow.resume_stopped(skip={r.invoice_id for r in results})
+
+
+# Files the system leaves in folders; never an invoice.
+_SYSTEM_FILES = frozenset({".gitkeep", ".ds_store", "thumbs.db", "desktop.ini"})
+
+
+def _sort_files(workflow: Workflow, folder: Path) -> tuple[list[Path], dict[str, str]]:
+    """The pages in a folder, and everything else in it that no intake will read."""
+    entries = [e for e in sorted(folder.iterdir()) if e.name.lower() not in _SYSTEM_FILES]
+    pages = [e for e in entries if e.is_file() and e.suffix.lower() == ".png"]
+    with_page = {page.stem for page in pages}
+    others: dict[str, str] = {}
+    for entry in entries:
+        if entry.is_dir():
+            inside, unread = _sort_files(workflow, entry)
+            if unread or not all(workflow.has_received(page) for page in inside):
+                others[entry.name] = "subfolder"
+        elif entry not in pages and not (
+            entry.suffix.lower() == ".json" and entry.stem in with_page
+        ):
+            others[entry.name] = "not_a_page"
+    return pages, others
 
 
 def _arrival_date(page: Path) -> date | None:

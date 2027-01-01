@@ -23,9 +23,9 @@
    docker compose run --rm review-api python -m invoice_processing.review_server backlog
    ```
 
-2. **Work the review queue oldest first.** It holds every invoice with something to look at: flags, review verdicts, recoveries, corrections, large payments and history flags. An invoice that is itself wrong is returned to the vendor (ADR 0015), not held without a reason.
+2. **Work the review queue oldest first.** It holds every invoice with something to look at: flags, review verdicts, recoveries, corrections, large payments and history flags. An invoice that is itself wrong is returned to the vendor (ADR 0015), not held without a reason. Held invoices wait under "On hold", where "Put back in review" reopens one.
 3. **Approve the clean list in batches small enough to open.** Open each invoice and take out any that look wrong before pressing "Approve these N". The list shows only vendor, number and total, so opening is the check.
-4. **Plant known-bad pages before and during a long session** to measure attention. Use pages with a known vendor and a total under the clean-list limit (`config/limits.json`, $1,000 by default), so they could pass as clean, and name them like real invoices:
+4. **Plant known-bad pages before and during a long session** to measure attention. Use pages with a known vendor and a total under the clean-list limit (`config/limits.json`, $1,000 by default), so they could pass as clean, and name them like real invoices. Give their folder an ordinary name too, and plant before the next intake: until its pages are planted, the screen lists the folder as not read.
 
    ```powershell
    docker compose run --rm review-api python -m invoice_processing.review_server plant /data/incoming/planted

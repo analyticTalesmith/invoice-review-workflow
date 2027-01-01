@@ -5,6 +5,7 @@ import {
   type CleanInvoice,
   type Field,
   type Failure,
+  type HeldInvoice,
   type InvoiceStatus,
   type Item,
   type Limits,
@@ -12,6 +13,7 @@ import {
   type Recovery,
   type ReturnedInvoice,
   type Suspicion,
+  type UnreadFile,
 } from "./api";
 import { LineItems, lineLabel, TAX_CATEGORY_LABELS } from "./LineItems";
 import { money, toCents } from "./money";
@@ -68,6 +70,8 @@ export function App() {
   const [returned, setReturned] = useState<ReturnedInvoice[]>([]);
   const [clean, setClean] = useState<CleanInvoice[]>([]);
   const [attention, setAttention] = useState<Attention[]>([]);
+  const [held, setHeld] = useState<HeldInvoice[]>([]);
+  const [unread, setUnread] = useState<UnreadFile[]>([]);
   const [metrics, setMetrics] = useState<Metrics | null>(null);
   const [limits, setLimits] = useState<Limits | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
@@ -75,24 +79,29 @@ export function App() {
   const [notice, setNotice] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [settings, setSettings] = useState(false);
+  const [reopened, setReopened] = useState(0); // reloads the open invoice after it is put back
 
   const refresh = useCallback(async (keep?: string | null) => {
     try {
-      const [rows, disputes, ready, unfinished, measured] = await Promise.all([
+      const [rows, disputes, ready, unfinished, onHold, files, measured] = await Promise.all([
         api.queue(),
         api.returned(),
         api.clean(),
         api.attention(),
+        api.held(),
+        api.unread(),
         api.metrics(),
       ]);
       setQueue(rows);
       setReturned(disputes);
       setClean(ready);
       setAttention(unfinished);
+      setHeld(onHold);
+      setUnread(files);
       setMetrics(measured);
       // A stopped run may have no reading to show yet; a blocked invoice always has one.
       const blocked = unfinished.filter((r) => r.status === "blocked");
-      const known = [...rows, ...disputes, ...ready, ...blocked];
+      const known = [...rows, ...disputes, ...ready, ...blocked, ...onHold];
       setSelected((current) => {
         const want = keep === undefined ? current : keep;
         if (known.some((r) => r.invoice_id === want)) return want;
@@ -155,6 +164,31 @@ export function App() {
     if (failure) setError(failure); // refresh clears the last error, so this comes after it
   }
 
+  /** Check and route a held or blocked invoice again, then show it if it needs a review. */
+  async function reopen(id: string) {
+    setBusy(true);
+    let failure: string | null = null;
+    try {
+      const result = await api.reopen(id);
+      setNotice(
+        result.status === "awaiting_review"
+          ? `${id} is waiting for your decision again.`
+          : `${id}: ${result.status.replaceAll("_", " ")}.`,
+      );
+    } catch (e) {
+      failure = `Could not put ${id} back: ${(e as Error).message}`;
+    }
+    setBusy(false);
+    setSettings(false);
+    await refresh(id);
+    setReopened((count) => count + 1);
+    if (failure) setError(failure);
+  }
+
+  // Pages an intake has yet to reach are one line; every other file needs someone to act.
+  const waiting = unread.filter((file) => file.reason === "waiting");
+  const notRead = unread.filter((file) => file.reason !== "waiting");
+
   return (
     <div className="layout">
       <aside className="queue" aria-label="Invoices waiting for review">
@@ -186,10 +220,10 @@ export function App() {
             </li>
           ))}
         </ul>
-        {attention.length > 0 && (
+        {attention.length + unread.length > 0 && (
           <section aria-label="Needs attention" className="attention-list">
             <h2>Needs attention</h2>
-            <p className="muted">{attention.length} not finished</p>
+            <p className="muted">{attention.length + notRead.length} not finished</p>
             <ul>
               {attention.map((row) => (
                 <li key={row.invoice_id} className="attention">
@@ -200,11 +234,30 @@ export function App() {
                       {row.status === "awaiting_review" ? "Finish saving it" : "Try again"}
                     </button>
                   )}
+                  {row.can_reopen && (
+                    <button onClick={() => void reopen(row.invoice_id)} disabled={busy}>
+                      Send it again
+                    </button>
+                  )}
                   {row.status === "blocked" && (
                     <button onClick={() => open(row.invoice_id)}>Open the invoice</button>
                   )}
                 </li>
               ))}
+              {notRead.map((file) => (
+                <li key={`${file.folder}/${file.name}`} className="attention">
+                  <strong>{file.name}</strong>
+                  <span>{file.explanation}</span>
+                </li>
+              ))}
+              {waiting.length > 0 && (
+                <li className="attention">
+                  <strong>
+                    {waiting.length} {waiting.length === 1 ? "page" : "pages"} not reached yet
+                  </strong>
+                  <span>{waiting[0]?.explanation}</span>
+                </li>
+              )}
             </ul>
           </section>
         )}
@@ -249,6 +302,40 @@ export function App() {
           )}
           {notice && <p role="status" className="notice">{notice}</p>}
         </section>
+        {held.length > 0 && (
+          <section aria-label="On hold" className="returned-list">
+            <h2>On hold</h2>
+            <p className="muted">{held.length} not approved and not returned</p>
+            <ul>
+              {held.map((row) => (
+                <li key={row.invoice_id} className="held">
+                  <button
+                    className={row.invoice_id === selected ? "row selected" : "row"}
+                    aria-current={row.invoice_id === selected}
+                    onClick={() => open(row.invoice_id)}
+                  >
+                    <span className="row-top">
+                      <span>{row.vendor_name ?? "Unread vendor"}</span>
+                      <span className="amount">{money(row.total_cents)}</span>
+                    </span>
+                    <span className="row-bottom">
+                      <span className="muted">{row.invoice_number ?? "no number"}</span>
+                      <span className="muted">{row.invoice_id}</span>
+                    </span>
+                  </button>
+                  <span className="muted">{row.explanation}</span>
+                  <button
+                    className="put-back"
+                    onClick={() => void reopen(row.invoice_id)}
+                    disabled={busy}
+                  >
+                    Put back in review
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
         {returned.length > 0 && (
           <section aria-label="Returned to vendor" className="returned-list">
             <h2>Returned to vendor</h2>
@@ -287,11 +374,11 @@ export function App() {
           <Settings limits={limits} onClose={() => setSettings(false)} />
         ) : selected ? (
           <ItemView
-            key={selected}
+            key={`${selected} ${reopened}`}
             id={selected}
             inClean={clean.some((row) => row.invoice_id === selected)}
             onDone={(next, message) => {
-              if (message) setNotice(message);
+              setNotice(message ?? null); // an earlier notice may no longer be true
               void refresh(next);
             }}
             onFailed={() => void refresh()}

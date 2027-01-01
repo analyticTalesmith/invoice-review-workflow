@@ -296,6 +296,14 @@ Use one modular monolith with a composition root and cohesive modules. Keep the 
 - **Payment terms:** when the page prints "Net N" and the due date is not N days after the issue date, the invoice goes to review. It never flags, because vendors move due dates for weekends and agreements. On 590 saved readings, OCR read the terms on all 488 pages that print them, and the check raised no false doubts. None of those pages has terms that disagree with its due date, so only unit tests show it catching one.
 - **Vendors and billing cycles:** edited in the app, with a record of each change.
 
+## Slice 19: No invoice is lost
+
+- **Status:** done. [ADR 0022](decisions/0022-no-invoice-is-lost.md).
+- **Held invoices** are listed and can be put back in review. Blocked ones can be sent again.
+- **Files the intake does not read** are listed with the reason, as are pages a killed intake never reached.
+- **Stopped runs carry on** when the server starts and after each intake, and an interrupted correction, return or decision finishes as the reviewer asked.
+- **Evidence:** `tests/test_no_invoice_lost.py` kills the process before every lasting write. Claims also held between two containers on the Windows folder, and ended when one was killed.
+
 ## Decision index
 
 | ADR | Decision | State | Relevant slices |
@@ -325,4 +333,5 @@ Use one modular monolith with a composition root and cohesive modules. Keep the 
 | Project ADR 0019 | Confidence is shown to the reviewer, not used as a gate | Accepted | 16 |
 | Project ADR 0020 | An amount the reading does not use goes to review | Accepted | 17 |
 | Project ADR 0021 | The reviewer edits vendors and billing cycles in the app | Accepted | 18 |
+| Project ADR 0022 | No invoice is lost, and each takes effect once | Accepted | 19 |
 

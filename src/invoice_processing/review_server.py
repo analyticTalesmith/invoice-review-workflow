@@ -22,6 +22,7 @@ from __future__ import annotations
 import argparse
 import os
 import sys
+import threading
 from collections.abc import Sequence
 from datetime import date
 from pathlib import Path
@@ -113,14 +114,15 @@ def build_workflow() -> Workflow:
 
 
 def print_backlog(workflow: Workflow) -> None:
-    """Counts and oldest arrival per list, why an invoice is stuck or blocked, then the
-    reviewer's measures (runbooks A.7 and A.14)."""
+    """Counts and oldest arrival per list, why an invoice is stuck or blocked, files that were
+    not read, then the reviewer's measures (runbooks A.7 and A.14)."""
     for name, waiting in workflow.backlog().items():
         oldest = workflow.oldest_arrival(name) or "-"
         print(f"{name:7} {len(waiting):4} waiting, oldest arrived {oldest}")
         if name in ("stuck", "blocked"):
             for status in waiting:
                 print(f"  {status.invoice_id}: {status.reason or 'no error recorded'}")
+    print_unread(workflow)
     metrics = workflow.gate_metrics()
     rate = metrics.seeded_catch_rate
     print(
@@ -129,6 +131,21 @@ def print_backlog(workflow: Workflow) -> None:
         f" planted caught {'-' if rate is None else f'{rate:.0%}'}"
         f" of {metrics.seeded_decided}"
     )
+
+
+def print_unread(workflow: Workflow) -> int:
+    """Each file in the intake folders that is not an invoice, and how many there are."""
+    files = workflow.unread_files()
+    for file in files:
+        print(f"{Path(file.folder) / file.name}: not read, {file.reason}")
+    return len(files)
+
+
+def resume_at_start(workflow: Workflow) -> None:
+    """Carry on what the last process left unfinished. The server runs this beside the API,
+    because reading a page takes a while."""
+    for result in workflow.resume_stopped():
+        print(f"{result.invoice_id}: carried on, {result.status} {result.reason or ''}".rstrip())
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -150,7 +167,9 @@ def main(argv: Sequence[str] | None = None) -> int:
         import uvicorn
 
         # 0.0.0.0 inside the container only; Compose publishes the port on 127.0.0.1.
-        uvicorn.run(create_app(build_workflow(), review_origins()), host="0.0.0.0", port=8000)  # noqa: S104
+        workflow = build_workflow()
+        threading.Thread(target=resume_at_start, args=(workflow,), daemon=True).start()
+        uvicorn.run(create_app(workflow, review_origins()), host="0.0.0.0", port=8000)  # noqa: S104
         return 0
     if args.command == "verify":
         return 0 if verify_audit_log(workbench_dir() / AUDIT_LOG) else 1
@@ -171,11 +190,13 @@ def main(argv: Sequence[str] | None = None) -> int:
             else:
                 print(f"{result.invoice_id}: planted, {result.status}")
         return 1 if failed else 0
-    results = intake_folder(build_workflow(), args.folder, today=date.today())
+    workflow = build_workflow()
+    results = intake_folder(workflow, args.folder, today=date.today())
     for result in results:
         detail = result.reason or f"{result.verdict or ''} {result.tool or ''}"
         print(f"{result.invoice_id}: {result.status} {detail}".rstrip())
-    return 1 if any(result.status == "failed" for result in results) else 0
+    unread = print_unread(workflow)
+    return 1 if unread or any(result.status == "failed" for result in results) else 0
 
 
 if __name__ == "__main__":

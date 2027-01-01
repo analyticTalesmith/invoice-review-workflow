@@ -32,7 +32,9 @@ These values were chosen as reasonable starting points, not worked out from data
 ## Before any real use
 
 - **One test fails on Linux.** Without the Georgia font, one of the four pilot designs is drawn in another font, and OCR misses its total ([development](development.md)).
-- **A blocked invoice can't be sent again.** If the approval policy refuses one, it is listed with the reason, but correcting the policy doesn't put it back in a list.
+- **Approving must not call a payment system yet.** It only writes a status, so an interrupted approval can safely be finished by writing it again. A real payment would need a fixed ID per invoice first ([ADR 0022](decisions/0022-no-invoice-is-lost.md)).
+- **Losing power or the disk was not tested.** Killing the process at any write loses nothing, but nothing backs up the working folder.
+- **Only PNG pages are read.** PDFs, JPGs and files in subfolders are listed as not read, and someone has to convert or move them.
 - **A reviewer can list a new vendor and then approve its invoice.** Each change is recorded, but no second person approves it ([ADR 0021](decisions/0021-vendor-settings-in-the-app.md)).
 - **No login and one reviewer.** Other containers on the same Docker network could reach the review API.
 - **Reviewer decisions don't reach the ledger.** A held invoice can still be the baseline for a recurring charge.

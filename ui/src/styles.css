@@ -118,6 +118,9 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--accent); ou
 .recovery-changes thead th { color: var(--ink-2); font-weight: 500; }
 .returned-list { margin-top: 1.5rem; border-top: 1px solid var(--line); padding-top: 0.75rem; }
 .returned-list h2 { font-size: 1rem; margin: 0; }
+.held { display: grid; gap: 4px; justify-items: start; font-size: 0.85rem; }
+.held .row { width: 100%; }
+.put-back { font: inherit; padding: 0.3rem 0.7rem; border-radius: 6px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; }
 .reason-preview { color: var(--ink-2); font-size: 0.85rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 11rem; }
 .returned-note, .reissue-note { border: 1px solid var(--line); border-radius: 8px; padding: 0.5rem 0.9rem; margin: 0 0 1rem; }
 .returned-note p, .reissue-note p { margin: 0.25rem 0; }
